@@ -5,33 +5,33 @@ def norm(s):
     s = unicodedata.normalize("NFKD", s).encode("ascii", "ignore").decode().casefold()
     return re.sub(r"\s+", " ", s.replace("–", "-")).strip()
 
+# Toda pérola de combate (comum e Super) de ataque, atributo e defesa, qualquer nível, inclusive "aleatória".
+PEROLAS = r"(super )?perola de (ataque|atributo|defesa) ?- ?.+"
+# Pacotes de pérola (não inclui os pacotes de "atualização").
+PACOTES_PEROLA = r"pacotes? de perolas? (de ataque|de atributos|de defesa|exorbitante|da sabedoria inspiradora)"
 PEDRAS = r"pedra de (dragao verde|suzaku|tartaruga negra|tigre branco|fortalecimento) nivel \d+"
 REGRAS = {
     "pintinho": {
-        "vender": [r"perola de ataque - (bomba atomica|fatiga|ferida|gelo|golpe consecutivo|leopardo|perfurante|queimacao|selo)( nivel \d+)?",
-                   r"perola de atributo - armadura( nivel \d+)?"],
+        # 19/11: vende toda pérola menos Dano (as de Dano vão à Coppelia).
+        "vender": [PEROLAS],
         "mandar": [r"bau de cartao d[oa] (galinha gorda|galo de pescoco fino|ovos podres burrinhos|pintinho com casca)",
                    r"brocos elementares", r"cabelo de jarro", r"galinha cavaleira", r"galo cavaleiro", r"nv2 porcao de pratica",
                    PEDRAS, r"perola de atributo - dano( nivel \d+)?", r"ventos do sudeste da asia", r"pilula do espirito de luta"],
         "mandar_ids": {1067154},
         "nomes_ids": {1067154: "Selo de caixão"},
-        "proibido_vender": ["dano"],
+        "proibido_vender": ["atributo - dano"],
     },
     "formigueiro": {
-        # Formigueiro: vende TODA pérola de ataque/atributo/defesa (e Super), qualquer nível,
-        # menos Armadura e Dano (resposta do usuário em 19/11). Pacotes e "aleatória" ficam.
-        "vender": [r"(super )?perola de (ataque|atributo|defesa) - (?!aleatoria).+ nivel \d+"],
+        # 19/11: vende toda pérola e pacote de pérola, menos Dano e Armadura (Redução de dano é vendida).
+        "vender": [PEROLAS, PACOTES_PEROLA],
         "mandar": [r"bau de cartao d[oa] (rainha do formigueiro|formigueiro magico azul|formigueiro magico vermelho)",
                    PEDRAS, r"pocao de exp nivel 2"],
         "mandar_ids": set(),
-        "proibido_vender": ["dano", "armadura"],
+        "proibido_vender": ["atributo - dano", "atributo - armadura"],
     },
     "olimpiadas": {
-        # Olimpíadas: só nível 2 (resposta do usuário em 19/11); outros níveis ficam na conta.
-        "vender": [r"super perola de defesa - (absorcao|recuperacao) nivel 2",
-                   r"super perola de ataque - (bomba atomica|fatiga|ferida|golpe consecutivo|queimacao|selo) nivel 2",
-                   r"super perola de atributo - (agilidade|armadura|ataque|defesa|sorte) nivel 2",
-                   r"perola de atributo - armadura nivel 2"],
+        # 19/11: vende toda pérola, qualquer nível, menos Dano (as de Dano vão à Coppelia).
+        "vender": [PEROLAS],
         "mandar": [r"anel de chamas ?\+1", r"soco do capeta ?\+1",
                    r"bau de cartao do (bogu espectador|bugou boxeador|bugou esportista|bugou juiz|treinador bugou)",
                    r"bugou azul-agua", r"bugou mistico", r"bugou das profundezas do mar", r"dom de anjo", r"escudo de bugou",
@@ -39,7 +39,7 @@ REGRAS = {
                    r"memorias da infancia", r"nv2 porcao de pratica", r"pocao de exp nivel 2", r"principe nobre",
                    PEDRAS, r"(super )?perola de atributo - dano( nivel \d+)?"],
         "mandar_ids": set(),
-        "proibido_vender": ["dano"],
+        "proibido_vender": ["atributo - dano"],
     },
 }
 
