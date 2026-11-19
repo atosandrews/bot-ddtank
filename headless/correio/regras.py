@@ -25,7 +25,9 @@ REGRAS = {
         # 19/11: vende toda pérola e pacote de pérola, menos Dano e Armadura (Redução de dano é vendida).
         "vender": [PEROLAS, PACOTES_PEROLA],
         "mandar": [r"bau de cartao d[oa] (rainha do formigueiro|formigueiro magico azul|formigueiro magico vermelho)",
-                   PEDRAS, r"pocao de exp nivel 2"],
+                   PEDRAS, r"pocao de exp nivel 2",
+                   # 19/11: Super Pérola de atributo Dano e Armadura nível 1 vão à Coppelia; os outros níveis ficam.
+                   r"super perola de atributo - (dano|armadura) nivel 1"],
         "mandar_ids": set(),
         "proibido_vender": ["atributo - dano", "atributo - armadura"],
     },

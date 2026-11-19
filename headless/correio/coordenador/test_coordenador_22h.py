@@ -123,6 +123,14 @@ class TesteRodada(unittest.TestCase):
             c.Rodada(fly, dormir=r.dormir, relogio=r).executar()
         self.assertEqual([ch[2] for ch in fly.chamadas[-3:]], ["liberar"] * 3)
 
+    def test_sem_voltar_deixa_farm_parado(self):
+        r = Relogio()
+        fly = FlyFalso(r)
+        c.Rodada(fly, dormir=r.dormir, relogio=r, voltar=False).executar()
+        self.assertNotIn("liberar", {ch[2] for ch in fly.chamadas})
+        self.assertEqual([ch[2:] for ch in fly.chamadas[-3:]], [("pausar", "5400")] * 3)
+        self.assertEqual(len(fly.iniciado), 12)
+
     def test_simulacao_nao_pausa(self):
         r = Relogio()
         fly = FlyFalso(r)

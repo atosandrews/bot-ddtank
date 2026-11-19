@@ -10,7 +10,8 @@ Comanda os bots por `fly ssh console` (token FLY_API_TOKEN, secret deste app). O
 remoto.py vai pelo stdin e fala com o relay de cada bot. A senha da mochila nunca sai das
 máquinas dos bots.
 
-Uso: python3 -I coordenador.py servico | agora | simular | estado
+Uso: python3 -I coordenador.py servico | agora | agora-sem-voltar | simular | estado
+  agora-sem-voltar: roda valendo e deixa o farm parado no fim (por até 90 min), para conferir.
 """
 import base64
 import datetime
@@ -77,8 +78,9 @@ def campos(estado):
 
 
 class Rodada:
-    def __init__(self, fly, simular=False, dormir=time.sleep, relogio=time.monotonic):
+    def __init__(self, fly, simular=False, dormir=time.sleep, relogio=time.monotonic, voltar=True):
         self.fly, self.simular, self.dormir, self.relogio = fly, simular, dormir, relogio
+        self.voltar = voltar
         self.ultima_pausa = None
 
     def pausar_todos(self, forcar=False):
@@ -147,7 +149,12 @@ class Rodada:
                 for pid in contas:
                     self.conta(app, pid)
         finally:
-            self.liberar_todos()
+            if self.voltar or self.simular:
+                self.liberar_todos()
+            else:
+                for app, _ in BOTS:
+                    self.fly.remoto(app, "pausar", 90 * 60)
+                log("farm continua PARADO (por até 90 min) para conferência")
             log("rodada do correio terminou")
 
 
@@ -183,8 +190,8 @@ def main(argv):
     modo = argv[0] if argv else "servico"
     if modo == "servico":
         servico()
-    elif modo in ("agora", "simular"):
-        Rodada(Fly(), simular=(modo == "simular")).executar()
+    elif modo in ("agora", "simular", "agora-sem-voltar"):
+        Rodada(Fly(), simular=(modo == "simular"), voltar=(modo != "agora-sem-voltar")).executar()
     elif modo == "estado":
         fly = Fly()
         for app, _ in BOTS:

@@ -779,6 +779,8 @@ return {
       ["110392"] = "Pedra de Suzaku nível 9",
       ["110393"] = "Pedra de Dragão Verde nível 9",
       ["110394"] = "Pedra de Tigre Branco nível 9",
+      ["313111"] = "Super Pérola de atributo - Dano nível 1",
+      ["313112"] = "Super Pérola de atributo - Armadura nível 1",
       ["1103101"] = "Pedra de Suzaku nível 10",
       ["1103102"] = "Pedra de Tartaruga Negra nível 10",
       ["1103103"] = "Pedra de Dragão Verde nível 10",
