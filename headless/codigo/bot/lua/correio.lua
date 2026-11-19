@@ -10,6 +10,12 @@
 -- Disparo (ex.: agendador a cada 23 h, por eval): correio_iniciar() simula por padrão.
 -- Para executar os comandos, é necessário passar simular = false explicitamente.
 -- Estado: correio_status()
+--
+-- Logística (19/11, pedido do usuário): quando a rodada começa valendo, o farm das 4 contas pausa
+-- (termina a luta atual e não começa outra), cada conta vende e arruma a mochila, e as cartas saem
+-- em fila: a conta N da lista "ordem" só começa a mandar em inicio + N * JANELA. O farm só volta
+-- quando a janela da última conta termina (ou depois de MAX_PAUSA, por segurança).
+-- O script do farm consulta correio:farmPausado() a cada tick.
 
 local M = {}
 local Correio = {}
@@ -24,6 +30,9 @@ local MAX_FALHAS = 3         -- falhas seguidas que encerram a rodada
 local CALDEIRAO = 52         -- bolsa do Caldeirão (ingredientes do evento)
 local MAX_RETIRADA = 999     -- pilha máxima por retirada
 local MAX_RODADAS_EVENTO = 30
+local JANELA = 5 * 60        -- s reservados para as cartas de cada conta da fila
+local MAX_PAUSA = 60 * 60    -- s: o farm volta mesmo que algo trave
+local MAX_ARRUMAR = 120      -- s tentando arrumar a mochila antes de seguir sem arrumar
 
 -- Itens de evento guardados no Caldeirão: retirados para a mochila e mandados à Coppelia
 -- enquanto existirem (vistos nas contas em 19/11/2026).
@@ -48,6 +57,7 @@ function M.new(opcoes)
         senha = opcoes.senha,               -- senha da mochila (opcional, vinda de secret)
         extras_mandar = {},                 -- IDs de evento ligados à parte (besouros, abóboras)
         evento = {},                        -- IDs do Caldeirão a retirar e mandar
+        ordem = opcoes.ordem or {},         -- IDs dos personagens do grupo, na ordem da fila de cartas
         fase = "parado",
         historico = {},
     }, Correio)
@@ -58,7 +68,10 @@ function M.new(opcoes)
     for _, id in ipairs(opcoes.extras_mandar or {}) do self.extras_mandar[tostring(id)] = "Item " .. tostring(id) end
     _G.correio_iniciar = function(o) return self:iniciar(o) end
     _G.correio_status = function() return self:status() end
-    _G.correio_parar = function() self.fase = "parado"; self.motivo = "parado à mão"; return "ok" end
+    _G.correio_parar = function()
+        self.fase = "parado"; self.motivo = "parado à mão"; self.liberar_em = 0; self.inicio = nil
+        return "ok"
+    end
     return self
 end
 
@@ -77,6 +90,13 @@ function Correio:iniciar(o)
     self.vendidos, self.enviados, self.retirados, self.plano, self.plano_ids, self.pulados = {}, {}, {}, {}, {}, nil
     self.estavel_desde, self.revisao = nil, nil
     self.rodadas_evento, self.retirou, self.evento_enviado, self.evento_feito = 0, false, false, {}
+    self.arrumar_desde = nil
+    -- Lugar na fila de cartas e fim da pausa do farm.
+    local meu, posicao = player.state().id, 0
+    for i, id in ipairs(self.ordem) do if id == meu then posicao = i - 1 end end
+    local contas = math.max(#self.ordem, 1)
+    self.vez_em = self.inicio + posicao * JANELA
+    self.liberar_em = self.inicio + contas * JANELA
     return "iniciado (" .. (self.simular and "simulação" or "valendo") .. ")"
 end
 
@@ -221,11 +241,30 @@ function Correio:agir(tipo, item)
         count = item.count, nome = self:nome(item), em = agora()}
 end
 
+-- Luta em andamento (ou carregando)? Nada do correio acontece no meio de uma luta.
+function Correio:emLuta()
+    if type(fight) ~= "table" or type(fight.state) ~= "function" then return false end
+    local ok, f = pcall(fight.state)
+    if not ok or type(f) ~= "table" then return false end
+    return f.phase == "active" or f.phase == "loading"
+end
+
+-- O farm deve ficar parado agora? Nunca no meio de uma luta (ela termina normalmente).
+function Correio:farmPausado()
+    if self.simular or not self.inicio then return false end
+    if self:emLuta() then return false end
+    local t = agora()
+    if t - self.inicio > MAX_PAUSA then return false end
+    local ativo = self.fase ~= "parado" and self.fase ~= "concluido" and self.fase ~= "erro"
+    return ativo or t < (self.liberar_em or 0)
+end
+
 function Correio:tick()
     if self.fase == "parado" or self.fase == "concluido" or self.fase == "erro" then return end
     if agora() < self.proximo then return end
     self.proximo = agora() + INTERVALO
     if not player.state().id then return end
+    if not self.simular and self:emLuta() then return end
 
     if self.pendente then self:conferirPendente(); return end
     if not self:mochilaEstavel() then return end
@@ -249,13 +288,20 @@ function Correio:tick()
     -- se falhar, segue para o envio mesmo assim (só gasta mais cartas).
     if self.fase == "arrumar" then
         if self.simular then self.fase = "mandar"; return end
+        self.arrumar_desde = self.arrumar_desde or agora()
         self.organizador = self.organizador or require("inventory").new()
         local ok, pronto, msg = pcall(self.organizador.step, self.organizador)
         if not ok then
-            table.insert(self.historico, "arrumar falhou: " .. tostring(type(pronto) == "table" and pronto.message or pronto))
+            -- Recusado (ex.: luta começando): tenta de novo até MAX_ARRUMAR, depois segue sem arrumar.
+            self.organizador = nil
+            self.arrumar_erro = tostring(type(pronto) == "table" and pronto.message or pronto)
+            pronto = false
+        end
+        if not pronto and agora() - self.arrumar_desde > MAX_ARRUMAR then
+            table.insert(self.historico, "arrumar falhou: " .. tostring(self.arrumar_erro or "tempo esgotado"))
             pronto = true
         end
-        if pronto or agora() - self.inicio > 120 then
+        if pronto then
             self.organizador = nil
             self.fase = "mandar"
         end
@@ -263,6 +309,8 @@ function Correio:tick()
     end
 
     if self.fase == "mandar" then
+        -- Fila: espera a vez desta conta para não mandarem cartas juntas.
+        if not self.simular and agora() < (self.vez_em or 0) then return end
         local item = self:proximoItem(Correio.podeMandar)
         if item then self:agir("mandar", item); return end
         self.pulados = nil
