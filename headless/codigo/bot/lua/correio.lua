@@ -17,6 +17,8 @@
 -- chama correio_liberar(). A pausa expira sozinha (o coordenador renova), para o farm nunca ficar
 -- parado se o coordenador cair. O script do farm consulta correio:farmPausado() a cada tick.
 -- Estado resumido para o coordenador: correio_estado().
+-- Rodada rápida (19/11): correio_iniciar({preparar = true}) vende e arruma e para em "pronto";
+-- correio_mandar() libera as cartas. Assim as 12 contas se preparam juntas e só as cartas saem em fila.
 
 local M = {}
 local Correio = {}
@@ -26,7 +28,7 @@ local DESTINO = "Coppelia"
 local INTERVALO = 0.7        -- s entre comandos
 local INTERVALO_ENVIO = 1    -- s entre tentativas de enviar cartas por personagem
 local ESPERA = 8             -- s esperando a mochila confirmar cada comando
-local ESTAVEL = 2            -- s com a mochila sem mudar antes de agir
+local ESTAVEL = 1            -- s com a mochila sem mudar antes de agir
 local MAX_FALHAS = 3         -- falhas seguidas que encerram a rodada
 local CALDEIRAO = 52         -- bolsa do Caldeirão (ingredientes do evento)
 local MAX_RETIRADA = 999     -- pilha máxima por retirada
@@ -76,6 +78,11 @@ function M.new(opcoes)
     _G.correio_pausar = function(segundos) return self:pausar(segundos) end
     _G.correio_liberar = function() self.pausa_ate = 0; return "liberado" end
     _G.correio_estado = function() return self:estado() end
+    _G.correio_mandar = function()
+        if self.fase ~= "pronto" then return "não pronto: " .. self.fase end
+        self.fase = "mandar"
+        return "mandando"
+    end
     return self
 end
 
@@ -85,6 +92,7 @@ function Correio:iniciar(o)
     _G.__correio_agendador_cycle = nil
     self.simular = o.simular ~= false
     if o.senha and o.senha ~= "" then self.senha = o.senha end
+    self.so_preparar = o.preparar and true or false
     self.fase = self.senha and "destravar" or "vender1"
     self.inicio = agora()
     self.proximo = 0
@@ -275,7 +283,7 @@ function Correio:estado()
 end
 
 function Correio:tick()
-    if self.fase == "parado" or self.fase == "concluido" or self.fase == "erro" then return end
+    if self.fase == "parado" or self.fase == "concluido" or self.fase == "erro" or self.fase == "pronto" then return end
     if agora() < self.proximo then return end
     self.proximo = agora() + INTERVALO
     if not player.state().id then return end
@@ -302,7 +310,7 @@ function Correio:tick()
     -- Arrumar a mochila junta as pilhas iguais (menos cartas = menos ouro). Usa o organizador do bot;
     -- se falhar, segue para o envio mesmo assim (só gasta mais cartas).
     if self.fase == "arrumar" then
-        if self.simular then self.fase = "mandar"; return end
+        if self.simular then self.fase = self.so_preparar and "pronto" or "mandar"; return end
         self.arrumar_desde = self.arrumar_desde or agora()
         self.organizador = self.organizador or require("inventory").new()
         local ok, pronto, msg = pcall(self.organizador.step, self.organizador)
@@ -318,7 +326,7 @@ function Correio:tick()
         end
         if pronto then
             self.organizador = nil
-            self.fase = "mandar"
+            self.fase = self.so_preparar and "pronto" or "mandar"
         end
         return
     end

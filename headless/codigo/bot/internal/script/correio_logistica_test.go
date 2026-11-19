@@ -163,3 +163,42 @@ func TestCorreioArrumarTentaDeNovo(t *testing.T) {
 		t.Fatalf("mandou %d cartas: a mochila não foi arrumada depois das recusas", n)
 	}
 }
+
+// Rodada rápida: preparar vende e arruma e para em "pronto" sem mandar; correio_mandar libera as cartas.
+func TestCorreioPrepararDepoisMandar(t *testing.T) {
+	m := carregarMochila(t)
+	L := m.estado(t)
+	defer L.Close()
+	if err := L.DoString(`C = require("correio").new({instancia = "pintinho"})
+		correio_iniciar({simular = false, preparar = true}); A = correio_mandar()`); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.HasPrefix(L.GetGlobal("A").String(), "não pronto") {
+		t.Fatalf("mandar antes de preparar: %s", L.GetGlobal("A").String())
+	}
+	tick := func(n int) {
+		for i := 0; i < n; i++ {
+			m.relogio += 0.25
+			if err := L.DoString(`C:tick()`); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	tick(2000)
+	if f := L.GetField(L.GetGlobal("C"), "fase").String(); f != "pronto" {
+		t.Fatalf("fase = %s, esperava pronto", f)
+	}
+	if len(m.vendidos) == 0 || len(m.enviados) != 0 {
+		t.Fatalf("preparar deve vender e não mandar: vendidos=%d enviados=%d", len(m.vendidos), len(m.enviados))
+	}
+	if err := L.DoString(`P = C:farmPausado()`); err != nil || L.GetGlobal("P") != lua.LTrue {
+		t.Fatal("farm devia ficar pausado enquanto a conta espera a vez das cartas")
+	}
+	if err := L.DoString(`B = correio_mandar()`); err != nil || L.GetGlobal("B").String() != "mandando" {
+		t.Fatalf("mandar: %v %s", err, L.GetGlobal("B").String())
+	}
+	tick(3000)
+	if f := L.GetField(L.GetGlobal("C"), "fase").String(); f != "concluido" || len(m.enviados) == 0 {
+		t.Fatalf("fase = %s enviados = %d", f, len(m.enviados))
+	}
+}

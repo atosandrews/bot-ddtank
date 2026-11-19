@@ -1,10 +1,10 @@
 """Coordenador do correio (app ddbot-correio no Fly). Todo dia às 22h (Brasília):
 
 1. pausa o farm das 12 contas (cada uma termina a luta atual e não começa outra);
-2. espera nenhuma conta estar lutando;
-3. Formigueiro: uma conta por vez roda o correio (vende pérolas, arruma, manda cartas 1/s);
-4. pausa de 2 minutos; Pintinho do mesmo jeito; pausa de 2 minutos; Olimpíadas;
-5. libera o farm das 12 contas (sempre, mesmo se algo der errado).
+2. as 12 contas vendem as pérolas e arrumam a mochila ao mesmo tempo (sem cartas);
+3. Formigueiro: uma conta por vez manda as cartas (1 por segundo) e o Formigueiro volta a farmar;
+4. 2 minutos; Pintinho do mesmo jeito e volta a farmar; 2 minutos; Olimpíadas e volta a farmar;
+5. no fim escreve no log um RELATÓRIO por conta (vendido, enviado, retirado do Caldeirão, avisos).
 
 Comanda os bots por `fly ssh console` (token FLY_API_TOKEN, secret deste app). O script
 remoto.py vai pelo stdin e fala com o relay de cada bot. A senha da mochila nunca sai das
@@ -28,9 +28,10 @@ FUSO_HORAS = int(os.environ.get("FUSO_HORAS", "-3"))  # Brasília (sem horário 
 PAUSA_ENTRE_BOTS = int(os.environ.get("PAUSA_ENTRE_BOTS_S", "120"))
 PAUSA_FARM = 15 * 60          # cada pedido de pausa vale 15 min; o coordenador renova
 RENOVAR_PAUSA = 5 * 60
-ESPERA_LUTAS = 15 * 60        # no máximo isto esperando as lutas acabarem
+ESPERA_PRONTO = 15 * 60       # no máximo isto esperando as contas de um bot ficarem prontas
 LIMITE_CONTA = 15 * 60        # no máximo isto por conta; depois para a conta e segue
 CONSULTA = 15                 # s entre consultas de estado
+CONSULTA_CARTAS = 5           # s entre consultas enquanto uma conta manda cartas
 
 # Ordem da rodada e das contas (líder primeiro).
 BOTS = [
@@ -78,84 +79,122 @@ def campos(estado):
 
 
 class Rodada:
+    """Rodada rápida: as 12 contas vendem e arrumam juntas (cada uma depois da sua luta);
+    as cartas saem em fila (Formigueiro, 2 min, Pintinho, 2 min, Olimpíadas), uma conta por vez;
+    cada bot volta a farmar assim que termina a vez dele."""
+
     def __init__(self, fly, simular=False, dormir=time.sleep, relogio=time.monotonic, voltar=True):
         self.fly, self.simular, self.dormir, self.relogio = fly, simular, dormir, relogio
         self.voltar = voltar
         self.ultima_pausa = None
+        self.pausados = []          # apps cujo farm ainda está pausado
+        self.relatorio = []         # linhas do relatório final
 
-    def pausar_todos(self, forcar=False):
-        if self.simular:
+    def pausar(self, forcar=False):
+        if self.simular or not self.pausados:
             return
         if not forcar and self.ultima_pausa is not None and self.relogio() - self.ultima_pausa < RENOVAR_PAUSA:
             return
-        for app, _ in BOTS:
+        for app in self.pausados:
             self.fly.remoto(app, "pausar", PAUSA_FARM)
         self.ultima_pausa = self.relogio()
 
-    def liberar_todos(self):
+    def liberar(self, app):
+        if app not in self.pausados:
+            return
+        self.pausados.remove(app)
         if self.simular:
             return
-        for app, _ in BOTS:
+        if self.voltar:
             r = self.fly.remoto(app, "liberar")
-            log(f"{app}: farm liberado ({len(r)} contas)")
+            log(f"{app}: voltou a farmar ({len(r)} contas)")
+        else:
+            self.fly.remoto(app, "pausar", 90 * 60)
+            log(f"{app}: farm continua PARADO (até 90 min) para conferência")
 
-    def esperar_lutas(self):
+    def esperar(self, segundos):
+        fim = self.relogio() + segundos
+        while self.relogio() < fim:
+            self.pausar()
+            self.dormir(min(CONSULTA, max(fim - self.relogio(), 1)))
+
+    def estados(self, app):
+        return {pid: campos(e) for pid, e in self.fly.remoto(app, "estado").items()}
+
+    def preparar_todos(self):
+        """Dispara vender + arrumar nas 12 contas (cada uma espera a sua luta acabar)."""
+        iniciadas = {}
+        for app, contas in BOTS:
+            iniciadas[app] = []
+            for pid in contas:
+                r = self.fly.remoto(app, "iniciar", pid, 1 if self.simular else 0, 1)
+                resposta = str(r.get(str(pid), "sem resposta"))
+                if resposta.startswith("iniciado"):
+                    iniciadas[app].append(pid)
+                else:
+                    log(f"{app} {pid}: não preparou ({resposta})")
+                    self.relatorio.append(f"{app} {pid}: não rodou ({resposta})")
+        return iniciadas
+
+    def esperar_prontas(self, app, contas):
         inicio = self.relogio()
-        while self.relogio() - inicio < ESPERA_LUTAS:
-            self.pausar_todos()
-            lutando = []
-            for app, _ in BOTS:
-                for pid, estado in self.fly.remoto(app, "estado").items():
-                    if campos(estado).get("luta") == "1":
-                        lutando.append(pid)
-            if not lutando:
-                log("nenhuma conta lutando")
+        while self.relogio() - inicio < ESPERA_PRONTO:
+            e = self.estados(app)
+            faltam = [p for p in contas if e.get(str(p), {}).get("fase") not in {"pronto"} | FIM]
+            if not faltam:
                 return
-            log(f"esperando {len(lutando)} conta(s) terminar a luta")
             self.dormir(CONSULTA)
-        log("tempo de espera das lutas esgotado; seguindo (o correio não age durante luta)")
+            self.pausar()
+        log(f"{app}: {len(faltam)} conta(s) não ficaram prontas a tempo")
 
-    def conta(self, app, pid):
-        r = self.fly.remoto(app, "iniciar", pid, 1 if self.simular else 0)
-        resposta = str(r.get(str(pid), "sem resposta"))
-        log(f"{app} {pid}: {resposta}")
-        if not resposta.startswith("iniciado"):
+    def mandar(self, app, pid):
+        r = str(self.fly.remoto(app, "mandar", pid).get(str(pid), "sem resposta"))
+        if r != "mandando":
+            log(f"{app} {pid}: não mandou ({r})")
             return
         inicio = self.relogio()
         while self.relogio() - inicio < LIMITE_CONTA:
-            self.dormir(CONSULTA)
-            self.pausar_todos()
-            estado = self.fly.remoto(app, "estado").get(str(pid))
-            c = campos(estado)
-            if c.get("fase") in FIM:
-                log(f"{app} {pid}: {estado}")
+            self.dormir(CONSULTA_CARTAS)
+            self.pausar()
+            if self.estados(app).get(str(pid), {}).get("fase") in FIM:
                 return
         self.fly.remoto(app, "parar", pid)
-        log(f"{app} {pid}: passou de {LIMITE_CONTA // 60} min, parado")
+        log(f"{app} {pid}: passou de {LIMITE_CONTA // 60} min mandando, parado")
+
+    def anotar(self, app, pid):
+        texto = str(self.fly.remoto(app, "status", pid).get(str(pid), ""))
+        linhas = texto.splitlines()
+        self.relatorio.append(f"{app} {pid}: " + (linhas[0] if linhas else "sem status"))
+        for l in linhas[1:]:
+            if l.startswith(("vendido:", "enviado:", "retirado", "plano:", "aviso:")):
+                self.relatorio.append("    " + l)
+        log(f"{app} {pid}: " + (linhas[0] if linhas else "sem status"))
 
     def executar(self):
         log("rodada do correio começou" + (" (simulação)" if self.simular else ""))
+        inicio = self.relogio()
+        self.pausados = [app for app, _ in BOTS]
         try:
-            self.pausar_todos(forcar=True)
-            if not self.simular:
-                self.esperar_lutas()
+            self.pausar(forcar=True)
+            iniciadas = self.preparar_todos()
             for i, (app, contas) in enumerate(BOTS):
                 if i > 0:
                     log(f"pausa de {PAUSA_ENTRE_BOTS} s antes de {app}")
-                    fim = self.relogio() + PAUSA_ENTRE_BOTS
-                    while self.relogio() < fim:
-                        self.pausar_todos()
-                        self.dormir(min(CONSULTA, max(fim - self.relogio(), 1)))
-                for pid in contas:
-                    self.conta(app, pid)
+                    self.esperar(PAUSA_ENTRE_BOTS)
+                prontas = iniciadas.get(app, [])
+                self.esperar_prontas(app, prontas)
+                for pid in prontas:
+                    self.mandar(app, pid)
+                    self.anotar(app, pid)
+                self.liberar(app)
+                log(f"{app}: terminou em {int(self.relogio() - inicio) // 60} min")
         finally:
-            if self.voltar or self.simular:
-                self.liberar_todos()
-            else:
-                for app, _ in BOTS:
-                    self.fly.remoto(app, "pausar", 90 * 60)
-                log("farm continua PARADO (por até 90 min) para conferência")
-            log("rodada do correio terminou")
+            for app in list(self.pausados):
+                self.liberar(app)
+            log("RELATÓRIO")
+            for linha in self.relatorio:
+                log(linha)
+            log(f"rodada do correio terminou em {int(self.relogio() - inicio) // 60} min")
 
 
 def proxima_rodada(agora_utc):

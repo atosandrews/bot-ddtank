@@ -1,5 +1,5 @@
 """Testes do coordenador das 22h com bots falsos (sem Fly, sem jogo).
-Uso: python -I -m unittest test_coordenador_22h  (dentro desta pasta)"""
+Uso: python -I test_coordenador_22h.py  (dentro desta pasta)"""
 import datetime
 import sys
 import unittest
@@ -7,6 +7,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 import coordenador as c  # noqa: E402
+
+c.log = lambda texto: None  # silencia o log nos testes
 
 
 class Relogio:
@@ -21,93 +23,124 @@ class Relogio:
 
 
 class FlyFalso:
-    """Simula os 3 apps: cada conta luta até t=lutas_ate; o correio de uma conta
-    termina 'duracao' segundos depois de iniciado."""
+    """Simula os 3 apps: cada app luta até lutas_ate[app]; preparar leva 'preparo' s depois da
+    luta; mandar leva 'duracao' s."""
 
-    def __init__(self, relogio, lutas_ate=40, duracao=60, offline=()):
-        self.r, self.lutas_ate, self.duracao = relogio, lutas_ate, duracao
+    def __init__(self, relogio, lutas_ate=None, preparo=60, duracao=60, offline=()):
+        self.r = relogio
+        self.lutas_ate = lutas_ate or {"ddbot-formigueiro": 120, "ddbot-pintinho": 400, "ddbot-olimpiadas": 200}
+        self.preparo, self.duracao = preparo, duracao
         self.chamadas = []
-        self.iniciado = {}
-        self.pausado = set()
+        self.iniciado, self.mandou = {}, {}
         self.offline = set(str(x) for x in offline)
+
+    def fase(self, app, p):
+        t = self.r()
+        if p in self.mandou:
+            return "concluido" if t - self.mandou[p] >= self.duracao else "mandar"
+        if p in self.iniciado:
+            pronto_em = max(self.iniciado[p], self.lutas_ate[app]) + self.preparo
+            return "pronto" if t >= pronto_em else "vender1"
+        return "parado"
 
     def remoto(self, app, op, *args):
         args = tuple(str(a) for a in args)
-        self.chamadas.append((self.r(), app, op) + tuple(str(a) for a in args))
+        self.chamadas.append((self.r(), app, op) + args)
         contas = [str(p) for a, ps in c.BOTS if a == app for p in ps]
         online = [p for p in contas if p not in self.offline]
         if op == "pausar":
-            self.pausado.update(online)
             return {p: "pausado" for p in online}
         if op == "liberar":
-            self.pausado.difference_update(online)
             return {p: "liberado" for p in online}
         if op == "estado":
-            out = {}
-            for p in online:
-                luta = 1 if self.r() < self.lutas_ate else 0
-                fase = "parado"
-                if p in self.iniciado:
-                    fase = "concluido" if self.r() - self.iniciado[p] >= self.duracao else "mandar"
-                out[p] = f"fase={fase} luta={luta} pausado={1 if p in self.pausado else 0} vendidos=0 enviados=0"
-            return out
+            luta = 1 if self.r() < self.lutas_ate[app] else 0
+            return {p: f"fase={self.fase(app, p)} luta={luta} pausado=1 vendidos=0 enviados=0" for p in online}
+        p = args[0]
+        if p in self.offline:
+            return {p: "offline"}
         if op == "iniciar":
-            p = args[0]
-            if p in self.offline:
-                return {p: "offline"}
+            assert args[2] == "1", "a rodada deve preparar"
             self.iniciado[p] = self.r()
-            return {p: "iniciado (" + ("simulação" if str(args[1]) == "1" else "valendo") + ")"}
+            return {p: "iniciado (" + ("simulação" if args[1] == "1" else "valendo") + ")"}
+        if op == "mandar":
+            if self.fase(app, p) != "pronto":
+                return {p: "não pronto"}
+            self.mandou[p] = self.r()
+            return {p: "mandando"}
+        if op == "status":
+            return {p: f"fase={self.fase(app, p)}\nvendidos=1 enviados=1\nvendido: Pérola x1\nenviado: Pedra x2"}
         if op == "parar":
-            return {args[0]: "ok"}
+            return {p: "ok"}
         raise AssertionError(op)
 
 
-def rodar(**kw):
-    r = Relogio()
-    fly = FlyFalso(r, **kw)
-    c.Rodada(fly, simular=kw.pop("simular", False) if "simular" in kw else False,
-             dormir=r.dormir, relogio=r).executar()
-    return fly
+def rodar(fly, r, **kw):
+    rodada = c.Rodada(fly, dormir=r.dormir, relogio=r, **kw)
+    rodada.executar()
+    return rodada
 
 
 class TesteRodada(unittest.TestCase):
-    def test_ordem_pausas_e_liberar(self):
+    def test_ordem_preparo_junto_e_volta_por_bot(self):
         r = Relogio()
         fly = FlyFalso(r)
-        c.Rodada(fly, dormir=r.dormir, relogio=r).executar()
+        rodar(fly, r)
         inicios = [ch for ch in fly.chamadas if ch[2] == "iniciar"]
-        ordem = [int(ch[3]) for ch in inicios]
-        self.assertEqual(ordem, [p for _, ps in c.BOTS for p in ps])
+        # As 12 contas se preparam de uma vez, no começo.
+        self.assertEqual(len(inicios), 12)
+        self.assertTrue(all(ch[0] == 0 for ch in inicios))
         self.assertTrue(all(ch[4] == "0" for ch in inicios), "valendo deve passar simular=0")
-        # Nenhuma conta começa antes das lutas acabarem.
-        self.assertGreaterEqual(inicios[0][0], fly.lutas_ate)
-        # Uma conta só começa depois da anterior concluir (60 s cada).
-        for a, b in zip(inicios, inicios[1:]):
+        mandar = [(ch[0], ch[1], int(ch[3])) for ch in fly.chamadas if ch[2] == "mandar"]
+        self.assertEqual([m[2] for m in mandar], [p for _, ps in c.BOTS for p in ps])
+        # Uma conta só manda depois da anterior concluir.
+        for a, b in zip(mandar, mandar[1:]):
             self.assertGreaterEqual(b[0] - a[0], fly.duracao)
-        # Pausa de 2 min entre os bots: 1ª conta do Pintinho >= fim da última do Formigueiro + 120.
-        ultima_formigueiro = inicios[3][0] + fly.duracao
-        self.assertGreaterEqual(inicios[4][0], ultima_formigueiro + c.PAUSA_ENTRE_BOTS)
-        self.assertGreaterEqual(inicios[8][0], inicios[7][0] + fly.duracao + c.PAUSA_ENTRE_BOTS)
-        # Farm pausado o tempo todo (renovado) e liberado no fim nos 3 apps.
-        self.assertEqual([ch[1] for ch in fly.chamadas[-3:]], [a for a, _ in c.BOTS])
-        self.assertTrue(all(ch[2] == "liberar" for ch in fly.chamadas[-3:]))
-        pausas = [ch[0] for ch in fly.chamadas if ch[2] == "pausar"]
+        # 2 min entre os bots.
+        self.assertGreaterEqual(mandar[4][0], mandar[3][0] + fly.duracao + c.PAUSA_ENTRE_BOTS)
+        self.assertGreaterEqual(mandar[8][0], mandar[7][0] + fly.duracao + c.PAUSA_ENTRE_BOTS)
+        # Cada bot volta a farmar logo depois da sua vez, antes do próximo começar.
+        lib = {ch[1]: ch[0] for ch in fly.chamadas if ch[2] == "liberar"}
+        self.assertEqual(set(lib), {a for a, _ in c.BOTS})
+        self.assertLess(lib["ddbot-formigueiro"], mandar[4][0])
+        self.assertLess(lib["ddbot-pintinho"], mandar[8][0])
+        # Depois de liberado, o bot não é pausado de novo.
+        for app, t in lib.items():
+            self.assertFalse([ch for ch in fly.chamadas if ch[1] == app and ch[2] == "pausar" and ch[0] > t])
+        # Pausa renovada antes de expirar.
+        pausas = sorted({ch[0] for ch in fly.chamadas if ch[2] == "pausar"})
         for a, b in zip(pausas, pausas[1:]):
-            self.assertLessEqual(b - a, c.PAUSA_FARM, "a pausa expiraria antes de ser renovada")
+            self.assertLessEqual(b - a, c.PAUSA_FARM)
+
+    def test_tempo_total_rodada_tipica(self):
+        # Lutas acabam em 2 a 7 min, preparo 1,5 min, cartas ~1 min por conta.
+        r = Relogio()
+        fly = FlyFalso(r, preparo=90, duracao=60)
+        rodar(fly, r)
+        lib = {ch[1]: ch[0] for ch in fly.chamadas if ch[2] == "liberar"}
+        self.assertLessEqual(lib["ddbot-formigueiro"] / 60, 9)
+        self.assertLessEqual(max(lib.values()) / 60, 22)
+
+    def test_relatorio(self):
+        r = Relogio()
+        rodada = rodar(FlyFalso(r), r)
+        texto = "\n".join(rodada.relatorio)
+        self.assertIn("vendido: Pérola x1", texto)
+        self.assertIn("enviado: Pedra x2", texto)
+        self.assertEqual(sum(1 for l in rodada.relatorio if not l.startswith("    ")), 12)
 
     def test_conta_offline_e_pulada(self):
         r = Relogio()
         fly = FlyFalso(r, offline=[109945])
-        c.Rodada(fly, dormir=r.dormir, relogio=r).executar()
+        rodar(fly, r)
         self.assertNotIn("109945", fly.iniciado)
-        self.assertEqual(len(fly.iniciado), 11)
+        self.assertEqual(len(fly.mandou), 11)
 
     def test_conta_travada_e_parada_e_segue(self):
         r = Relogio()
         fly = FlyFalso(r, duracao=10 ** 9)
-        c.Rodada(fly, dormir=r.dormir, relogio=r).executar()
+        rodar(fly, r)
         self.assertEqual(sum(1 for ch in fly.chamadas if ch[2] == "parar"), 12)
-        self.assertEqual(fly.chamadas[-1][2], "liberar")
+        self.assertEqual(len({ch[1] for ch in fly.chamadas if ch[2] == "liberar"}), 3)
 
     def test_erro_no_meio_libera_o_farm(self):
         r = Relogio()
@@ -115,26 +148,26 @@ class TesteRodada(unittest.TestCase):
         original = fly.remoto
 
         def quebra(app, op, *a):
-            if op == "iniciar" and app == "ddbot-pintinho":
+            if op == "mandar" and app == "ddbot-pintinho":
                 raise RuntimeError("falha")
             return original(app, op, *a)
         fly.remoto = quebra
         with self.assertRaises(RuntimeError):
             c.Rodada(fly, dormir=r.dormir, relogio=r).executar()
-        self.assertEqual([ch[2] for ch in fly.chamadas[-3:]], ["liberar"] * 3)
+        self.assertEqual({ch[1] for ch in fly.chamadas if ch[2] == "liberar"}, {a for a, _ in c.BOTS})
 
     def test_sem_voltar_deixa_farm_parado(self):
         r = Relogio()
         fly = FlyFalso(r)
-        c.Rodada(fly, dormir=r.dormir, relogio=r, voltar=False).executar()
+        rodar(fly, r, voltar=False)
         self.assertNotIn("liberar", {ch[2] for ch in fly.chamadas})
-        self.assertEqual([ch[2:] for ch in fly.chamadas[-3:]], [("pausar", "5400")] * 3)
-        self.assertEqual(len(fly.iniciado), 12)
+        self.assertEqual(len(fly.mandou), 12)
+        self.assertEqual(len([ch for ch in fly.chamadas if ch[2:] == ("pausar", "5400")]), 3)
 
     def test_simulacao_nao_pausa(self):
         r = Relogio()
         fly = FlyFalso(r)
-        c.Rodada(fly, simular=True, dormir=r.dormir, relogio=r).executar()
+        rodar(fly, r, simular=True)
         ops = {ch[2] for ch in fly.chamadas}
         self.assertNotIn("pausar", ops)
         self.assertNotIn("liberar", ops)
@@ -142,10 +175,8 @@ class TesteRodada(unittest.TestCase):
 
     def test_proxima_rodada_22h_brasilia(self):
         utc = datetime.timezone.utc
-        # 19/11 20:00 em Brasília = 23:00 UTC -> hoje 22:00
         alvo = c.proxima_rodada(datetime.datetime(2026, 11, 19, 23, 0, tzinfo=utc))
         self.assertEqual((alvo.day, alvo.hour, alvo.minute), (19, 22, 0))
-        # 19/11 22:30 em Brasília = 20/11 01:30 UTC -> amanhã 22:00
         alvo = c.proxima_rodada(datetime.datetime(2026, 11, 20, 1, 30, tzinfo=utc))
         self.assertEqual((alvo.day, alvo.hour), (20, 22))
 

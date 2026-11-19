@@ -5,8 +5,11 @@ Uso: python3 -I - <operação> [argumentos]
   estado                   correio_estado() de cada personagem conectado
   pausar <segundos>        correio_pausar(segundos) em todos (o farm para entre lutas)
   liberar                  correio_liberar() em todos (o farm volta)
-  iniciar <id> <simular>   correio_iniciar() só nesse personagem (simular = 0 ou 1);
+  iniciar <id> <simular> [preparar]
+                           correio_iniciar() só nesse personagem (simular e preparar = 0 ou 1);
                            a senha da mochila vem do secret SENHA_MOCHILA_<id>, se existir
+  mandar <id>              correio_mandar(): a conta preparada começa a mandar as cartas
+  status <id>              correio_status() completo (para o relatório)
   parar <id>               correio_parar() só nesse personagem
 """
 import json
@@ -63,17 +66,22 @@ def principal(argv):
         return todos("if correio_pausar then return correio_pausar(%d) end return 'sem correio'" % segundos)
     if op == "liberar":
         return todos("if correio_liberar then return correio_liberar() end return 'sem correio'")
-    if op in ("iniciar", "parar"):
+    if op in ("iniciar", "parar", "mandar", "status"):
         pid = str(int(argv[1]))
         sessao = sessoes().get(pid)
         if sessao is None:
             return {pid: "offline"}
         if op == "parar":
             return {pid: avaliar(sessao, "if correio_parar then return correio_parar() end return 'sem correio'")}
+        if op == "mandar":
+            return {pid: avaliar(sessao, "if correio_mandar then return correio_mandar() end return 'sem correio'")}
+        if op == "status":
+            return {pid: avaliar(sessao, "if correio_status then return correio_status() end return 'sem correio'")}
         simular = "true" if argv[2] == "1" else "false"
+        preparar = ", preparar = true" if len(argv) > 3 and argv[3] == "1" else ""
         senha = os.environ.get("SENHA_MOCHILA_" + pid, "")
         extra = (", senha = " + lua_texto(senha)) if senha else ""
-        fonte = "if not correio_iniciar then return 'sem correio' end return correio_iniciar({simular = %s%s})" % (simular, extra)
+        fonte = "if not correio_iniciar then return 'sem correio' end return correio_iniciar({simular = %s%s%s})" % (simular, preparar, extra)
         return {pid: avaliar(sessao, fonte)}
     raise SystemExit("operação desconhecida")
 

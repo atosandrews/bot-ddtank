@@ -1,13 +1,16 @@
 # Coordenador do correio (ddbot-correio)
 
-Todo dia às **22h (Brasília)**:
+Todo dia às **22h (Brasília)** (rodada rápida):
 
 1. Pausa o farm das 12 contas: cada uma termina a luta atual e não começa outra.
-2. Espera nenhuma conta estar lutando (no máximo 15 min).
-3. **Formigueiro**: uma conta por vez roda o correio (vende pérolas, arruma a mochila,
-   tira besouros do Caldeirão, manda as cartas à Coppelia, 1 por segundo).
-4. Pausa de **2 minutos**. **Pintinho** do mesmo jeito. Pausa de 2 minutos. **Olimpíadas**.
-5. Libera o farm das 12 contas (sempre, mesmo se algo falhar).
+2. As 12 contas **vendem as pérolas e arrumam a mochila ao mesmo tempo** (nenhuma carta ainda).
+3. **Formigueiro**: uma conta por vez manda as cartas à Coppelia (1 por segundo), tira os besouros
+   do Caldeirão; terminou, o Formigueiro **volta a farmar**.
+4. Pausa de **2 minutos**. **Pintinho** do mesmo jeito e volta a farmar. 2 minutos. **Olimpíadas**.
+5. No log fica um **RELATÓRIO** por conta: vendido, enviado, retirado do Caldeirão e avisos
+   (`fly logs -a ddbot-correio`).
+
+Tempo típico: Formigueiro volta ~6-8 min depois das 22h, Pintinho ~14 min, Olimpíadas ~20 min.
 
 Segurança: a pausa do farm vale 15 min e o coordenador renova; se ele cair, o farm volta
 sozinho. Conta que passar de 15 min é parada e a rodada segue. A senha da mochila fica nos
