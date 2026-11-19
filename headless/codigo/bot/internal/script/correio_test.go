@@ -222,7 +222,7 @@ func TestCorreioPintinhoAtos3(t *testing.T) {
 			item["bound"] = true
 		}
 	}
-	L := rodarCorreio(t, m, `correio_iniciar()`)
+	L := rodarCorreio(t, m, `correio_iniciar({simular = false})`)
 	if fase := L.GetField(L.GetGlobal("C"), "fase").String(); fase != "concluido" {
 		t.Fatalf("fase = %s; status:\n%s", fase, statusCorreio(t, L))
 	}
@@ -307,7 +307,7 @@ func TestCorreioAbobora(t *testing.T) {
 	for place := 0; place < 700; place++ {
 		m.itens = append(m.itens, map[string]any{"bag_type": 52, "place": place, "template_id": 1212140002, "count": 2, "bound": false})
 	}
-	L := rodarCorreio(t, m, `correio_iniciar()`)
+	L := rodarCorreio(t, m, `correio_iniciar({simular = false})`)
 	if fase := L.GetField(L.GetGlobal("C"), "fase").String(); fase != "concluido" {
 		t.Fatalf("fase = %s; status:\n%s", fase, statusCorreio(t, L))
 	}
@@ -334,7 +334,7 @@ func TestCorreioCaldeiraoItemDesconhecidoPara(t *testing.T) {
 	for place := 0; place < 700; place++ {
 		m.itens = append(m.itens, map[string]any{"bag_type": 52, "place": place, "template_id": 1212140002, "count": 2, "bound": false})
 	}
-	L := rodarCorreio(t, m, `correio_iniciar()`)
+	L := rodarCorreio(t, m, `correio_iniciar({simular = false})`)
 	if fase := L.GetField(L.GetGlobal("C"), "fase").String(); fase != "erro" || m.retiradas != 1 {
 		t.Fatalf("fase = %s retiradas = %d; status:\n%s", fase, m.retiradas, statusCorreio(t, L))
 	}

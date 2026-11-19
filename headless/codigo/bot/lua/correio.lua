@@ -7,7 +7,8 @@
 -- Uso no script da instância:
 --   local correio = require("correio").new({instancia = "pintinho"})
 --   on_tick: correio:tick()
--- Disparo (ex.: agendador a cada 23 h, por eval): correio_iniciar() ou correio_iniciar({simular = true})
+-- Disparo (ex.: agendador a cada 23 h, por eval): correio_iniciar() simula por padrão.
+-- Para executar os comandos, é necessário passar simular = false explicitamente.
 -- Estado: correio_status()
 
 local M = {}
@@ -16,6 +17,7 @@ Correio.__index = Correio
 
 local DESTINO = "Coppelia"
 local INTERVALO = 0.7        -- s entre comandos
+local INTERVALO_ENVIO = 1    -- s entre tentativas de enviar cartas por personagem
 local ESPERA = 8             -- s esperando a mochila confirmar cada comando
 local ESTAVEL = 2            -- s com a mochila sem mudar antes de agir
 local MAX_FALHAS = 3         -- falhas seguidas que encerram a rodada
@@ -63,7 +65,8 @@ end
 function Correio:iniciar(o)
     o = o or {}
     if self.fase ~= "parado" and self.fase ~= "concluido" and self.fase ~= "erro" then return "já rodando: " .. self.fase end
-    self.simular = o.simular and true or false
+    _G.__correio_agendador_cycle = nil
+    self.simular = o.simular ~= false
     if o.senha and o.senha ~= "" then self.senha = o.senha end
     self.fase = self.senha and "destravar" or "vender1"
     self.inicio = agora()
@@ -200,6 +203,9 @@ function Correio:agir(tipo, item)
     if tipo == "vender" then
         ok, erro = pcall(player.sell_item, {bag_type = item.bag_type, place = item.place, count = item.count})
     else
+        local em = agora()
+        if em < (self.proximo_envio or 0) then return end
+        self.proximo_envio = em + INTERVALO_ENVIO
         ok, erro = pcall(player.send_mail, {nickname = self.destino, title = self:nome(item), content = "",
             bag_type = item.bag_type, place = item.place})
     end
