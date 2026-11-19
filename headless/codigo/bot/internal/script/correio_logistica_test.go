@@ -1,19 +1,18 @@
 package script
 
 import (
+	"strings"
 	"testing"
 
 	lua "github.com/yuin/gopher-lua"
 )
 
-// Logística da rodada valendo: farm pausado entre lutas, fila de cartas por conta,
-// e nova tentativa de arrumar a mochila quando o jogo recusa.
-func TestCorreioFilaEPausaDoFarm(t *testing.T) {
+// Logística das 22h: o coordenador pausa o farm, o correio nunca age no meio de uma luta,
+// a pausa expira sozinha e liberar devolve o farm na hora.
+func TestCorreioPausaComandada(t *testing.T) {
 	m := carregarMochila(t)
 	L := m.estado(t)
 	defer L.Close()
-
-	// Luta falsa controlada pelo teste.
 	luta := "idle"
 	fight := L.NewTable()
 	fight.RawSetString("state", L.NewFunction(func(L *lua.LState) int {
@@ -23,10 +22,7 @@ func TestCorreioFilaEPausaDoFarm(t *testing.T) {
 		return 1
 	}))
 	L.SetGlobal("fight", fight)
-
-	// A atos3 (117364) é a 4ª da fila: só manda cartas depois de 3 janelas de 5 minutos.
-	if err := L.DoString(`C = require("correio").new({instancia = "pintinho", ordem = {14065, 116432, 116433, 117364}})
-		correio_iniciar({simular = false})`); err != nil {
+	if err := L.DoString(`C = require("correio").new({instancia = "pintinho"})`); err != nil {
 		t.Fatal(err)
 	}
 	pausado := func() bool {
@@ -43,50 +39,70 @@ func TestCorreioFilaEPausaDoFarm(t *testing.T) {
 			}
 		}
 	}
+	estado := func() string {
+		if err := L.DoString(`E = correio_estado()`); err != nil {
+			t.Fatal(err)
+		}
+		return L.GetGlobal("E").String()
+	}
 
-	// No meio de uma luta: o farm continua (a luta termina) e o correio não mexe em nada.
+	if pausado() {
+		t.Fatal("farm pausado sem ninguém pedir")
+	}
+	// Pausa no meio de uma luta: a luta continua até o fim.
 	luta = "active"
-	if pausado() {
-		t.Fatal("farm pausado no meio de uma luta")
+	if err := L.DoString(`correio_pausar(600)`); err != nil {
+		t.Fatal(err)
 	}
-	rodar(60)
-	if len(m.vendidos)+len(m.enviados) != 0 {
-		t.Fatalf("correio agiu durante a luta: vendidos=%d enviados=%d", len(m.vendidos), len(m.enviados))
+	if pausado() || !strings.Contains(estado(), "luta=1") {
+		t.Fatalf("pausou no meio da luta: %s", estado())
 	}
-
-	// Luta acabou: farm pausa, vende e arruma, mas ainda não é a vez das cartas.
 	luta = "idle"
-	if !pausado() {
-		t.Fatal("farm não pausou entre lutas")
-	}
-	rodar(14 * 60)
-	if len(m.vendidos) == 0 {
-		t.Fatal("não vendeu as pérolas")
-	}
-	if len(m.enviados) != 0 {
-		t.Fatalf("mandou %d cartas antes da vez da conta", len(m.enviados))
+	if !pausado() || !strings.Contains(estado(), "luta=0 pausado=1") {
+		t.Fatalf("não pausou entre lutas: %s", estado())
 	}
 
-	// Chegou a vez (15 min): manda tudo e termina; o farm continua pausado até a janela acabar.
-	rodar(3 * 60)
-	if f := L.GetField(L.GetGlobal("C"), "fase").String(); f != "concluido" || len(m.enviados) == 0 {
-		t.Fatalf("fase = %s enviados = %d; status:\n%s", f, len(m.enviados), statusCorreio(t, L))
+	// A conta roda o correio; durante uma luta nada acontece.
+	if err := L.DoString(`correio_iniciar({simular = false})`); err != nil {
+		t.Fatal(err)
 	}
+	luta = "active"
+	rodar(30)
+	if len(m.vendidos)+len(m.enviados) != 0 {
+		t.Fatal("correio agiu durante a luta")
+	}
+	luta = "idle"
+	rodar(300)
+	if !strings.HasPrefix(estado(), "fase=concluido") || len(m.vendidos) == 0 || len(m.enviados) == 0 {
+		t.Fatalf("não concluiu: %s", estado())
+	}
+	// Concluído, mas a pausa do coordenador ainda vale; liberar devolve o farm.
 	if !pausado() {
-		t.Fatal("farm voltou antes do fim da janela da última conta")
+		t.Fatal("farm voltou antes do coordenador liberar")
 	}
-	rodar(4 * 60) // passa de 20 min (4 contas x 5 min)
+	if err := L.DoString(`correio_liberar()`); err != nil {
+		t.Fatal(err)
+	}
 	if pausado() {
-		t.Fatal("farm não voltou depois da janela")
+		t.Fatal("liberar não devolveu o farm")
+	}
+
+	// Se o coordenador cair, a pausa expira sozinha (e nunca passa de 90 min).
+	if err := L.DoString(`correio_pausar(99999)`); err != nil {
+		t.Fatal(err)
+	}
+	m.relogio += 90*60 + 1
+	if pausado() {
+		t.Fatal("pausa passou de 90 minutos")
 	}
 }
 
-// Simulação nunca pausa o farm nem espera a fila.
+// Simulação nunca pausa o farm sozinha.
 func TestCorreioSimulacaoNaoPausaFarm(t *testing.T) {
 	m := carregarMochila(t)
 	L := m.estado(t)
 	defer L.Close()
-	if err := L.DoString(`C = require("correio").new({instancia = "pintinho", ordem = {14065, 116432, 116433, 117364}})
+	if err := L.DoString(`C = require("correio").new({instancia = "pintinho"})
 		correio_iniciar({simular = true}); P = C:farmPausado()`); err != nil {
 		t.Fatal(err)
 	}
@@ -100,8 +116,8 @@ func TestCorreioPararLiberaFarm(t *testing.T) {
 	m := carregarMochila(t)
 	L := m.estado(t)
 	defer L.Close()
-	if err := L.DoString(`C = require("correio").new({instancia = "pintinho", ordem = {117364, 1, 2, 3}})
-		correio_iniciar({simular = false}); A = C:farmPausado(); correio_parar(); B = C:farmPausado()`); err != nil {
+	if err := L.DoString(`C = require("correio").new({instancia = "pintinho"})
+		correio_pausar(); correio_iniciar({simular = false}); A = C:farmPausado(); correio_parar(); B = C:farmPausado()`); err != nil {
 		t.Fatal(err)
 	}
 	if L.GetGlobal("A") != lua.LTrue || L.GetGlobal("B") == lua.LTrue {
@@ -145,8 +161,5 @@ func TestCorreioArrumarTentaDeNovo(t *testing.T) {
 	}
 	if n := len(m.enviados); n > 25 {
 		t.Fatalf("mandou %d cartas: a mochila não foi arrumada depois das recusas", n)
-	}
-	if s := statusCorreio(t, L); len(s) == 0 {
-		t.Fatal("sem status")
 	}
 }

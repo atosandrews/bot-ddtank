@@ -1,0 +1,82 @@
+"""Roda DENTRO da máquina de um bot (enviado pelo coordenador via `fly ssh console`, pelo stdin).
+Fala com o relay local e devolve uma linha "RESULTADO {json}". Nunca imprime senha.
+
+Uso: python3 -I - <operação> [argumentos]
+  estado                   correio_estado() de cada personagem conectado
+  pausar <segundos>        correio_pausar(segundos) em todos (o farm para entre lutas)
+  liberar                  correio_liberar() em todos (o farm volta)
+  iniciar <id> <simular>   correio_iniciar() só nesse personagem (simular = 0 ou 1);
+                           a senha da mochila vem do secret SENHA_MOCHILA_<id>, se existir
+  parar <id>               correio_parar() só nesse personagem
+"""
+import json
+import os
+import subprocess
+import sys
+
+DDRELAY = os.environ.get("DDRELAY", "/app/ddrelay")
+SOCK = os.environ.get("SOCK", "/tmp/ddctl/ddrelay.sock")
+
+
+def ctl(*argumentos, entrada=None):
+    try:
+        r = subprocess.run([DDRELAY, "control", "-socket", SOCK, *argumentos], input=entrada,
+                           capture_output=True, text=True, timeout=20)
+        linhas = [l for l in r.stdout.splitlines() if l.strip().startswith("{")]
+        return json.loads(linhas[-1]) if linhas else {}
+    except Exception:
+        return {}
+
+
+def sessoes():
+    """{id do personagem (str): número da sessão} das sessões prontas para jogar."""
+    resultado = {}
+    for s in ctl("-sessions").get("value") or []:
+        if s.get("game_ready") and s.get("character_id") is not None:
+            resultado[str(s["character_id"])] = s.get("session")
+    return resultado
+
+
+def avaliar(sessao, fonte):
+    # O código vai pelo stdin: a senha nunca aparece na linha de comando.
+    r = ctl("-session", str(sessao), "-eval-file", "/dev/stdin", entrada=fonte)
+    if r.get("ok"):
+        return r.get("value")
+    return "erro: " + str(r.get("error") or "sem resposta")[:200]
+
+
+def lua_texto(valor):
+    """String Lua com cada byte escapado (\\ddd): segura para qualquer senha."""
+    return '"' + "".join("\\%d" % b for b in valor.encode("utf-8")) + '"'
+
+
+def todos(fonte):
+    return {pid: avaliar(sessao, fonte) for pid, sessao in sessoes().items()}
+
+
+def principal(argv):
+    op = argv[0] if argv else ""
+    if op == "estado":
+        return todos("if correio_estado then return correio_estado() end return 'sem correio'")
+    if op == "pausar":
+        segundos = int(argv[1])
+        return todos("if correio_pausar then return correio_pausar(%d) end return 'sem correio'" % segundos)
+    if op == "liberar":
+        return todos("if correio_liberar then return correio_liberar() end return 'sem correio'")
+    if op in ("iniciar", "parar"):
+        pid = str(int(argv[1]))
+        sessao = sessoes().get(pid)
+        if sessao is None:
+            return {pid: "offline"}
+        if op == "parar":
+            return {pid: avaliar(sessao, "if correio_parar then return correio_parar() end return 'sem correio'")}
+        simular = "true" if argv[2] == "1" else "false"
+        senha = os.environ.get("SENHA_MOCHILA_" + pid, "")
+        extra = (", senha = " + lua_texto(senha)) if senha else ""
+        fonte = "if not correio_iniciar then return 'sem correio' end return correio_iniciar({simular = %s%s})" % (simular, extra)
+        return {pid: avaliar(sessao, fonte)}
+    raise SystemExit("operação desconhecida")
+
+
+if __name__ == "__main__":
+    print("RESULTADO " + json.dumps(principal(sys.argv[1:]), ensure_ascii=False))

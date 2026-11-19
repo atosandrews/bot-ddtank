@@ -26,10 +26,10 @@ local PARADOS = {paused = true, incomplete = true, configuration_unconfirmed = t
 local instance
 -- Bot de correio (19/11): vende as pérolas e manda os itens da lista à Coppelia quando disparado
 -- (correio_iniciar() pelo agendador a cada 23 h). Erro no correio nunca derruba o farm.
-local correio_ok, correio = pcall(function() return require("correio").new({instancia = "pintinho", ordem = party.members}) end)
+local correio_ok, correio = pcall(function() return require("correio").new({instancia = "pintinho"}) end)
 if not correio_ok then correio = nil end
 
--- Na rodada do correio o farm pausa entre partidas (a luta atual termina normalmente) e volta sozinho.
+-- Na rodada do correio (22h, pelo coordenador) o farm pausa entre partidas e volta sozinho.
 local function farm_pausado()
     if not correio then return false end
     local ok, pausado = pcall(correio.farmPausado, correio)

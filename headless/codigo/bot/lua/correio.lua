@@ -11,11 +11,12 @@
 -- Para executar os comandos, é necessário passar simular = false explicitamente.
 -- Estado: correio_status()
 --
--- Logística (19/11, pedido do usuário): quando a rodada começa valendo, o farm das 4 contas pausa
--- (termina a luta atual e não começa outra), cada conta vende e arruma a mochila, e as cartas saem
--- em fila: a conta N da lista "ordem" só começa a mandar em inicio + N * JANELA. O farm só volta
--- quando a janela da última conta termina (ou depois de MAX_PAUSA, por segurança).
--- O script do farm consulta correio:farmPausado() a cada tick.
+-- Logística (19/11, pedido do usuário): às 22h o coordenador (headless/correio/coordenador) chama
+-- correio_pausar() nas 12 contas; o farm termina a luta atual e não começa outra. Depois ele roda
+-- correio_iniciar() uma conta por vez (Formigueiro, 2 min, Pintinho, 2 min, Olimpíadas) e no fim
+-- chama correio_liberar(). A pausa expira sozinha (o coordenador renova), para o farm nunca ficar
+-- parado se o coordenador cair. O script do farm consulta correio:farmPausado() a cada tick.
+-- Estado resumido para o coordenador: correio_estado().
 
 local M = {}
 local Correio = {}
@@ -30,8 +31,8 @@ local MAX_FALHAS = 3         -- falhas seguidas que encerram a rodada
 local CALDEIRAO = 52         -- bolsa do Caldeirão (ingredientes do evento)
 local MAX_RETIRADA = 999     -- pilha máxima por retirada
 local MAX_RODADAS_EVENTO = 30
-local JANELA = 5 * 60        -- s reservados para as cartas de cada conta da fila
-local MAX_PAUSA = 60 * 60    -- s: o farm volta mesmo que algo trave
+local PAUSA_PADRAO = 15 * 60 -- s de pausa por chamada de correio_pausar (o coordenador renova)
+local MAX_PAUSA = 90 * 60    -- s: maior pausa aceita por chamada
 local MAX_ARRUMAR = 120      -- s tentando arrumar a mochila antes de seguir sem arrumar
 
 -- Itens de evento guardados no Caldeirão: retirados para a mochila e mandados à Coppelia
@@ -57,7 +58,7 @@ function M.new(opcoes)
         senha = opcoes.senha,               -- senha da mochila (opcional, vinda de secret)
         extras_mandar = {},                 -- IDs de evento ligados à parte (besouros, abóboras)
         evento = {},                        -- IDs do Caldeirão a retirar e mandar
-        ordem = opcoes.ordem or {},         -- IDs dos personagens do grupo, na ordem da fila de cartas
+        pausa_ate = 0,                      -- farm pausado até este instante (session.now)
         fase = "parado",
         historico = {},
     }, Correio)
@@ -69,9 +70,12 @@ function M.new(opcoes)
     _G.correio_iniciar = function(o) return self:iniciar(o) end
     _G.correio_status = function() return self:status() end
     _G.correio_parar = function()
-        self.fase = "parado"; self.motivo = "parado à mão"; self.liberar_em = 0; self.inicio = nil
+        self.fase = "parado"; self.motivo = "parado à mão"; self.pausa_ate = 0
         return "ok"
     end
+    _G.correio_pausar = function(segundos) return self:pausar(segundos) end
+    _G.correio_liberar = function() self.pausa_ate = 0; return "liberado" end
+    _G.correio_estado = function() return self:estado() end
     return self
 end
 
@@ -91,12 +95,6 @@ function Correio:iniciar(o)
     self.estavel_desde, self.revisao = nil, nil
     self.rodadas_evento, self.retirou, self.evento_enviado, self.evento_feito = 0, false, false, {}
     self.arrumar_desde = nil
-    -- Lugar na fila de cartas e fim da pausa do farm.
-    local meu, posicao = player.state().id, 0
-    for i, id in ipairs(self.ordem) do if id == meu then posicao = i - 1 end end
-    local contas = math.max(#self.ordem, 1)
-    self.vez_em = self.inicio + posicao * JANELA
-    self.liberar_em = self.inicio + contas * JANELA
     return "iniciado (" .. (self.simular and "simulação" or "valendo") .. ")"
 end
 
@@ -249,14 +247,31 @@ function Correio:emLuta()
     return f.phase == "active" or f.phase == "loading"
 end
 
+function Correio:ativo()
+    return self.fase ~= "parado" and self.fase ~= "concluido" and self.fase ~= "erro"
+end
+
+-- Pausa o farm por alguns segundos (padrão 15 min, no máximo 90). Chamar de novo renova.
+function Correio:pausar(segundos)
+    segundos = tonumber(segundos) or PAUSA_PADRAO
+    if segundos < 0 then segundos = 0 end
+    if segundos > MAX_PAUSA then segundos = MAX_PAUSA end
+    self.pausa_ate = agora() + segundos
+    return "pausado"
+end
+
 -- O farm deve ficar parado agora? Nunca no meio de uma luta (ela termina normalmente).
 function Correio:farmPausado()
-    if self.simular or not self.inicio then return false end
     if self:emLuta() then return false end
-    local t = agora()
-    if t - self.inicio > MAX_PAUSA then return false end
-    local ativo = self.fase ~= "parado" and self.fase ~= "concluido" and self.fase ~= "erro"
-    return ativo or t < (self.liberar_em or 0)
+    if self:ativo() and not self.simular then return true end
+    return agora() < (self.pausa_ate or 0)
+end
+
+-- Resumo numa linha para o coordenador: fase, luta, farm pausado e contagens.
+function Correio:estado()
+    return string.format("fase=%s luta=%d pausado=%d vendidos=%d enviados=%d%s",
+        self.fase, self:emLuta() and 1 or 0, self:farmPausado() and 1 or 0,
+        #(self.vendidos or {}), #(self.enviados or {}), self.motivo and (" motivo=" .. self.motivo) or "")
 end
 
 function Correio:tick()
@@ -309,8 +324,6 @@ function Correio:tick()
     end
 
     if self.fase == "mandar" then
-        -- Fila: espera a vez desta conta para não mandarem cartas juntas.
-        if not self.simular and agora() < (self.vez_em or 0) then return end
         local item = self:proximoItem(Correio.podeMandar)
         if item then self:agir("mandar", item); return end
         self.pulados = nil

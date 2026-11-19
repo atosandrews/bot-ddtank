@@ -1,0 +1,15 @@
+# Coordenador do correio: todo dia às 22h (Brasília) pausa o farm dos 3 bots, roda o correio
+# (Formigueiro, 2 min, Pintinho, 2 min, Olimpíadas) e libera o farm. Sem portas públicas.
+# Secret necessário: FLY_API_TOKEN (token da organização, criado pelo dono da conta).
+app = "ddbot-correio"
+primary_region = "ord"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "256mb"
+
+[[restart]]
+  policy = "always"
