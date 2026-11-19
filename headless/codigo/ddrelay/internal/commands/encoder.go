@@ -49,6 +49,10 @@ func Encode(command Command) (framing.Frame, error) {
 		code = 113
 		w.ints(c.MailID)
 		w.int8("kind", c.Kind)
+	case CauldronWithdraw:
+		code = 410
+		w.byte(6)
+		w.ints(c.TemplateID, c.Count)
 	case CollectTemporaryRewards:
 		code = 108
 		w.ints(-1)

@@ -38,6 +38,9 @@ func (r *Runtime) bind() {
 		"get_mail_attachment": r.command(func(a *arguments) action.Command {
 			return action.GetMailAttachment{MailID: a.i32("mail_id"), Kind: a.i32("kind")}
 		}),
+		"cauldron_withdraw": r.command(func(a *arguments) action.Command {
+			return action.CauldronWithdraw{TemplateID: a.i32("template_id"), Count: a.i32("count")}
+		}),
 		"inventory": func(l *lua.LState) int { return r.push(r.inventory()) },
 		"buffs":     func(l *lua.LState) int { return r.push(r.playerBuffs()) },
 		"state": func(l *lua.LState) int {

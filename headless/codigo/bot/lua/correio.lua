@@ -19,6 +19,16 @@ local INTERVALO = 0.7        -- s entre comandos
 local ESPERA = 8             -- s esperando a mochila confirmar cada comando
 local ESTAVEL = 2            -- s com a mochila sem mudar antes de agir
 local MAX_FALHAS = 3         -- falhas seguidas que encerram a rodada
+local CALDEIRAO = 52         -- bolsa do Caldeirão (ingredientes do evento)
+local MAX_RETIRADA = 999     -- pilha máxima por retirada
+local MAX_RODADAS_EVENTO = 30
+
+-- Itens de evento guardados no Caldeirão: retirados para a mochila e mandados à Coppelia
+-- enquanto existirem (vistos nas contas em 19/11/2026).
+local EVENTO = {
+    formigueiro = {["1212140001"] = "Besouro"},
+    pintinho = {["1212140002"] = "Abóbora"},
+}
 
 local function agora() return session.now() end
 
@@ -35,9 +45,14 @@ function M.new(opcoes)
         destino = opcoes.destino or DESTINO,
         senha = opcoes.senha,               -- senha da mochila (opcional, vinda de secret)
         extras_mandar = {},                 -- IDs de evento ligados à parte (besouros, abóboras)
+        evento = {},                        -- IDs do Caldeirão a retirar e mandar
         fase = "parado",
         historico = {},
     }, Correio)
+    for id, nome in pairs(opcoes.evento or EVENTO[opcoes.instancia] or {}) do
+        self.evento[tostring(id)] = nome
+        self.extras_mandar[tostring(id)] = nome
+    end
     for _, id in ipairs(opcoes.extras_mandar or {}) do self.extras_mandar[tostring(id)] = "Item " .. tostring(id) end
     _G.correio_iniciar = function(o) return self:iniciar(o) end
     _G.correio_status = function() return self:status() end
@@ -56,8 +71,9 @@ function Correio:iniciar(o)
     self.falhas = 0
     self.motivo = nil
     self.pendente = nil
-    self.vendidos, self.enviados, self.plano, self.plano_ids, self.pulados = {}, {}, {}, {}, nil
+    self.vendidos, self.enviados, self.retirados, self.plano, self.plano_ids, self.pulados = {}, {}, {}, {}, {}, nil
     self.estavel_desde, self.revisao = nil, nil
+    self.rodadas_evento, self.retirou, self.evento_enviado, self.evento_feito = 0, false, false, {}
     return "iniciado (" .. (self.simular and "simulação" or "valendo") .. ")"
 end
 
@@ -105,11 +121,37 @@ function Correio:mochilaEstavel()
 end
 
 -- Confere o comando pendente: a posição mudou (sumiu ou mudou de item/quantidade) = feito.
+-- Total de um ingrediente guardado no Caldeirão.
+local function noCaldeirao(id)
+    local total = 0
+    for _, item in ipairs(player.inventory()) do
+        if item.bag_type == CALDEIRAO and tostring(item.template_id) == id then total = total + item.count end
+    end
+    return total
+end
+
 function Correio:conferirPendente()
     local p = self.pendente
+    if p.tipo == "retirar" then
+        if noCaldeirao(p.id) < p.antes then
+            table.insert(self.retirados, p.nome .. " x" .. p.count)
+            self.pendente = nil
+            self.falhas = 0
+            self.retirou, self.evento_enviado = true, false
+            self.fase = "mandar"
+        elseif agora() - p.em > ESPERA then
+            -- Sem confirmação (ex.: mochila cheia): não insiste nesse item nesta rodada.
+            table.insert(self.historico, "retirada sem confirmação: " .. p.nome .. " (mochila cheia?)")
+            self.pendente = nil
+            self.evento_feito[p.id] = true
+            self.fase = "caldeirao"
+        end
+        return
+    end
     local atual = acharNaPosicao(p.bag, p.place)
     if not atual or atual.template_id ~= p.template_id or atual.count ~= p.count then
         table.insert(p.tipo == "vender" and self.vendidos or self.enviados, p.nome .. " x" .. p.count)
+        if self.evento[tostring(p.template_id)] then self.evento_enviado = true end
         self.pendente = nil
         self.falhas = 0
         return
@@ -218,6 +260,42 @@ function Correio:tick()
         local item = self:proximoItem(Correio.podeMandar)
         if item then self:agir("mandar", item); return end
         self.pulados = nil
+        -- Retirou do Caldeirão e nada do evento foi enviado: o item veio com outro código ou Limitado. Para.
+        if self.retirou and not self.evento_enviado then
+            self.fase = "erro"
+            self.motivo = "retirou do Caldeirão mas não achou o item na mochila para mandar"
+            return
+        end
+        self.fase = "caldeirao"
+        return
+    end
+
+    -- Evento: retira do Caldeirão até 999 por vez e volta para "mandar", até o Caldeirão esvaziar.
+    if self.fase == "caldeirao" then
+        for id, nome in pairs(self.evento) do
+            local total = noCaldeirao(id)
+            if total > 0 and not self.evento_feito[id] then
+                if self.simular then
+                    table.insert(self.plano, {tipo = "retirar do Caldeirão e mandar", nome = nome, count = total})
+                    self.evento_feito[id] = true
+                    return
+                end
+                self.rodadas_evento = self.rodadas_evento + 1
+                if self.rodadas_evento > MAX_RODADAS_EVENTO then
+                    table.insert(self.historico, "evento: limite de rodadas")
+                    break
+                end
+                local n = math.min(total, MAX_RETIRADA)
+                local ok, erro = pcall(player.cauldron_withdraw, {template_id = tonumber(id), count = n})
+                if not ok then
+                    table.insert(self.historico, "retirada recusada: " .. nome .. " " .. tostring(erro and erro.message or erro))
+                    self.evento_feito[id] = true
+                    return
+                end
+                self.pendente = {tipo = "retirar", id = id, nome = nome, count = n, antes = total, em = agora()}
+                return
+            end
+        end
         self.fase = "concluido"
         self.fim = agora()
     end
@@ -231,6 +309,7 @@ function Correio:status()
     for _, l in ipairs(self.plano or {}) do linhas[#linhas + 1] = "plano: " .. l.tipo .. " " .. l.nome .. " x" .. l.count end
     for _, l in ipairs(self.vendidos or {}) do linhas[#linhas + 1] = "vendido: " .. l end
     for _, l in ipairs(self.enviados or {}) do linhas[#linhas + 1] = "enviado: " .. l end
+    for _, l in ipairs(self.retirados or {}) do linhas[#linhas + 1] = "retirado do Caldeirão: " .. l end
     for _, l in ipairs(self.historico or {}) do linhas[#linhas + 1] = "aviso: " .. l end
     return table.concat(linhas, "\n")
 end

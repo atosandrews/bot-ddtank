@@ -238,6 +238,13 @@ func ValidateCommand(command *pb.Command) error {
 		if v.GetMailAttachment.MailId <= 0 || v.GetMailAttachment.Kind < 0 || v.GetMailAttachment.Kind > math.MaxInt8 {
 			return &Error{Field: "get_mail_attachment", Reason: "mail_id/kind out of range"}
 		}
+	case *pb.Command_CauldronWithdraw:
+		if v.CauldronWithdraw == nil {
+			return &Error{Field: "cauldron_withdraw", Reason: "payload required"}
+		}
+		if v.CauldronWithdraw.TemplateId <= 0 || v.CauldronWithdraw.Count < 1 || v.CauldronWithdraw.Count > 999 {
+			return &Error{Field: "cauldron_withdraw", Reason: "template_id must be > 0 and count 1..999"}
+		}
 	case *pb.Command_UnlockBag:
 		if v.UnlockBag == nil {
 			return &Error{Field: "unlock_bag", Reason: "payload required"}

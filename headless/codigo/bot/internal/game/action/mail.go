@@ -21,3 +21,10 @@ type GetMailAttachment struct {
 }
 
 func (GetMailAttachment) Name() string { return "get_mail_attachment" }
+
+// CauldronWithdraw retira ingredientes do Caldeirão para a mochila.
+type CauldronWithdraw struct {
+	TemplateID, Count int32
+}
+
+func (CauldronWithdraw) Name() string { return "cauldron_withdraw" }

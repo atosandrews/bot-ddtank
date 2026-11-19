@@ -25,3 +25,10 @@ func (GetMailAttachment) Name() string { return "get_mail_attachment" }
 
 // MailAttachmentSlots é MailManager.NUM_OF_WRITING_DIAMONDS no cliente.
 const MailAttachmentSlots = 4
+
+// CauldronWithdraw: pacote 410 (CAULDRON), igual a GameSocketOut.sendCauldronWithdraw: byte 6, template, quantidade.
+type CauldronWithdraw struct {
+	TemplateID, Count int32
+}
+
+func (CauldronWithdraw) Name() string { return "cauldron_withdraw" }

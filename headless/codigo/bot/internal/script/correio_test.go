@@ -19,6 +19,9 @@ type mochilaFalsa struct {
 	vendidos []string
 	enviados []string
 	cartas   []string
+	// retiradaVira: código com que o item retirado do Caldeirão aparece na mochila (0 = o mesmo).
+	retiradaVira int
+	retiradas    int
 }
 
 func carregarMochila(t *testing.T) *mochilaFalsa {
@@ -158,6 +161,36 @@ func (m *mochilaFalsa) estado(t *testing.T) *lua.LState {
 		return 1
 	}))
 	L.SetGlobal("actions", acoes)
+	// Caldeirão: tira a quantidade das posições da bolsa 52 e cria uma pilha na bolsa 1.
+	jogador.RawSetString("cauldron_withdraw", L.NewFunction(func(L *lua.LState) int {
+		a := L.CheckTable(1)
+		id := int(lua.LVAsNumber(a.RawGetString("template_id")))
+		falta := int(lua.LVAsNumber(a.RawGetString("count")))
+		pedido := falta
+		var resto []map[string]any
+		for _, item := range m.itens {
+			if item["bag_type"] == 52 && item["template_id"] == id && falta > 0 {
+				c := item["count"].(int)
+				if c <= falta {
+					falta -= c
+					continue
+				}
+				item["count"] = c - falta
+				falta = 0
+			}
+			resto = append(resto, item)
+		}
+		m.itens = resto
+		novo := id
+		if m.retiradaVira != 0 {
+			novo = m.retiradaVira
+		}
+		m.itens = append(m.itens, map[string]any{"bag_type": 1, "place": 900 + m.retiradas, "template_id": novo, "count": pedido - falta, "bound": false})
+		m.retiradas++
+		m.revisao++
+		L.Push(lua.LNumber(4))
+		return 1
+	}))
 	jogador.RawSetString("unlock_bag", L.NewFunction(func(L *lua.LState) int { L.Push(lua.LNumber(3)); return 1 }))
 	L.SetGlobal("player", jogador)
 	return L
@@ -266,4 +299,52 @@ func statusCorreio(t *testing.T, L *lua.LState) string {
 		t.Fatal(err)
 	}
 	return L.GetGlobal("STATUS").String()
+}
+
+// Abóboras do Caldeirão (bolsa 52) do Pintinho: retira tudo em pilhas de até 999 e manda à Coppelia.
+func TestCorreioAbobora(t *testing.T) {
+	m := carregarMochila(t)
+	for place := 0; place < 700; place++ {
+		m.itens = append(m.itens, map[string]any{"bag_type": 52, "place": place, "template_id": 1212140002, "count": 2, "bound": false})
+	}
+	L := rodarCorreio(t, m, `correio_iniciar()`)
+	if fase := L.GetField(L.GetGlobal("C"), "fase").String(); fase != "concluido" {
+		t.Fatalf("fase = %s; status:\n%s", fase, statusCorreio(t, L))
+	}
+	total := 0
+	for _, item := range m.itens {
+		if item["template_id"] == 1212140002 {
+			t.Fatalf("sobrou abóbora: %v", item)
+		}
+	}
+	for _, id := range m.enviados {
+		if id == "1212140002" {
+			total++
+		}
+	}
+	if m.retiradas != 2 || total != 2 {
+		t.Fatalf("1400 abóboras deviam sair em 2 retiradas e 2 cartas: retiradas=%d cartas=%d", m.retiradas, total)
+	}
+}
+
+// Se o item retirado aparece com outro código, para em erro em vez de retirar de novo.
+func TestCorreioCaldeiraoItemDesconhecidoPara(t *testing.T) {
+	m := carregarMochila(t)
+	m.retiradaVira = 5
+	for place := 0; place < 700; place++ {
+		m.itens = append(m.itens, map[string]any{"bag_type": 52, "place": place, "template_id": 1212140002, "count": 2, "bound": false})
+	}
+	L := rodarCorreio(t, m, `correio_iniciar()`)
+	if fase := L.GetField(L.GetGlobal("C"), "fase").String(); fase != "erro" || m.retiradas != 1 {
+		t.Fatalf("fase = %s retiradas = %d; status:\n%s", fase, m.retiradas, statusCorreio(t, L))
+	}
+}
+
+func TestCorreioSimulacaoMostraCaldeirao(t *testing.T) {
+	m := carregarMochila(t)
+	m.itens = append(m.itens, map[string]any{"bag_type": 52, "place": 0, "template_id": 1212140002, "count": 3, "bound": false})
+	L := rodarCorreio(t, m, `correio_iniciar({simular = true})`)
+	if s := statusCorreio(t, L); m.retiradas != 0 || !strings.Contains(s, "retirar do Caldeirão e mandar Abóbora x3") {
+		t.Fatalf("retiradas=%d status:\n%s", m.retiradas, s)
+	}
 }

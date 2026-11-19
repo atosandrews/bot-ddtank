@@ -135,6 +135,7 @@ type Command struct {
 	//	*Command_SellItem
 	//	*Command_SendMail
 	//	*Command_GetMailAttachment
+	//	*Command_CauldronWithdraw
 	Payload       isCommand_Payload `protobuf_oneof:"payload"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -481,6 +482,15 @@ func (x *Command) GetGetMailAttachment() *GetMailAttachment {
 	return nil
 }
 
+func (x *Command) GetCauldronWithdraw() *CauldronWithdraw {
+	if x != nil {
+		if x, ok := x.Payload.(*Command_CauldronWithdraw); ok {
+			return x.CauldronWithdraw
+		}
+	}
+	return nil
+}
+
 type isCommand_Payload interface {
 	isCommand_Payload()
 }
@@ -617,6 +627,10 @@ type Command_GetMailAttachment struct {
 	GetMailAttachment *GetMailAttachment `protobuf:"bytes,34,opt,name=get_mail_attachment,json=getMailAttachment,proto3,oneof"`
 }
 
+type Command_CauldronWithdraw struct {
+	CauldronWithdraw *CauldronWithdraw `protobuf:"bytes,35,opt,name=cauldron_withdraw,json=cauldronWithdraw,proto3,oneof"`
+}
+
 func (*Command_Direction) isCommand_Payload() {}
 
 func (*Command_LoadProgress) isCommand_Payload() {}
@@ -683,6 +697,8 @@ func (*Command_SendMail) isCommand_Payload() {}
 
 func (*Command_GetMailAttachment) isCommand_Payload() {}
 
+func (*Command_CauldronWithdraw) isCommand_Payload() {}
+
 var File_proto_ddbot_v1_command_proto protoreflect.FileDescriptor
 
 const file_proto_ddbot_v1_command_proto_rawDesc = "" +
@@ -695,7 +711,7 @@ const file_proto_ddbot_v1_command_proto_rawDesc = "" +
 	"generation\x18\x03 \x01(\x04R\n" +
 	"generation\x12-\n" +
 	"\bcommands\x18\x04 \x03(\v2\x11.ddbot.v1.CommandR\bcommands\x12+\n" +
-	"\x11script_generation\x18\x05 \x01(\x04R\x10scriptGeneration\"\x97\x0f\n" +
+	"\x11script_generation\x18\x05 \x01(\x04R\x10scriptGeneration\"\xe2\x0f\n" +
 	"\aCommand\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x04R\x02id\x123\n" +
 	"\tdirection\x18\x02 \x01(\v2\x13.ddbot.v1.DirectionH\x00R\tdirection\x12=\n" +
@@ -743,7 +759,8 @@ const file_proto_ddbot_v1_command_proto_rawDesc = "" +
 	"\x12organize_inventory\x18\x1f \x01(\v2\x1b.ddbot.v1.OrganizeInventoryH\x00R\x11organizeInventory\x121\n" +
 	"\tsell_item\x18  \x01(\v2\x12.ddbot.v1.SellItemH\x00R\bsellItem\x121\n" +
 	"\tsend_mail\x18! \x01(\v2\x12.ddbot.v1.SendMailH\x00R\bsendMail\x12M\n" +
-	"\x13get_mail_attachment\x18\" \x01(\v2\x1b.ddbot.v1.GetMailAttachmentH\x00R\x11getMailAttachmentB\t\n" +
+	"\x13get_mail_attachment\x18\" \x01(\v2\x1b.ddbot.v1.GetMailAttachmentH\x00R\x11getMailAttachment\x12I\n" +
+	"\x11cauldron_withdraw\x18# \x01(\v2\x1a.ddbot.v1.CauldronWithdrawH\x00R\x10cauldronWithdrawB\t\n" +
 	"\apayloadB#Z!ddbot/api/gen/go/ddbot/v1;ddbotv1b\x06proto3"
 
 var (
@@ -795,6 +812,7 @@ var file_proto_ddbot_v1_command_proto_goTypes = []any{
 	(*SellItem)(nil),                // 32: ddbot.v1.SellItem
 	(*SendMail)(nil),                // 33: ddbot.v1.SendMail
 	(*GetMailAttachment)(nil),       // 34: ddbot.v1.GetMailAttachment
+	(*CauldronWithdraw)(nil),        // 35: ddbot.v1.CauldronWithdraw
 }
 var file_proto_ddbot_v1_command_proto_depIdxs = []int32{
 	1,  // 0: ddbot.v1.CommandBatch.commands:type_name -> ddbot.v1.Command
@@ -831,11 +849,12 @@ var file_proto_ddbot_v1_command_proto_depIdxs = []int32{
 	32, // 31: ddbot.v1.Command.sell_item:type_name -> ddbot.v1.SellItem
 	33, // 32: ddbot.v1.Command.send_mail:type_name -> ddbot.v1.SendMail
 	34, // 33: ddbot.v1.Command.get_mail_attachment:type_name -> ddbot.v1.GetMailAttachment
-	34, // [34:34] is the sub-list for method output_type
-	34, // [34:34] is the sub-list for method input_type
-	34, // [34:34] is the sub-list for extension type_name
-	34, // [34:34] is the sub-list for extension extendee
-	0,  // [0:34] is the sub-list for field type_name
+	35, // 34: ddbot.v1.Command.cauldron_withdraw:type_name -> ddbot.v1.CauldronWithdraw
+	35, // [35:35] is the sub-list for method output_type
+	35, // [35:35] is the sub-list for method input_type
+	35, // [35:35] is the sub-list for extension type_name
+	35, // [35:35] is the sub-list for extension extendee
+	0,  // [0:35] is the sub-list for field type_name
 }
 
 func init() { file_proto_ddbot_v1_command_proto_init() }
@@ -884,6 +903,7 @@ func file_proto_ddbot_v1_command_proto_init() {
 		(*Command_SellItem)(nil),
 		(*Command_SendMail)(nil),
 		(*Command_GetMailAttachment)(nil),
+		(*Command_CauldronWithdraw)(nil),
 	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{

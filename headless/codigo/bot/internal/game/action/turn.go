@@ -2,7 +2,7 @@ package action
 
 func RequiresTurn(command Command) (bool, error) {
 	switch command.(type) {
-	case CollectTemporaryRewards, UnlockBag, OrganizeInventory, SellItem, SendMail, GetMailAttachment:
+	case CollectTemporaryRewards, UnlockBag, OrganizeInventory, SellItem, SendMail, GetMailAttachment, CauldronWithdraw:
 		return false, nil
 	case Shoot, Direction, MoveStart, MoveStop, SkipTurn, Pow, UseProp, ShootTag:
 		return true, nil

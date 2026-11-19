@@ -24,6 +24,8 @@ func Encode(id uint64, command action.Command) (*pb.Command, error) {
 		}}
 	case action.GetMailAttachment:
 		result.Payload = &pb.Command_GetMailAttachment{GetMailAttachment: &pb.GetMailAttachment{MailId: c.MailID, Kind: c.Kind}}
+	case action.CauldronWithdraw:
+		result.Payload = &pb.Command_CauldronWithdraw{CauldronWithdraw: &pb.CauldronWithdraw{TemplateId: c.TemplateID, Count: c.Count}}
 	case action.UnlockBag:
 		result.Payload = &pb.Command_UnlockBag{UnlockBag: &pb.UnlockBag{Password: c.Password}}
 	case action.CaptchaAnswer:

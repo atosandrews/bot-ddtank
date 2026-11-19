@@ -148,6 +148,7 @@ func TestMailAndSellWireLayouts(t *testing.T) {
 			"0008436f7070656c6961" + "00055065647261" + "0000" + "00" + "00000000" + "00000000" +
 				"010000001b" + "00ffffffff" + "00ffffffff" + "00ffffffff"},
 		{"get mail attachment", GetMailAttachment{MailID: 123456, Kind: 0}, 113, "0001e24000"},
+		{"cauldron withdraw", CauldronWithdraw{TemplateID: 1212140002, Count: 9}, 410, "06" + "483fc9e2" + "00000009"},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			body, err := hex.DecodeString(tt.body)

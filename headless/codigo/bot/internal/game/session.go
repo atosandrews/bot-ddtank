@@ -115,7 +115,7 @@ func (s *Session) validateCommand(command action.Command) error {
 	}
 
 	switch command.(type) {
-	case action.CollectTemporaryRewards, action.UnlockBag, action.OrganizeInventory, action.SellItem, action.SendMail, action.GetMailAttachment:
+	case action.CollectTemporaryRewards, action.UnlockBag, action.OrganizeInventory, action.SellItem, action.SendMail, action.GetMailAttachment, action.CauldronWithdraw:
 		if s.state.Player.ID == nil {
 			return &action.UnavailableError{Reason: "player login is not confirmed"}
 		}
