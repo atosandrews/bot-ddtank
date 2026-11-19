@@ -20,6 +20,10 @@ local PARADOS = {paused = true, incomplete = true, configuration_unconfirmed = t
 -- que não cabe para o Correio; o bot segue na hora, arruma a mochila na coleta seguinte e o painel
 -- avisa. Receber os anexos do Correio continua manual (Selecionar tudo > Receber anexos).
 local instance
+-- Bot de correio (19/11): vende as pérolas e manda os itens da lista à Coppelia quando disparado
+-- (correio_iniciar() pelo agendador a cada 23 h). Erro no correio nunca derruba o farm.
+local correio_ok, correio = pcall(function() return require("correio").new({instancia = "formigueiro"}) end)
+if not correio_ok then correio = nil end
 local geracao = 0
 local mochila = {itens = 0, equipamentos = 0}
 local acumulado = {runs = 0, wins = 0, losses = 0, mailed = 0, undelivered = 0, deliveries = {}}
@@ -174,6 +178,7 @@ return {
     on_tick = function()
         local current = ready()
         if current then current.on_tick() end
+        if correio then pcall(correio.tick, correio) end
         if instance and session.now() >= proxima_verificacao then
             verificar()
             proxima_verificacao = session.now() + 1

@@ -1,0 +1,238 @@
+-- Bot de correio: vende as pérolas da lista e manda à conta banco os itens da lista, 1 por carta.
+-- Usa só IDs de correio_listas.lua (gerado). Nunca vende nome com "dano" (nem "armadura" quando proibido),
+-- nunca manda item Limitado (bound) nem equipado (bolsa 0, posição < 31).
+-- Uma ação por vez: só manda o próximo comando depois de ver a mochila mudar naquela posição.
+-- Antes de cada comando confere que a mochila não mudou desde a leitura (revisão igual).
+--
+-- Uso no script da instância:
+--   local correio = require("correio").new({instancia = "pintinho"})
+--   on_tick: correio:tick()
+-- Disparo (ex.: agendador a cada 23 h, por eval): correio_iniciar() ou correio_iniciar({simular = true})
+-- Estado: correio_status()
+
+local M = {}
+local Correio = {}
+Correio.__index = Correio
+
+local DESTINO = "Coppelia"
+local INTERVALO = 0.7        -- s entre comandos
+local ESPERA = 8             -- s esperando a mochila confirmar cada comando
+local ESTAVEL = 2            -- s com a mochila sem mudar antes de agir
+local MAX_FALHAS = 3         -- falhas seguidas que encerram a rodada
+
+local function agora() return session.now() end
+
+local function minusculo(s)
+    return string.lower(s or "")
+end
+
+function M.new(opcoes)
+    local listas = require("correio_listas")[opcoes.instancia]
+    if not listas then error("correio: instância desconhecida " .. tostring(opcoes.instancia)) end
+    local self = setmetatable({
+        instancia = opcoes.instancia,
+        listas = listas,
+        destino = opcoes.destino or DESTINO,
+        senha = opcoes.senha,               -- senha da mochila (opcional, vinda de secret)
+        extras_mandar = {},                 -- IDs de evento ligados à parte (besouros, abóboras)
+        fase = "parado",
+        historico = {},
+    }, Correio)
+    for _, id in ipairs(opcoes.extras_mandar or {}) do self.extras_mandar[tostring(id)] = "Item " .. tostring(id) end
+    _G.correio_iniciar = function(o) return self:iniciar(o) end
+    _G.correio_status = function() return self:status() end
+    _G.correio_parar = function() self.fase = "parado"; self.motivo = "parado à mão"; return "ok" end
+    return self
+end
+
+function Correio:iniciar(o)
+    o = o or {}
+    if self.fase ~= "parado" and self.fase ~= "concluido" and self.fase ~= "erro" then return "já rodando: " .. self.fase end
+    self.simular = o.simular and true or false
+    if o.senha and o.senha ~= "" then self.senha = o.senha end
+    self.fase = self.senha and "destravar" or "vender1"
+    self.inicio = agora()
+    self.proximo = 0
+    self.falhas = 0
+    self.motivo = nil
+    self.pendente = nil
+    self.vendidos, self.enviados, self.plano, self.plano_ids, self.pulados = {}, {}, {}, {}, nil
+    self.estavel_desde, self.revisao = nil, nil
+    return "iniciado (" .. (self.simular and "simulação" or "valendo") .. ")"
+end
+
+-- Item da mochila que pode ser vendido / enviado?
+function Correio:podeVender(item)
+    if item.bag_type ~= 1 then return false end
+    local nome = self.listas.vender[tostring(item.template_id)]
+    if not nome then return false end
+    local n = minusculo(nome)
+    for _, proibido in ipairs(self.listas.proibido_vender) do
+        if string.find(n, proibido, 1, true) then return false end
+    end
+    return true
+end
+
+function Correio:podeMandar(item)
+    if item.bound then return false end
+    if item.bag_type == 0 and item.place < 31 then return false end
+    if item.bag_type ~= 0 and item.bag_type ~= 1 then return false end
+    local id = tostring(item.template_id)
+    return (self.listas.mandar[id] or self.extras_mandar[id]) ~= nil
+end
+
+function Correio:nome(item)
+    local id = tostring(item.template_id)
+    return self.listas.mandar[id] or self.listas.vender[id] or self.extras_mandar[id] or ("Item " .. id)
+end
+
+local function acharNaPosicao(bag, place)
+    for _, item in ipairs(player.inventory()) do
+        if item.bag_type == bag and item.place == place then return item end
+    end
+end
+
+-- A mochila precisa estar confiável e parada há ESTAVEL segundos.
+function Correio:mochilaEstavel()
+    local st = player.state()
+    if st.inventory_uncertain then self.estavel_desde = nil; return false end
+    if st.inventory_revision ~= self.revisao then
+        self.revisao = st.inventory_revision
+        self.estavel_desde = agora()
+        return false
+    end
+    return self.estavel_desde ~= nil and agora() - self.estavel_desde >= ESTAVEL
+end
+
+-- Confere o comando pendente: a posição mudou (sumiu ou mudou de item/quantidade) = feito.
+function Correio:conferirPendente()
+    local p = self.pendente
+    local atual = acharNaPosicao(p.bag, p.place)
+    if not atual or atual.template_id ~= p.template_id or atual.count ~= p.count then
+        table.insert(p.tipo == "vender" and self.vendidos or self.enviados, p.nome .. " x" .. p.count)
+        self.pendente = nil
+        self.falhas = 0
+        return
+    end
+    if agora() - p.em > ESPERA then
+        self.falhas = self.falhas + 1
+        table.insert(self.historico, "sem confirmação: " .. p.tipo .. " " .. p.nome)
+        self.pendente = nil
+        if self.falhas >= MAX_FALHAS then
+            self.fase = "erro"
+            self.motivo = MAX_FALHAS .. " comandos sem confirmação (" .. p.tipo .. " " .. p.nome .. ")"
+        end
+    end
+end
+
+function Correio:proximoItem(filtro)
+    local melhor
+    for _, item in ipairs(player.inventory()) do
+        if filtro(self, item) and not (self.pulados and self.pulados[item.bag_type .. ":" .. item.place]) then
+            if not melhor or item.bag_type < melhor.bag_type or (item.bag_type == melhor.bag_type and item.place < melhor.place) then
+                melhor = item
+            end
+        end
+    end
+    return melhor
+end
+
+function Correio:agir(tipo, item)
+    local chave = item.bag_type .. ":" .. item.place
+    if self.simular then
+        -- Na simulação as pilhas iguais contam como uma carta só (é o que sobra depois de arrumar).
+        local id = tostring(item.template_id)
+        self.plano_ids = self.plano_ids or {}
+        local k = tipo .. id
+        if tipo == "mandar" and self.plano_ids[k] then
+            self.plano[self.plano_ids[k]].count = self.plano[self.plano_ids[k]].count + item.count
+        else
+            table.insert(self.plano, {tipo = tipo, nome = self:nome(item), count = item.count})
+            self.plano_ids[k] = #self.plano
+        end
+        self.pulados = self.pulados or {}
+        self.pulados[chave] = true
+        return
+    end
+    local ok, erro
+    if tipo == "vender" then
+        ok, erro = pcall(player.sell_item, {bag_type = item.bag_type, place = item.place, count = item.count})
+    else
+        ok, erro = pcall(player.send_mail, {nickname = self.destino, title = self:nome(item), content = "",
+            bag_type = item.bag_type, place = item.place})
+    end
+    if not ok then
+        self.falhas = self.falhas + 1
+        table.insert(self.historico, "comando recusado: " .. tipo .. " " .. self:nome(item) .. " " .. tostring(erro and erro.message or erro))
+        self.pulados = self.pulados or {}
+        self.pulados[chave] = true
+        if self.falhas >= MAX_FALHAS then self.fase = "erro"; self.motivo = "comandos recusados" end
+        return
+    end
+    self.pendente = {tipo = tipo, bag = item.bag_type, place = item.place, template_id = item.template_id,
+        count = item.count, nome = self:nome(item), em = agora()}
+end
+
+function Correio:tick()
+    if self.fase == "parado" or self.fase == "concluido" or self.fase == "erro" then return end
+    if agora() < self.proximo then return end
+    self.proximo = agora() + INTERVALO
+    if not player.state().id then return end
+
+    if self.pendente then self:conferirPendente(); return end
+    if not self:mochilaEstavel() then return end
+
+    if self.fase == "destravar" then
+        if not self.simular then pcall(player.unlock_bag, {password = self.senha}) end
+        self.fase = "vender1"
+        self.proximo = agora() + 3
+        return
+    end
+
+    if self.fase == "vender1" or self.fase == "vender2" then
+        local item = self:proximoItem(Correio.podeVender)
+        if item then self:agir("vender", item); return end
+        self.pulados = nil
+        self.fase = (self.fase == "vender1") and "arrumar" or "concluido"
+        return
+    end
+
+    -- Arrumar a mochila junta as pilhas iguais (menos cartas = menos ouro). Usa o organizador do bot;
+    -- se falhar, segue para o envio mesmo assim (só gasta mais cartas).
+    if self.fase == "arrumar" then
+        if self.simular then self.fase = "mandar"; return end
+        self.organizador = self.organizador or require("inventory").new()
+        local ok, pronto, msg = pcall(self.organizador.step, self.organizador)
+        if not ok then
+            table.insert(self.historico, "arrumar falhou: " .. tostring(type(pronto) == "table" and pronto.message or pronto))
+            pronto = true
+        end
+        if pronto or agora() - self.inicio > 120 then
+            self.organizador = nil
+            self.fase = "mandar"
+        end
+        return
+    end
+
+    if self.fase == "mandar" then
+        local item = self:proximoItem(Correio.podeMandar)
+        if item then self:agir("mandar", item); return end
+        self.pulados = nil
+        self.fase = "concluido"
+        self.fim = agora()
+    end
+end
+
+function Correio:status()
+    local linhas = {
+        "fase=" .. self.fase .. (self.simular and " (simulação)" or "") .. (self.motivo and (" motivo=" .. self.motivo) or ""),
+        "vendidos=" .. #(self.vendidos or {}) .. " enviados=" .. #(self.enviados or {}),
+    }
+    for _, l in ipairs(self.plano or {}) do linhas[#linhas + 1] = "plano: " .. l.tipo .. " " .. l.nome .. " x" .. l.count end
+    for _, l in ipairs(self.vendidos or {}) do linhas[#linhas + 1] = "vendido: " .. l end
+    for _, l in ipairs(self.enviados or {}) do linhas[#linhas + 1] = "enviado: " .. l end
+    for _, l in ipairs(self.historico or {}) do linhas[#linhas + 1] = "aviso: " .. l end
+    return table.concat(linhas, "\n")
+end
+
+return M
