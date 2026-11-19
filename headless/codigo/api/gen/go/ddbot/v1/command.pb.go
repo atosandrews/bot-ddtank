@@ -132,6 +132,9 @@ type Command struct {
 	//	*Command_CollectTemporaryRewards
 	//	*Command_UnlockBag
 	//	*Command_OrganizeInventory
+	//	*Command_SellItem
+	//	*Command_SendMail
+	//	*Command_GetMailAttachment
 	Payload       isCommand_Payload `protobuf_oneof:"payload"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -451,6 +454,33 @@ func (x *Command) GetOrganizeInventory() *OrganizeInventory {
 	return nil
 }
 
+func (x *Command) GetSellItem() *SellItem {
+	if x != nil {
+		if x, ok := x.Payload.(*Command_SellItem); ok {
+			return x.SellItem
+		}
+	}
+	return nil
+}
+
+func (x *Command) GetSendMail() *SendMail {
+	if x != nil {
+		if x, ok := x.Payload.(*Command_SendMail); ok {
+			return x.SendMail
+		}
+	}
+	return nil
+}
+
+func (x *Command) GetGetMailAttachment() *GetMailAttachment {
+	if x != nil {
+		if x, ok := x.Payload.(*Command_GetMailAttachment); ok {
+			return x.GetMailAttachment
+		}
+	}
+	return nil
+}
+
 type isCommand_Payload interface {
 	isCommand_Payload()
 }
@@ -575,6 +605,18 @@ type Command_OrganizeInventory struct {
 	OrganizeInventory *OrganizeInventory `protobuf:"bytes,31,opt,name=organize_inventory,json=organizeInventory,proto3,oneof"`
 }
 
+type Command_SellItem struct {
+	SellItem *SellItem `protobuf:"bytes,32,opt,name=sell_item,json=sellItem,proto3,oneof"`
+}
+
+type Command_SendMail struct {
+	SendMail *SendMail `protobuf:"bytes,33,opt,name=send_mail,json=sendMail,proto3,oneof"`
+}
+
+type Command_GetMailAttachment struct {
+	GetMailAttachment *GetMailAttachment `protobuf:"bytes,34,opt,name=get_mail_attachment,json=getMailAttachment,proto3,oneof"`
+}
+
 func (*Command_Direction) isCommand_Payload() {}
 
 func (*Command_LoadProgress) isCommand_Payload() {}
@@ -635,6 +677,12 @@ func (*Command_UnlockBag) isCommand_Payload() {}
 
 func (*Command_OrganizeInventory) isCommand_Payload() {}
 
+func (*Command_SellItem) isCommand_Payload() {}
+
+func (*Command_SendMail) isCommand_Payload() {}
+
+func (*Command_GetMailAttachment) isCommand_Payload() {}
+
 var File_proto_ddbot_v1_command_proto protoreflect.FileDescriptor
 
 const file_proto_ddbot_v1_command_proto_rawDesc = "" +
@@ -647,7 +695,7 @@ const file_proto_ddbot_v1_command_proto_rawDesc = "" +
 	"generation\x18\x03 \x01(\x04R\n" +
 	"generation\x12-\n" +
 	"\bcommands\x18\x04 \x03(\v2\x11.ddbot.v1.CommandR\bcommands\x12+\n" +
-	"\x11script_generation\x18\x05 \x01(\x04R\x10scriptGeneration\"\xe2\r\n" +
+	"\x11script_generation\x18\x05 \x01(\x04R\x10scriptGeneration\"\x97\x0f\n" +
 	"\aCommand\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x04R\x02id\x123\n" +
 	"\tdirection\x18\x02 \x01(\v2\x13.ddbot.v1.DirectionH\x00R\tdirection\x12=\n" +
@@ -692,7 +740,10 @@ const file_proto_ddbot_v1_command_proto_rawDesc = "" +
 	"\x19collect_temporary_rewards\x18\x1d \x01(\v2!.ddbot.v1.CollectTemporaryRewardsH\x00R\x17collectTemporaryRewards\x124\n" +
 	"\n" +
 	"unlock_bag\x18\x1e \x01(\v2\x13.ddbot.v1.UnlockBagH\x00R\tunlockBag\x12L\n" +
-	"\x12organize_inventory\x18\x1f \x01(\v2\x1b.ddbot.v1.OrganizeInventoryH\x00R\x11organizeInventoryB\t\n" +
+	"\x12organize_inventory\x18\x1f \x01(\v2\x1b.ddbot.v1.OrganizeInventoryH\x00R\x11organizeInventory\x121\n" +
+	"\tsell_item\x18  \x01(\v2\x12.ddbot.v1.SellItemH\x00R\bsellItem\x121\n" +
+	"\tsend_mail\x18! \x01(\v2\x12.ddbot.v1.SendMailH\x00R\bsendMail\x12M\n" +
+	"\x13get_mail_attachment\x18\" \x01(\v2\x1b.ddbot.v1.GetMailAttachmentH\x00R\x11getMailAttachmentB\t\n" +
 	"\apayloadB#Z!ddbot/api/gen/go/ddbot/v1;ddbotv1b\x06proto3"
 
 var (
@@ -741,6 +792,9 @@ var file_proto_ddbot_v1_command_proto_goTypes = []any{
 	(*CollectTemporaryRewards)(nil), // 29: ddbot.v1.CollectTemporaryRewards
 	(*UnlockBag)(nil),               // 30: ddbot.v1.UnlockBag
 	(*OrganizeInventory)(nil),       // 31: ddbot.v1.OrganizeInventory
+	(*SellItem)(nil),                // 32: ddbot.v1.SellItem
+	(*SendMail)(nil),                // 33: ddbot.v1.SendMail
+	(*GetMailAttachment)(nil),       // 34: ddbot.v1.GetMailAttachment
 }
 var file_proto_ddbot_v1_command_proto_depIdxs = []int32{
 	1,  // 0: ddbot.v1.CommandBatch.commands:type_name -> ddbot.v1.Command
@@ -774,11 +828,14 @@ var file_proto_ddbot_v1_command_proto_depIdxs = []int32{
 	29, // 28: ddbot.v1.Command.collect_temporary_rewards:type_name -> ddbot.v1.CollectTemporaryRewards
 	30, // 29: ddbot.v1.Command.unlock_bag:type_name -> ddbot.v1.UnlockBag
 	31, // 30: ddbot.v1.Command.organize_inventory:type_name -> ddbot.v1.OrganizeInventory
-	31, // [31:31] is the sub-list for method output_type
-	31, // [31:31] is the sub-list for method input_type
-	31, // [31:31] is the sub-list for extension type_name
-	31, // [31:31] is the sub-list for extension extendee
-	0,  // [0:31] is the sub-list for field type_name
+	32, // 31: ddbot.v1.Command.sell_item:type_name -> ddbot.v1.SellItem
+	33, // 32: ddbot.v1.Command.send_mail:type_name -> ddbot.v1.SendMail
+	34, // 33: ddbot.v1.Command.get_mail_attachment:type_name -> ddbot.v1.GetMailAttachment
+	34, // [34:34] is the sub-list for method output_type
+	34, // [34:34] is the sub-list for method input_type
+	34, // [34:34] is the sub-list for extension type_name
+	34, // [34:34] is the sub-list for extension extendee
+	0,  // [0:34] is the sub-list for field type_name
 }
 
 func init() { file_proto_ddbot_v1_command_proto_init() }
@@ -824,6 +881,9 @@ func file_proto_ddbot_v1_command_proto_init() {
 		(*Command_CollectTemporaryRewards)(nil),
 		(*Command_UnlockBag)(nil),
 		(*Command_OrganizeInventory)(nil),
+		(*Command_SellItem)(nil),
+		(*Command_SendMail)(nil),
+		(*Command_GetMailAttachment)(nil),
 	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{

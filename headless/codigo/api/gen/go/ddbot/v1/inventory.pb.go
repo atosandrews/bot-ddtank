@@ -153,6 +153,197 @@ func (x *OrganizeInventory) GetPlaces() []int32 {
 	return nil
 }
 
+// Vende um item da mochila (botão Vender; pacote 127 REClAIM_GOODS).
+type SellItem struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	BagType       int32                  `protobuf:"varint,1,opt,name=bag_type,json=bagType,proto3" json:"bag_type,omitempty"`
+	Place         int32                  `protobuf:"varint,2,opt,name=place,proto3" json:"place,omitempty"`
+	Count         int32                  `protobuf:"varint,3,opt,name=count,proto3" json:"count,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SellItem) Reset() {
+	*x = SellItem{}
+	mi := &file_proto_ddbot_v1_inventory_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SellItem) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SellItem) ProtoMessage() {}
+
+func (x *SellItem) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_ddbot_v1_inventory_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SellItem.ProtoReflect.Descriptor instead.
+func (*SellItem) Descriptor() ([]byte, []int) {
+	return file_proto_ddbot_v1_inventory_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *SellItem) GetBagType() int32 {
+	if x != nil {
+		return x.BagType
+	}
+	return 0
+}
+
+func (x *SellItem) GetPlace() int32 {
+	if x != nil {
+		return x.Place
+	}
+	return 0
+}
+
+func (x *SellItem) GetCount() int32 {
+	if x != nil {
+		return x.Count
+	}
+	return 0
+}
+
+// Envia uma carta com um anexo, sem cobrança (pacote 116 SEND_MAIL).
+type SendMail struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Nickname      string                 `protobuf:"bytes,1,opt,name=nickname,proto3" json:"nickname,omitempty"`
+	Title         string                 `protobuf:"bytes,2,opt,name=title,proto3" json:"title,omitempty"`
+	Content       string                 `protobuf:"bytes,3,opt,name=content,proto3" json:"content,omitempty"`
+	BagType       int32                  `protobuf:"varint,4,opt,name=bag_type,json=bagType,proto3" json:"bag_type,omitempty"`
+	Place         int32                  `protobuf:"varint,5,opt,name=place,proto3" json:"place,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SendMail) Reset() {
+	*x = SendMail{}
+	mi := &file_proto_ddbot_v1_inventory_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SendMail) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SendMail) ProtoMessage() {}
+
+func (x *SendMail) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_ddbot_v1_inventory_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SendMail.ProtoReflect.Descriptor instead.
+func (*SendMail) Descriptor() ([]byte, []int) {
+	return file_proto_ddbot_v1_inventory_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *SendMail) GetNickname() string {
+	if x != nil {
+		return x.Nickname
+	}
+	return ""
+}
+
+func (x *SendMail) GetTitle() string {
+	if x != nil {
+		return x.Title
+	}
+	return ""
+}
+
+func (x *SendMail) GetContent() string {
+	if x != nil {
+		return x.Content
+	}
+	return ""
+}
+
+func (x *SendMail) GetBagType() int32 {
+	if x != nil {
+		return x.BagType
+	}
+	return 0
+}
+
+func (x *SendMail) GetPlace() int32 {
+	if x != nil {
+		return x.Place
+	}
+	return 0
+}
+
+// Recebe os anexos de uma carta (pacote 113 GET_MAIL_ATTACHMENT).
+type GetMailAttachment struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	MailId        int32                  `protobuf:"varint,1,opt,name=mail_id,json=mailId,proto3" json:"mail_id,omitempty"`
+	Kind          int32                  `protobuf:"varint,2,opt,name=kind,proto3" json:"kind,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetMailAttachment) Reset() {
+	*x = GetMailAttachment{}
+	mi := &file_proto_ddbot_v1_inventory_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetMailAttachment) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetMailAttachment) ProtoMessage() {}
+
+func (x *GetMailAttachment) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_ddbot_v1_inventory_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetMailAttachment.ProtoReflect.Descriptor instead.
+func (*GetMailAttachment) Descriptor() ([]byte, []int) {
+	return file_proto_ddbot_v1_inventory_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *GetMailAttachment) GetMailId() int32 {
+	if x != nil {
+		return x.MailId
+	}
+	return 0
+}
+
+func (x *GetMailAttachment) GetKind() int32 {
+	if x != nil {
+		return x.Kind
+	}
+	return 0
+}
+
 var File_proto_ddbot_v1_inventory_proto protoreflect.FileDescriptor
 
 const file_proto_ddbot_v1_inventory_proto_rawDesc = "" +
@@ -163,7 +354,20 @@ const file_proto_ddbot_v1_inventory_proto_rawDesc = "" +
 	"\bpassword\x18\x01 \x01(\tR\bpassword\"F\n" +
 	"\x11OrganizeInventory\x12\x19\n" +
 	"\bbag_type\x18\x01 \x01(\x05R\abagType\x12\x16\n" +
-	"\x06places\x18\x02 \x03(\x05R\x06placesB#Z!ddbot/api/gen/go/ddbot/v1;ddbotv1b\x06proto3"
+	"\x06places\x18\x02 \x03(\x05R\x06places\"Q\n" +
+	"\bSellItem\x12\x19\n" +
+	"\bbag_type\x18\x01 \x01(\x05R\abagType\x12\x14\n" +
+	"\x05place\x18\x02 \x01(\x05R\x05place\x12\x14\n" +
+	"\x05count\x18\x03 \x01(\x05R\x05count\"\x87\x01\n" +
+	"\bSendMail\x12\x1a\n" +
+	"\bnickname\x18\x01 \x01(\tR\bnickname\x12\x14\n" +
+	"\x05title\x18\x02 \x01(\tR\x05title\x12\x18\n" +
+	"\acontent\x18\x03 \x01(\tR\acontent\x12\x19\n" +
+	"\bbag_type\x18\x04 \x01(\x05R\abagType\x12\x14\n" +
+	"\x05place\x18\x05 \x01(\x05R\x05place\"@\n" +
+	"\x11GetMailAttachment\x12\x17\n" +
+	"\amail_id\x18\x01 \x01(\x05R\x06mailId\x12\x12\n" +
+	"\x04kind\x18\x02 \x01(\x05R\x04kindB#Z!ddbot/api/gen/go/ddbot/v1;ddbotv1b\x06proto3"
 
 var (
 	file_proto_ddbot_v1_inventory_proto_rawDescOnce sync.Once
@@ -177,11 +381,14 @@ func file_proto_ddbot_v1_inventory_proto_rawDescGZIP() []byte {
 	return file_proto_ddbot_v1_inventory_proto_rawDescData
 }
 
-var file_proto_ddbot_v1_inventory_proto_msgTypes = make([]protoimpl.MessageInfo, 3)
+var file_proto_ddbot_v1_inventory_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
 var file_proto_ddbot_v1_inventory_proto_goTypes = []any{
 	(*CollectTemporaryRewards)(nil), // 0: ddbot.v1.CollectTemporaryRewards
 	(*UnlockBag)(nil),               // 1: ddbot.v1.UnlockBag
 	(*OrganizeInventory)(nil),       // 2: ddbot.v1.OrganizeInventory
+	(*SellItem)(nil),                // 3: ddbot.v1.SellItem
+	(*SendMail)(nil),                // 4: ddbot.v1.SendMail
+	(*GetMailAttachment)(nil),       // 5: ddbot.v1.GetMailAttachment
 }
 var file_proto_ddbot_v1_inventory_proto_depIdxs = []int32{
 	0, // [0:0] is the sub-list for method output_type
@@ -202,7 +409,7 @@ func file_proto_ddbot_v1_inventory_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proto_ddbot_v1_inventory_proto_rawDesc), len(file_proto_ddbot_v1_inventory_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   3,
+			NumMessages:   6,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

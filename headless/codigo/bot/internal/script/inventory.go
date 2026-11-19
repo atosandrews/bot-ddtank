@@ -49,7 +49,7 @@ func (r *Runtime) inventory() []map[string]any {
 	for _, item := range items {
 		rows = append(rows, map[string]any{
 			"bag_type": item.BagType, "place": item.Place, "template_id": item.TemplateID,
-			"count": item.Count, "valid_date": item.ValidDate, "begin_date": item.BeginDate, "used": item.Used,
+			"count": item.Count, "valid_date": item.ValidDate, "begin_date": item.BeginDate, "used": item.Used, "bound": item.Bound,
 		})
 	}
 

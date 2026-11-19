@@ -205,6 +205,39 @@ func ValidateCommand(command *pb.Command) error {
 		}
 
 		return ValidateInventoryOrganization(v.OrganizeInventory.BagType, v.OrganizeInventory.Places)
+	case *pb.Command_SellItem:
+		if v.SellItem == nil {
+			return &Error{Field: "sell_item", Reason: "payload required"}
+		}
+		if v.SellItem.BagType < 0 || v.SellItem.BagType > math.MaxInt8 {
+			return &Error{Field: "bag_type", Reason: "integer exceeds wire range"}
+		}
+		if v.SellItem.Place < 0 || v.SellItem.Count < 1 {
+			return &Error{Field: "sell_item", Reason: "place must be >= 0 and count >= 1"}
+		}
+	case *pb.Command_SendMail:
+		m := v.SendMail
+		if m == nil {
+			return &Error{Field: "send_mail", Reason: "payload required"}
+		}
+		for field, text := range map[string]string{"nickname": m.Nickname, "title": m.Title, "content": m.Content} {
+			if len(text) > 1024 || !utf8.ValidString(text) {
+				return &Error{Field: field, Reason: "invalid UTF-8 or length"}
+			}
+		}
+		if len(m.Nickname) == 0 {
+			return &Error{Field: "nickname", Reason: "recipient required"}
+		}
+		if m.BagType < 0 || m.BagType > math.MaxInt8 || m.Place < 0 {
+			return &Error{Field: "send_mail", Reason: "attachment bag_type/place out of range"}
+		}
+	case *pb.Command_GetMailAttachment:
+		if v.GetMailAttachment == nil {
+			return &Error{Field: "get_mail_attachment", Reason: "payload required"}
+		}
+		if v.GetMailAttachment.MailId <= 0 || v.GetMailAttachment.Kind < 0 || v.GetMailAttachment.Kind > math.MaxInt8 {
+			return &Error{Field: "get_mail_attachment", Reason: "mail_id/kind out of range"}
+		}
 	case *pb.Command_UnlockBag:
 		if v.UnlockBag == nil {
 			return &Error{Field: "unlock_bag", Reason: "payload required"}

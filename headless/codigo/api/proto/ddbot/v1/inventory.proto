@@ -15,3 +15,25 @@ message OrganizeInventory {
   int32 bag_type = 1;
   repeated int32 places = 2;
 }
+
+// Vende um item da mochila (botão Vender; pacote 127 REClAIM_GOODS).
+message SellItem {
+  int32 bag_type = 1;
+  int32 place = 2;
+  int32 count = 3;
+}
+
+// Envia uma carta com um anexo, sem cobrança (pacote 116 SEND_MAIL).
+message SendMail {
+  string nickname = 1;
+  string title = 2;
+  string content = 3;
+  int32 bag_type = 4;
+  int32 place = 5;
+}
+
+// Recebe os anexos de uma carta (pacote 113 GET_MAIL_ATTACHMENT).
+message GetMailAttachment {
+  int32 mail_id = 1;
+  int32 kind = 2;
+}

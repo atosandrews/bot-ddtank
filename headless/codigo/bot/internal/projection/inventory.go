@@ -29,7 +29,7 @@ func projectInventory(next *game.Snapshot, f *fields) (string, error) {
 				BagType: bag, Place: place,
 				TemplateID: item.integer("template_id"), Count: item.integer("count"),
 				ValidDate: item.integer("valid_date"), BeginDate: item.text("begin_date"),
-				Used: item.flag("used"),
+				Used: item.flag("used"), Bound: boundFlag(data),
 			}
 			if item.err != nil {
 				return "", item.err
@@ -85,4 +85,10 @@ func projectPlayerBuffs(next *game.Snapshot, header Header, f *fields) (string, 
 	}
 
 	return "player_buffs_changed", nil
+}
+
+// boundFlag lê "bound" (item Limitado) sem invalidar a mochila quando o campo falta.
+func boundFlag(data map[string]any) bool {
+	bound, _ := data["bound"].(bool)
+	return bound
 }

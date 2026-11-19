@@ -8,4 +8,6 @@ type Item struct {
 	ValidDate  int32
 	BeginDate  string
 	Used       bool
+	// Bound: item Limitado (não pode ser enviado nem negociado).
+	Bound bool
 }

@@ -17,6 +17,13 @@ func Encode(command *pb.Command) (framing.Frame, error) {
 		return commands.Encode(commands.OrganizeInventory{BagType: v.OrganizeInventory.BagType, Places: v.OrganizeInventory.Places})
 	case *pb.Command_CollectTemporaryRewards:
 		return commands.Encode(commands.CollectTemporaryRewards{})
+	case *pb.Command_SellItem:
+		return commands.Encode(commands.SellItem{BagType: v.SellItem.BagType, Place: v.SellItem.Place, Count: v.SellItem.Count})
+	case *pb.Command_SendMail:
+		m := v.SendMail
+		return commands.Encode(commands.SendMail{Nickname: m.Nickname, Title: m.Title, Content: m.Content, BagType: m.BagType, Place: m.Place})
+	case *pb.Command_GetMailAttachment:
+		return commands.Encode(commands.GetMailAttachment{MailID: v.GetMailAttachment.MailId, Kind: v.GetMailAttachment.Kind})
 	case *pb.Command_UnlockBag:
 		return commands.Encode(commands.UnlockBag{Password: v.UnlockBag.Password})
 	case *pb.Command_CaptchaAnswer:

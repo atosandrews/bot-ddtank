@@ -53,6 +53,9 @@ message Command {
     CollectTemporaryRewards collect_temporary_rewards = 29;
     UnlockBag unlock_bag = 30;
     OrganizeInventory organize_inventory = 31;
+    SellItem sell_item = 32;
+    SendMail send_mail = 33;
+    GetMailAttachment get_mail_attachment = 34;
 
   }
 }

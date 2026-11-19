@@ -28,6 +28,27 @@ func Encode(command Command) (framing.Frame, error) {
 		for index, place := range c.Places {
 			w.ints(place, start+int32(index))
 		}
+	case SellItem:
+		code = 127
+		w.int8("bag_type", c.BagType)
+		w.ints(c.Place, c.Count)
+	case SendMail:
+		code = 116
+		w.text("nickname", c.Nickname)
+		w.text("title", c.Title)
+		w.text("content", c.Content)
+		w.flag(false)
+		w.ints(0, 0)
+		w.int8("bag_type", c.BagType)
+		w.ints(c.Place)
+		for slot := 1; slot < MailAttachmentSlots; slot++ {
+			w.byte(0)
+			w.ints(-1)
+		}
+	case GetMailAttachment:
+		code = 113
+		w.ints(c.MailID)
+		w.int8("kind", c.Kind)
 	case CollectTemporaryRewards:
 		code = 108
 		w.ints(-1)

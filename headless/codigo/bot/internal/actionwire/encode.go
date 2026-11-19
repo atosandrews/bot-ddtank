@@ -16,6 +16,14 @@ func Encode(id uint64, command action.Command) (*pb.Command, error) {
 		result.Payload = &pb.Command_OrganizeInventory{OrganizeInventory: &pb.OrganizeInventory{BagType: c.BagType, Places: c.Places}}
 	case action.CollectTemporaryRewards:
 		result.Payload = &pb.Command_CollectTemporaryRewards{CollectTemporaryRewards: &pb.CollectTemporaryRewards{}}
+	case action.SellItem:
+		result.Payload = &pb.Command_SellItem{SellItem: &pb.SellItem{BagType: c.BagType, Place: c.Place, Count: c.Count}}
+	case action.SendMail:
+		result.Payload = &pb.Command_SendMail{SendMail: &pb.SendMail{
+			Nickname: c.Nickname, Title: c.Title, Content: c.Content, BagType: c.BagType, Place: c.Place,
+		}}
+	case action.GetMailAttachment:
+		result.Payload = &pb.Command_GetMailAttachment{GetMailAttachment: &pb.GetMailAttachment{MailId: c.MailID, Kind: c.Kind}}
 	case action.UnlockBag:
 		result.Payload = &pb.Command_UnlockBag{UnlockBag: &pb.UnlockBag{Password: c.Password}}
 	case action.CaptchaAnswer:

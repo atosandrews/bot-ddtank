@@ -29,8 +29,17 @@ func (r *Runtime) bind() {
 		"bag_lock":        func(l *lua.LState) int { return r.push(r.bagLock()) },
 		"collect_rewards": r.noArguments(action.CollectTemporaryRewards{}),
 		"unlock_bag":      r.command(func(a *arguments) action.Command { return action.UnlockBag{Password: a.text("password")} }),
-		"inventory":       func(l *lua.LState) int { return r.push(r.inventory()) },
-		"buffs":           func(l *lua.LState) int { return r.push(r.playerBuffs()) },
+		"sell_item": r.command(func(a *arguments) action.Command {
+			return action.SellItem{BagType: a.i32("bag_type"), Place: a.i32("place"), Count: a.i32("count")}
+		}),
+		"send_mail": r.command(func(a *arguments) action.Command {
+			return action.SendMail{Nickname: a.text("nickname"), Title: a.text("title"), Content: a.text("content"), BagType: a.i32("bag_type"), Place: a.i32("place")}
+		}),
+		"get_mail_attachment": r.command(func(a *arguments) action.Command {
+			return action.GetMailAttachment{MailID: a.i32("mail_id"), Kind: a.i32("kind")}
+		}),
+		"inventory": func(l *lua.LState) int { return r.push(r.inventory()) },
+		"buffs":     func(l *lua.LState) int { return r.push(r.playerBuffs()) },
 		"state": func(l *lua.LState) int {
 			player := r.session.View().Player
 			return r.push(map[string]any{

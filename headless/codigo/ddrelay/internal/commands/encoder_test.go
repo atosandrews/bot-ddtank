@@ -133,3 +133,35 @@ func TestEncodingWireBoundaries(t *testing.T) {
 		t.Fatalf("length = %d, body = %d", frame.Header.Length, len(frame.Body))
 	}
 }
+
+// Correio e venda: só os bytes (o decodificador de captura ainda não conhece estes pacotes do cliente).
+func TestMailAndSellWireLayouts(t *testing.T) {
+	for _, tt := range []struct {
+		name    string
+		command Command
+		code    int16
+		body    string
+	}{
+		// Correio e venda, conforme GameSocketOut.reclaimGoods/sendEmail/sendGetMail do cliente.
+		{"sell item", SellItem{BagType: 1, Place: 16, Count: 1}, 127, "010000001000000001"},
+		{"send mail", SendMail{Nickname: "Coppelia", Title: "Pedra", Content: "", BagType: 1, Place: 27}, 116,
+			"0008436f7070656c6961" + "00055065647261" + "0000" + "00" + "00000000" + "00000000" +
+				"010000001b" + "00ffffffff" + "00ffffffff" + "00ffffffff"},
+		{"get mail attachment", GetMailAttachment{MailID: 123456, Kind: 0}, 113, "0001e24000"},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			body, err := hex.DecodeString(tt.body)
+			if err != nil {
+				t.Fatal(err)
+			}
+			frame, err := Encode(tt.command)
+			if err != nil {
+				t.Fatal(err)
+			}
+			want := framing.Frame{Header: framing.Header{Code: tt.code, Length: uint16(framing.HeaderSize + len(body))}, Body: body}
+			if !reflect.DeepEqual(frame, want) {
+				t.Fatalf("frame = %#v, want %#v", frame, want)
+			}
+		})
+	}
+}
