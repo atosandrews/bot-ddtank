@@ -30,6 +30,7 @@ local correio_ok, correio = pcall(function() return require("correio").new({inst
 if not correio_ok then correio = nil end
 
 -- Na rodada do correio (22h, pelo coordenador) o farm pausa entre partidas e volta sozinho.
+local pausa_do_correio = false
 local function farm_pausado()
     if not correio then return false end
     local ok, pausado = pcall(correio.farmPausado, correio)
@@ -191,7 +192,13 @@ return {
         if correio then pcall(correio.tick, correio) end
         if farm_pausado() then
             parado_desde = nil
+            pausa_do_correio = true
             return
+        end
+        -- Voltou da pausa do correio: o farm recomeça do zero (o estado antigo ficou para trás).
+        if pausa_do_correio then
+            pausa_do_correio = false
+            if instance then recriar("correio: farm voltou") end
         end
         local current = ready()
         if current then current.on_tick() end
@@ -207,6 +214,11 @@ return {
     end,
     on_packet = function(packet)
         anotar_carteira(packet)
+        -- Na pausa do correio o farm não ouve o servidor: é pelos pacotes que o líder começa outra luta.
+        if farm_pausado() then
+            pausa_do_correio = true
+            return
+        end
         local current = ready()
         if current then current.on_packet(packet) end
     end,
