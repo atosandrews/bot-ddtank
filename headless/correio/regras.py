@@ -18,9 +18,9 @@ REGRAS = {
         "proibido_vender": ["dano"],
     },
     "formigueiro": {
-        "vender": [r"perola de ataque - (algemas|assalto|bencao|ferida|gelo|golpe consecutivo|queimacao)( nivel \d+)?",
-                   r"super perola de ataque - (algemas|assalto|bomba atomica|bencao|fatiga|ferida|gelo|golpe consecutivo|leopardo|perfurante|provocacao|queimacao|selo|roubo de vida)( nivel \d+)?",
-                   r"perola de atributo - (defesa|sorte)( nivel \d+)?"],
+        # Formigueiro: vende TODA pérola de ataque/atributo/defesa (e Super), qualquer nível,
+        # menos Armadura e Dano (resposta do usuário em 19/11). Pacotes e "aleatória" ficam.
+        "vender": [r"(super )?perola de (ataque|atributo|defesa) - (?!aleatoria).+ nivel \d+"],
         "mandar": [r"bau de cartao d[oa] (rainha do formigueiro|formigueiro magico azul|formigueiro magico vermelho)",
                    PEDRAS, r"pocao de exp nivel 2"],
         "mandar_ids": set(),
