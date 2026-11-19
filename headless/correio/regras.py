@@ -18,7 +18,8 @@ REGRAS = {
         "proibido_vender": ["dano"],
     },
     "formigueiro": {
-        "vender": [r"(super )?perola de ataque - (algemas|assalto|bencao|ferida|gelo|golpe consecutivo|queimacao|bomba atomica|fatiga|leopardo|perfurante|provocacao|selo|roubo de vida)( nivel \d+)?",
+        "vender": [r"perola de ataque - (algemas|assalto|bencao|ferida|gelo|golpe consecutivo|queimacao)( nivel \d+)?",
+                   r"super perola de ataque - (algemas|assalto|bomba atomica|bencao|fatiga|ferida|gelo|golpe consecutivo|leopardo|perfurante|provocacao|queimacao|selo|roubo de vida)( nivel \d+)?",
                    r"perola de atributo - (defesa|sorte)( nivel \d+)?"],
         "mandar": [r"bau de cartao d[oa] (rainha do formigueiro|formigueiro magico azul|formigueiro magico vermelho)",
                    PEDRAS, r"pocao de exp nivel 2"],
