@@ -7,6 +7,8 @@ import (
 	lua "github.com/yuin/gopher-lua"
 )
 
+var listaChamadas int
+
 type cartaFalsa struct {
 	id, template, count int
 	titulo              string
@@ -23,6 +25,7 @@ func ligarCorreioFalso(t *testing.T, L *lua.LState, m *mochilaFalsa, cartas []*c
 	correio := L.NewTable()
 	correio.RawSetString("list", L.NewFunction(func(L *lua.LState) int {
 		chamadas++
+		listaChamadas++
 		lista := L.NewTable()
 		if chamadas == 1 {
 			L.Push(lista)
@@ -105,6 +108,8 @@ func TestCorreioColetaMochilaCheia(t *testing.T) {
 		cartas = append(cartas, &cartaFalsa{id: 3000 + i, template: 11002, count: 1, titulo: "Presente do evento"})
 	}
 	maior := ligarCorreioFalso(t, L, m, cartas)
+	listaChamadas = 0
+	inicio := m.relogio
 	if err := L.DoString(`C = require("correio").new({instancia = "pintinho"}); correio_iniciar({simular = false})`); err != nil {
 		t.Fatal(err)
 	}
@@ -144,6 +149,11 @@ func TestCorreioColetaMochilaCheia(t *testing.T) {
 	if pedras != 5 {
 		t.Fatalf("itens fora da lista deviam ficar na conta: %d", pedras)
 	}
+	// A lista do site é lida poucas vezes (antes era a cada tick e enchia a memória).
+	if listaChamadas > 15 {
+		t.Fatalf("leu a lista de cartas %d vezes", listaChamadas)
+	}
+	t.Logf("125 cartas em %.0f s simulados, lista lida %d vezes", m.relogio-inicio, listaChamadas)
 	if !strings.Contains(status, "cartas do correio recebidas: 125") {
 		t.Fatalf("status sem a contagem de cartas:\n%s", status)
 	}

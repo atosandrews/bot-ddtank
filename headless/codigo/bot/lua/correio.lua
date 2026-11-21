@@ -41,6 +41,7 @@ local CAPACIDADE = 96        -- posições da bolsa 1 (0..95), medido nas contas
 local RESERVA = 4            -- posições livres que sempre sobram ao receber anexos
 local TITULO_COLETA = "mochila cheia"
 local MAX_CARTAS = 2000      -- cartas recebidas por rodada, no máximo
+local LISTA_INTERVALO = 35   -- s entre leituras da lista de cartas (a do site fica 30 s em cache)
 
 -- Itens de evento guardados no Caldeirão: retirados para a mochila e mandados à Coppelia
 -- enquanto existirem (vistos nas contas em 19/11/2026).
@@ -111,6 +112,7 @@ function Correio:iniciar(o)
     self.arrumar_desde = nil
     self.coletadas, self.cartas_ok, self.recebidos, self.cartas_recebidas = {}, {}, {}, 0
     self.livres_antes, self.coleta_ciclos = nil, 0
+    self.fila_cartas, self.lista_lida_em = nil, nil
     return "iniciado (" .. (self.simular and "simulação" or "valendo") .. ")"
 end
 
@@ -182,6 +184,7 @@ function Correio:conferirPendente()
             self.cartas_recebidas = self.cartas_recebidas + 1
             self.cartas_ok[p.id] = true
             self.coletou = true
+            self.proximo = 0            -- próxima carta já no tick seguinte
             for _, a in ipairs(p.anexos) do
                 local nome = self:nome({template_id = a.template_id})
                 self.recebidos[nome] = (self.recebidos[nome] or 0) + (a.count or 1)
@@ -325,7 +328,12 @@ function Correio:tick()
     if not self.simular and self:emLuta() then return end
 
     if self.pendente then self:conferirPendente(); return end
-    if not self:mochilaEstavel() then return end
+    -- Na coleta não espera a mochila "parar": cada anexo já é confirmado pela revisão (mais rápido).
+    if self.fase == "coletar" then
+        if player.state().inventory_uncertain then return end
+    elseif not self:mochilaEstavel() then
+        return
+    end
 
     if self.fase == "destravar" then
         if not self.simular then pcall(player.unlock_bag, {password = self.senha}) end
@@ -423,53 +431,74 @@ function Correio:terminar()
     self.fim = agora()
 end
 
-function Correio:coletar()
-    if type(mail) ~= "table" or type(mail.list) ~= "function" then return self:terminar() end
+-- Lê a lista de cartas UMA vez e guarda só as "Mochila cheia" com anexo (id e anexos). Só pede de
+-- novo quando essa fila acabar e depois de LISTA_INTERVALO (a lista do site fica em cache 30 s).
+-- Pedir a lista a cada tick, com centenas de cartas, enchia a memória da máquina (21/11).
+function Correio:lerLista()
+    if self.lista_lida_em and agora() - self.lista_lida_em < LISTA_INTERVALO then return "espera" end
     local ok, cartas, motivo = pcall(mail.list)
     if not ok then
         table.insert(self.historico, "lista de cartas falhou")
-        return self:terminar()
+        return "erro"
     end
-    if motivo == "pending" then return end
+    if motivo == "pending" then return "espera" end
     if motivo and motivo ~= "" then
         table.insert(self.historico, "lista de cartas indisponível: " .. tostring(motivo))
-        return self:terminar()
+        return "erro"
     end
-    local candidatas = {}
+    local fila = {}
     for _, c in ipairs(cartas or {}) do
         if string.find(minusculo(c.title), TITULO_COLETA, 1, true) and c.attachments and #c.attachments > 0
             and not self.cartas_ok[c.id] and (self.coletadas[c.id] or 0) < 2 then
-            candidatas[#candidatas + 1] = c
+            local anexos = {}
+            for _, a in ipairs(c.attachments) do anexos[#anexos + 1] = {template_id = a.template_id, count = a.count} end
+            fila[#fila + 1] = {id = c.id, anexos = anexos}
         end
     end
-    table.sort(candidatas, function(a, b) return a.id < b.id end)
-    if self.simular then
-        local itens = 0
-        for _, c in ipairs(candidatas) do
-            for _, a in ipairs(c.attachments) do itens = itens + (a.count or 1) end
-            self.coletadas[c.id] = 1
-        end
-        if #candidatas > 0 then
-            table.insert(self.plano, {tipo = "receber do correio", nome = #candidatas .. " cartas \"Mochila cheia\" (itens)", count = itens})
-        end
-        return self:terminar()
-    end
-    if #candidatas == 0 or self.cartas_recebidas >= MAX_CARTAS then
-        -- Recebeu algo desde o último envio: mais um ciclo de vender, arrumar e mandar antes de terminar.
-        if self.coletou then
+    cartas = nil
+    table.sort(fila, function(a, b) return a.id < b.id end)
+    self.fila_cartas = fila
+    self.lista_lida_em = agora()
+    return "ok"
+end
+
+function Correio:coletar()
+    if type(mail) ~= "table" or type(mail.list) ~= "function" then return self:terminar() end
+    if not self.fila_cartas or #self.fila_cartas == 0 then
+        -- Fila vazia: se recebeu algo, primeiro vende/arruma/manda (enquanto a lista do site expira).
+        if self.coletou and not self.simular then
             self.coletou = false
+            self.fila_cartas = nil
             self.fase = "vender1"
             return
         end
+        local r = self:lerLista()
+        if r == "espera" then return end
+        if r == "erro" then return self:terminar() end
+        if #self.fila_cartas == 0 then return self:terminar() end
+    end
+    if self.simular then
+        local itens = 0
+        for _, c in ipairs(self.fila_cartas) do
+            for _, a in ipairs(c.anexos) do itens = itens + (a.count or 1) end
+        end
+        table.insert(self.plano, {tipo = "receber do correio", nome = #self.fila_cartas .. " cartas \"Mochila cheia\" (itens)", count = itens})
+        self.fila_cartas = {}
+        return self:terminar()
+    end
+    if self.cartas_recebidas >= MAX_CARTAS then
+        self.fila_cartas = {}
+        if self.coletou then self.coletou = false; self.fase = "vender1"; return end
         return self:terminar()
     end
     local livres = CAPACIDADE - itensMochila()
-    local carta = candidatas[1]
-    if livres - #carta.attachments < RESERVA then
+    local carta = self.fila_cartas[1]
+    if livres - #carta.anexos < RESERVA then
         -- Mochila quase cheia: vende, arruma e manda antes de receber mais. Se o último ciclo não
         -- liberou espaço (só sobrou o que não vai à Coppelia), para para não ficar em círculo.
         if self.livres_antes and livres <= self.livres_antes then
-            table.insert(self.historico, "mochila cheia de itens que ficam na conta; " .. #candidatas .. " cartas ficaram no correio")
+            table.insert(self.historico, "mochila cheia de itens que ficam na conta; " .. #self.fila_cartas .. " cartas ficaram no correio")
+            self.fila_cartas = {}
             return self:terminar()
         end
         self.livres_antes = livres
@@ -479,6 +508,7 @@ function Correio:coletar()
         return
     end
     self.livres_antes = nil
+    table.remove(self.fila_cartas, 1)
     self.coletadas[carta.id] = (self.coletadas[carta.id] or 0) + 1
     local revisao = player.state().inventory_revision
     local okc = pcall(player.get_mail_attachment, {mail_id = carta.id, kind = 0})
@@ -488,7 +518,7 @@ function Correio:coletar()
         if self.falhas >= MAX_FALHAS then return self:terminar() end
         return
     end
-    self.pendente = {tipo = "coletar", id = carta.id, anexos = carta.attachments, revisao = revisao, em = agora()}
+    self.pendente = {tipo = "coletar", id = carta.id, anexos = carta.anexos, revisao = revisao, em = agora()}
 end
 
 function Correio:status()
