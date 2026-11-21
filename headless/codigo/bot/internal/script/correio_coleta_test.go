@@ -109,6 +109,16 @@ func TestCorreioColetaMochilaCheia(t *testing.T) {
 	}
 	maior := ligarCorreioFalso(t, L, m, cartas)
 	listaChamadas = 0
+	// Conta as leituras da mochila (cada uma monta tabelas com todos os itens no bot de verdade).
+	leituras, ticks := 0, 0
+	jogador := L.GetGlobal("player").(*lua.LTable)
+	original := jogador.RawGetString("inventory")
+	jogador.RawSetString("inventory", L.NewFunction(func(L *lua.LState) int {
+		leituras++
+		L.Push(original)
+		L.Call(0, 1)
+		return 1
+	}))
 	inicio := m.relogio
 	if err := L.DoString(`C = require("correio").new({instancia = "pintinho"}); correio_iniciar({simular = false})`); err != nil {
 		t.Fatal(err)
@@ -118,10 +128,16 @@ func TestCorreioColetaMochilaCheia(t *testing.T) {
 		if err := L.DoString(`C:tick()`); err != nil {
 			t.Fatal(err)
 		}
+		ticks++
 		if f := L.GetField(L.GetGlobal("C"), "fase").String(); f == "concluido" || f == "erro" {
 			break
 		}
 	}
+	// Só lê a mochila quando ela muda: bem menos leituras que ticks.
+	if leituras*2 > ticks {
+		t.Fatalf("leu a mochila %d vezes em %d ticks", leituras, ticks)
+	}
+	t.Logf("mochila lida %d vezes em %d ticks", leituras, ticks)
 	status := statusCorreio(t, L)
 	if f := L.GetField(L.GetGlobal("C"), "fase").String(); f != "concluido" {
 		t.Fatalf("fase = %s\n%s", f, status)

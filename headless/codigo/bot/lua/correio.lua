@@ -52,6 +52,19 @@ local EVENTO = {
 
 local function agora() return session.now() end
 
+-- Mochila lida uma vez por revisão: cada player.inventory() monta tabelas com todos os itens, e o
+-- correio consulta a mochila várias vezes por segundo em cada conta (memória do bot, 21/11).
+local inv_cache, inv_revisao
+local function inventario()
+    local st = player.state()
+    local rev = st and st.inventory_revision
+    if inv_cache == nil or rev == nil or rev ~= inv_revisao then
+        inv_cache = player.inventory()
+        inv_revisao = rev
+    end
+    return inv_cache
+end
+
 local function minusculo(s)
     return string.lower(s or "")
 end
@@ -142,7 +155,7 @@ function Correio:nome(item)
 end
 
 local function acharNaPosicao(bag, place)
-    for _, item in ipairs(player.inventory()) do
+    for _, item in ipairs(inventario()) do
         if item.bag_type == bag and item.place == place then return item end
     end
 end
@@ -163,7 +176,7 @@ end
 -- Total de um ingrediente guardado no Caldeirão.
 local function noCaldeirao(id)
     local total = 0
-    for _, item in ipairs(player.inventory()) do
+    for _, item in ipairs(inventario()) do
         if item.bag_type == CALDEIRAO and tostring(item.template_id) == id then total = total + item.count end
     end
     return total
@@ -171,7 +184,7 @@ end
 
 local function itensMochila()
     local n = 0
-    for _, item in ipairs(player.inventory()) do
+    for _, item in ipairs(inventario()) do
         if item.bag_type == 1 then n = n + 1 end
     end
     return n
@@ -236,7 +249,7 @@ end
 
 function Correio:proximoItem(filtro)
     local melhor
-    for _, item in ipairs(player.inventory()) do
+    for _, item in ipairs(inventario()) do
         if filtro(self, item) and not (self.pulados and self.pulados[item.bag_type .. ":" .. item.place]) then
             if not melhor or item.bag_type < melhor.bag_type or (item.bag_type == melhor.bag_type and item.place < melhor.place) then
                 melhor = item
