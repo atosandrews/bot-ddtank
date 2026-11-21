@@ -10,7 +10,8 @@ Comanda os bots por `fly ssh console` (token FLY_API_TOKEN, secret deste app). O
 remoto.py vai pelo stdin e fala com o relay de cada bot. A senha da mochila nunca sai das
 máquinas dos bots.
 
-Uso: python3 -I coordenador.py servico | agora | agora-sem-voltar | simular | estado
+Uso: python3 -I coordenador.py servico | agora | agora-rapido | agora-sem-voltar | simular | estado
+  agora-rapido: as 12 contas ao mesmo tempo, sem fila nem pausa entre bots (limpeza grande).
   agora-sem-voltar: roda valendo e deixa o farm parado no fim (por até 90 min), para conferir.
 """
 import base64
@@ -197,6 +198,78 @@ class Rodada:
                 log(linha)
             log(f"rodada do correio terminou em {int(self.relogio() - inicio) // 60} min")
 
+    def executar_rapido(self):
+        """Limpeza rápida (pedido de 20/11): as 12 contas rodam o correio inteiro ao mesmo tempo, sem
+        fila e sem pausa entre bots; cada bot volta a farmar quando as 4 contas dele terminam."""
+        log("rodada RÁPIDA do correio começou")
+        inicio = self.relogio()
+        self.pausados = [app for app, _ in BOTS]
+        try:
+            self.pausar(forcar=True)
+            rodando = {}
+            for app, contas in BOTS:
+                rodando[app] = []
+                for pid in contas:
+                    r = str(self.fly.remoto(app, "iniciar", pid, 0, 0).get(str(pid), "sem resposta"))
+                    if r.startswith("iniciado"):
+                        rodando[app].append(pid)
+                    else:
+                        log(f"{app} {pid}: não rodou ({r})")
+                        self.relatorio.append(f"{app} {pid}: não rodou ({r})")
+            while any(rodando.values()) and self.relogio() - inicio < LIMITE_CONTA:
+                self.dormir(CONSULTA)
+                self.pausar()
+                for app, contas in BOTS:
+                    if not rodando[app]:
+                        continue
+                    e = self.estados(app)
+                    for pid in list(rodando[app]):
+                        if e.get(str(pid), {}).get("fase") in FIM:
+                            rodando[app].remove(pid)
+                            self.anotar(app, pid)
+                    if not rodando[app]:
+                        self.liberar(app)
+                        log(f"{app}: terminou em {int(self.relogio() - inicio) // 60} min")
+            for app, contas in BOTS:
+                for pid in rodando[app]:
+                    self.fly.remoto(app, "parar", pid)
+                    self.anotar(app, pid)
+                    log(f"{app} {pid}: passou de {LIMITE_CONTA // 60} min, parado")
+        finally:
+            for app in list(self.pausados):
+                self.liberar(app)
+            log("RELATÓRIO")
+            for linha in self.relatorio:
+                log(linha)
+            log(f"rodada rápida terminou em {int(self.relogio() - inicio) // 60} min")
+
+
+TRAVA = Path(os.environ.get("TRAVA", "/tmp/correio-rodada.trava"))
+
+
+def rodada_em_andamento():
+    """Outra rodada (ex.: uma manual) ainda rodando nesta máquina?"""
+    try:
+        pid = int(TRAVA.read_text())
+        os.kill(pid, 0)
+        return pid != os.getpid()
+    except (OSError, ValueError):
+        return False
+
+
+def com_trava(funcao):
+    if rodada_em_andamento():
+        log("já existe uma rodada em andamento; esta não roda")
+        return
+    TRAVA.write_text(str(os.getpid()))
+    try:
+        funcao()
+    finally:
+        try:
+            TRAVA.unlink()
+        except OSError:
+            pass
+
 
 def proxima_rodada(agora_utc):
     """Próximo HORARIO local depois de agora (datetime UTC)."""
@@ -221,7 +294,7 @@ def servico():
                 break
             time.sleep(min(falta, 300))
         try:
-            Rodada(fly).executar()
+            com_trava(Rodada(fly).executar)
         except Exception as erro:
             log(f"rodada falhou: {type(erro).__name__}")
 
@@ -230,8 +303,10 @@ def main(argv):
     modo = argv[0] if argv else "servico"
     if modo == "servico":
         servico()
+    elif modo == "agora-rapido":
+        com_trava(Rodada(Fly()).executar_rapido)
     elif modo in ("agora", "simular", "agora-sem-voltar"):
-        Rodada(Fly(), simular=(modo == "simular"), voltar=(modo != "agora-sem-voltar")).executar()
+        com_trava(Rodada(Fly(), simular=(modo == "simular"), voltar=(modo != "agora-sem-voltar")).executar)
     elif modo == "estado":
         fly = Fly()
         for app, _ in BOTS:

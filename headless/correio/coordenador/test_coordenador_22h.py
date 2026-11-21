@@ -181,6 +181,57 @@ class TesteRodada(unittest.TestCase):
         self.assertEqual((alvo.day, alvo.hour), (20, 22))
 
 
+class FlyRapido(FlyFalso):
+    """No modo rápido cada conta roda inteira (sem preparar); termina em 'duracao' s."""
+
+    def remoto(self, app, op, *args):
+        if op == "iniciar":
+            args = tuple(str(a) for a in args)
+            self.chamadas.append((self.r(), app, op) + args)
+            assert args[2] == "0", "o modo rápido não separa preparar e mandar"
+            self.mandou[args[0]] = self.r()
+            return {args[0]: "iniciado (valendo)"}
+        return super().remoto(app, op, *args)
+
+
+class TesteRapido(unittest.TestCase):
+    def test_todas_juntas_e_volta_por_bot(self):
+        r = Relogio()
+        fly = FlyRapido(r, duracao=300)
+        rodada = c.Rodada(fly, dormir=r.dormir, relogio=r)
+        rodada.executar_rapido()
+        inicios = [ch for ch in fly.chamadas if ch[2] == "iniciar"]
+        self.assertEqual(len(inicios), 12)
+        self.assertTrue(all(ch[0] == 0 for ch in inicios), "as 12 começam juntas")
+        self.assertFalse([ch for ch in fly.chamadas if ch[2] == "mandar"])
+        lib = {ch[1]: ch[0] for ch in fly.chamadas if ch[2] == "liberar"}
+        self.assertEqual(set(lib), {a for a, _ in c.BOTS})
+        self.assertLessEqual(max(lib.values()), 300 + 2 * c.CONSULTA)
+        self.assertEqual(sum(1 for l in rodada.relatorio if not l.startswith("    ")), 12)
+
+    def test_conta_travada_parada_no_limite(self):
+        r = Relogio()
+        fly = FlyRapido(r, duracao=10 ** 9)
+        c.Rodada(fly, dormir=r.dormir, relogio=r).executar_rapido()
+        self.assertEqual(sum(1 for ch in fly.chamadas if ch[2] == "parar"), 12)
+        self.assertEqual({ch[1] for ch in fly.chamadas if ch[2] == "liberar"}, {a for a, _ in c.BOTS})
+
+
+class TesteTrava(unittest.TestCase):
+    def test_segunda_rodada_nao_roda_junto(self):
+        import os
+        import tempfile
+        c.TRAVA = Path(tempfile.mkdtemp()) / "trava"
+        c.TRAVA.write_text(str(os.getppid()))  # processo vivo que não é este
+        rodou = []
+        c.com_trava(lambda: rodou.append(1))
+        self.assertEqual(rodou, [])
+        c.TRAVA.unlink()
+        c.com_trava(lambda: rodou.append(1))
+        self.assertEqual(rodou, [1])
+        self.assertFalse(c.TRAVA.exists())
+
+
 class TesteRemoto(unittest.TestCase):
     def test_senha_escapada_e_nao_impressa(self):
         import remoto
