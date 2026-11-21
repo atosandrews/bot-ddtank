@@ -29,7 +29,8 @@ PAUSA_ENTRE_BOTS = int(os.environ.get("PAUSA_ENTRE_BOTS_S", "120"))
 PAUSA_FARM = 15 * 60          # cada pedido de pausa vale 15 min; o coordenador renova
 RENOVAR_PAUSA = 5 * 60
 ESPERA_PRONTO = 15 * 60       # no máximo isto esperando as contas de um bot ficarem prontas
-LIMITE_CONTA = 15 * 60        # no máximo isto por conta; depois para a conta e segue
+# No máximo isto por conta (a 1ª limpeza do correio pode ter centenas de cartas); depois para e segue.
+LIMITE_CONTA = int(os.environ.get("LIMITE_CONTA_MIN", "60")) * 60
 CONSULTA = 15                 # s entre consultas de estado
 CONSULTA_CARTAS = 5           # s entre consultas enquanto uma conta manda cartas
 
@@ -166,7 +167,7 @@ class Rodada:
         linhas = texto.splitlines()
         self.relatorio.append(f"{app} {pid}: " + (linhas[0] if linhas else "sem status"))
         for l in linhas[1:]:
-            if l.startswith(("vendido:", "enviado:", "retirado", "plano:", "aviso:")):
+            if l.startswith(("vendido:", "enviado:", "retirado", "plano:", "aviso:", "recebido do correio:", "cartas do correio")):
                 self.relatorio.append("    " + l)
         log(f"{app} {pid}: " + (linhas[0] if linhas else "sem status"))
 

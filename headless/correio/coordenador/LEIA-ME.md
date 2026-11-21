@@ -5,7 +5,9 @@ Todo dia às **22h (Brasília)** (rodada rápida):
 1. Pausa o farm das 12 contas: cada uma termina a luta atual e não começa outra.
 2. As 12 contas **vendem as pérolas e arrumam a mochila ao mesmo tempo** (nenhuma carta ainda).
 3. **Formigueiro**: uma conta por vez manda as cartas à Coppelia (1 por segundo), tira os besouros
-   do Caldeirão; terminou, o Formigueiro **volta a farmar**.
+   do Caldeirão e **recebe os anexos das cartas "Mochila cheia"** (em lotes: recebe até a mochila
+   quase encher, vende, arruma e manda, repete); terminou, o Formigueiro **volta a farmar**.
+   A lista de cartas vem de `mail.list()` (Codex, ver `../MAIL_LIST.md`).
 4. Pausa de **2 minutos**. **Pintinho** do mesmo jeito e volta a farmar. 2 minutos. **Olimpíadas**.
 5. No log fica um **RELATÓRIO** por conta: vendido, enviado, retirado do Caldeirão e avisos
    (`fly logs -a ddbot-correio`).
