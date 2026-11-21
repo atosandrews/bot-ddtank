@@ -284,7 +284,7 @@ def proxima_rodada(agora_utc):
 
 def servico():
     fly = Fly()
-    log(f"coordenador ligado; rodada todo dia às {HORARIO} (UTC{FUSO_HORAS:+d})")
+    log(f"coordenador ligado; rodada {os.environ.get('RODADA', 'rapida')} todo dia às {HORARIO} (UTC{FUSO_HORAS:+d})")
     while True:
         alvo = proxima_rodada(datetime.datetime.now(datetime.timezone.utc))
         log(f"próxima rodada: {alvo:%Y-%m-%d %H:%M}")
@@ -294,7 +294,9 @@ def servico():
                 break
             time.sleep(min(falta, 300))
         try:
-            com_trava(Rodada(fly).executar)
+            # 21/11: a rodada diária é a rápida (12 contas juntas); RODADA=fila volta à fila antiga.
+            rodada = Rodada(fly)
+            com_trava(rodada.executar if os.environ.get("RODADA", "rapida") == "fila" else rodada.executar_rapido)
         except Exception as erro:
             log(f"rodada falhou: {type(erro).__name__}")
 

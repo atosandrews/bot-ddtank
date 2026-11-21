@@ -1,6 +1,7 @@
 # Coordenador do correio (ddbot-correio)
 
-Todo dia às **22h (Brasília)** (rodada rápida):
+Todo dia às **22h (Brasília)**. Desde 21/11 a rodada diária é a **rápida** (12 contas juntas,
+`executar_rapido`); com `RODADA=fila` volta à fila abaixo:
 
 1. Pausa o farm das 12 contas: cada uma termina a luta atual e não começa outra.
 2. As 12 contas **vendem as pérolas e arrumam a mochila ao mesmo tempo** (nenhuma carta ainda).
