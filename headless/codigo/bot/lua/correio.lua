@@ -42,6 +42,7 @@ local RESERVA = 4            -- posições livres que sempre sobram ao receber a
 local TITULO_COLETA = "mochila cheia"
 local MAX_CARTAS = 2000      -- cartas recebidas por rodada, no máximo
 local LISTA_INTERVALO = 35   -- s entre leituras da lista de cartas (a do site fica 30 s em cache)
+local ANEXOS_POR_CARTA = 5   -- posições de anexo de uma carta (tipo 1..5 do pacote 113)
 
 -- Itens de evento guardados no Caldeirão: retirados para a mochila e mandados à Coppelia
 -- enquanto existirem (vistos nas contas em 19/11/2026).
@@ -193,21 +194,42 @@ end
 function Correio:conferirPendente()
     local p = self.pendente
     if p.tipo == "coletar" then
+        local feitos = p.feitos or 0
         if player.state().inventory_revision ~= p.revisao then
-            self.cartas_recebidas = self.cartas_recebidas + 1
-            self.cartas_ok[p.id] = true
             self.coletou = true
             self.proximo = 0            -- próxima carta já no tick seguinte
-            for _, a in ipairs(p.anexos) do
+            self.pendente = nil
+            self.falhas = 0
+            -- Tipo 0 recebe tudo; tipo k recebe só o anexo da posição k (conta o próximo da lista).
+            local recebidos = p.kind == 0 and p.anexos or {p.anexos[feitos + 1]}
+            for _, a in ipairs(recebidos) do
                 local nome = self:nome({template_id = a.template_id})
                 self.recebidos[nome] = (self.recebidos[nome] or 0) + (a.count or 1)
             end
-            self.pendente = nil
-            self.falhas = 0
+            if p.kind > 0 and feitos + 1 < #p.anexos and p.kind < ANEXOS_POR_CARTA then
+                table.insert(self.fila_cartas, 1, {id = p.id, anexos = p.anexos, kind = p.kind + 1, feitos = feitos + 1})
+                return
+            end
+            self.cartas_recebidas = self.cartas_recebidas + 1
+            self.cartas_ok[p.id] = true
         elseif agora() - p.em > ESPERA then
-            -- Sem confirmação: provavelmente a mochila encheu. Esvazia (vender/mandar) e tenta de novo depois.
-            table.insert(self.historico, "anexo sem confirmação: carta " .. p.id)
             self.pendente = nil
+            -- Algumas cartas ignoram o tipo 0 ("todos") mas aceitam o tipo 1 (Olimpíadas, 22/11: Baú de
+            -- Cartão do Bugou e pedras ficaram no correio). Tenta posição por posição antes de desistir.
+            if p.kind < ANEXOS_POR_CARTA and self.fila_cartas then
+                table.insert(self.fila_cartas, 1, {id = p.id, anexos = p.anexos, kind = p.kind + 1, feitos = feitos})
+                self.proximo = 0
+                return
+            end
+            if feitos > 0 then
+                table.insert(self.historico, "carta " .. p.id .. ": " .. (#p.anexos - feitos) .. " anexo(s) não vieram")
+                self.cartas_recebidas = self.cartas_recebidas + 1
+                self.cartas_ok[p.id] = true
+                return
+            end
+            -- Nenhuma posição confirmou: provavelmente a mochila encheu. Esvazia (vender/mandar) e tenta
+            -- de novo depois.
+            table.insert(self.historico, "anexo sem confirmação: carta " .. p.id)
             self.fase = "vender1"
         end
         return
@@ -522,16 +544,17 @@ function Correio:coletar()
     end
     self.livres_antes = nil
     table.remove(self.fila_cartas, 1)
-    self.coletadas[carta.id] = (self.coletadas[carta.id] or 0) + 1
+    if (carta.kind or 0) == 0 then self.coletadas[carta.id] = (self.coletadas[carta.id] or 0) + 1 end
     local revisao = player.state().inventory_revision
-    local okc = pcall(player.get_mail_attachment, {mail_id = carta.id, kind = 0})
+    local kind = carta.kind or 0
+    local okc = pcall(player.get_mail_attachment, {mail_id = carta.id, kind = kind})
     if not okc then
         table.insert(self.historico, "receber anexo recusado: carta " .. carta.id)
         self.falhas = self.falhas + 1
         if self.falhas >= MAX_FALHAS then return self:terminar() end
         return
     end
-    self.pendente = {tipo = "coletar", id = carta.id, anexos = carta.anexos, revisao = revisao, em = agora()}
+    self.pendente = {tipo = "coletar", id = carta.id, anexos = carta.anexos, kind = kind, feitos = carta.feitos, revisao = revisao, em = agora()}
 end
 
 function Correio:status()

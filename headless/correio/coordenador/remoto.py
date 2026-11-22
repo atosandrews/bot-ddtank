@@ -9,14 +9,19 @@ Uso: python3 -I - <operação> [argumentos]
                            correio_iniciar() só nesse personagem (simular e preparar = 0 ou 1);
                            a senha da mochila vem do secret SENHA_MOCHILA_<id>, se existir
   mandar <id>              correio_mandar(): a conta preparada começa a mandar as cartas
-  status <id>              correio_status() completo (para o relatório)
+  status <id>              correio_status() completo (para o relatório); também grava em
+                           /data/correio-relatorios/<data>/<id>.txt (o log do Fly só guarda 100 linhas)
   parar <id>               correio_parar() só nesse personagem
 """
+import datetime
 import json
 import os
 import subprocess
 import sys
+from pathlib import Path
 
+RELATORIOS = Path(os.environ.get("RELATORIOS", "/data/correio-relatorios"))
+GUARDAR_DIAS = 30
 DDRELAY = os.environ.get("DDRELAY", "/app/ddrelay")
 SOCK = os.environ.get("SOCK", "/tmp/ddctl/ddrelay.sock")
 
@@ -48,6 +53,23 @@ def avaliar(sessao, fonte):
     return "erro: " + str(r.get("error") or "sem resposta")[:200]
 
 
+def guardar_relatorio(pid, texto):
+    """Grava o relatório da conta no volume do bot (sobrevive a reinícios); apaga os de mais de 30 dias."""
+    try:
+        agora = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=-3)))
+        pasta = RELATORIOS / agora.strftime("%Y-%m-%d")
+        pasta.mkdir(parents=True, exist_ok=True)
+        (pasta / (pid + ".txt")).write_text(agora.strftime("%H:%M:%S") + "\n" + str(texto) + "\n", encoding="utf-8")
+        limite = (agora - datetime.timedelta(days=GUARDAR_DIAS)).strftime("%Y-%m-%d")
+        for antiga in RELATORIOS.iterdir():
+            if antiga.is_dir() and antiga.name < limite:
+                for f in antiga.iterdir():
+                    f.unlink()
+                antiga.rmdir()
+    except OSError:
+        pass
+
+
 def lua_texto(valor):
     """String Lua com cada byte escapado (\\ddd): segura para qualquer senha."""
     return '"' + "".join("\\%d" % b for b in valor.encode("utf-8")) + '"'
@@ -76,7 +98,9 @@ def principal(argv):
         if op == "mandar":
             return {pid: avaliar(sessao, "if correio_mandar then return correio_mandar() end return 'sem correio'")}
         if op == "status":
-            return {pid: avaliar(sessao, "if correio_status then return correio_status() end return 'sem correio'")}
+            texto = avaliar(sessao, "if correio_status then return correio_status() end return 'sem correio'")
+            guardar_relatorio(pid, texto)
+            return {pid: texto}
         simular = "true" if argv[2] == "1" else "false"
         preparar = ", preparar = true" if len(argv) > 3 and argv[3] == "1" else ""
         senha = os.environ.get("SENHA_MOCHILA_" + pid, "")

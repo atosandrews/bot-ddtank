@@ -13,6 +13,7 @@ type cartaFalsa struct {
 	id, template, count int
 	titulo              string
 	recebida            bool
+	soPorPosicao        bool // ignora o tipo 0 ("todos"); só o tipo 1 entrega (Olimpíadas, 22/11)
 }
 
 // Correio de mentira: mail.list() devolve "pending" na 1ª chamada; receber anexo põe o item na
@@ -55,12 +56,16 @@ func ligarCorreioFalso(t *testing.T, L *lua.LState, m *mochilaFalsa, cartas []*c
 	jogador.RawSetString("get_mail_attachment", L.NewFunction(func(L *lua.LState) int {
 		a := L.CheckTable(1)
 		id := int(lua.LVAsNumber(a.RawGetString("mail_id")))
-		if lua.LVAsNumber(a.RawGetString("kind")) != 0 {
-			t.Fatal("kind deve ser 0 (receber todos os anexos)")
+		kind := int(lua.LVAsNumber(a.RawGetString("kind")))
+		if kind < 0 || kind > 5 {
+			t.Fatalf("kind fora de 0..5: %d", kind)
 		}
 		for _, c := range cartas {
 			if c.id != id || c.recebida {
 				continue
+			}
+			if kind > 1 || (kind == 0 && c.soPorPosicao) {
+				continue // o jogo ignora: nada muda na mochila
 			}
 			ocupadas := map[int]bool{}
 			for _, item := range m.itens {
@@ -103,6 +108,9 @@ func TestCorreioColetaMochilaCheia(t *testing.T) {
 	}
 	for i := 0; i < 5; i++ { // item fora da lista: recebe e fica na conta
 		cartas = append(cartas, &cartaFalsa{id: 2000 + i, template: 9999, count: 1, titulo: "Mochila cheia"})
+	}
+	for i := 0; i < 4; i++ { // ignoram o tipo 0, só saem anexo por anexo
+		cartas = append(cartas, &cartaFalsa{id: 1500 + i, template: 11002, count: 2, titulo: "Mochila cheia", soPorPosicao: true})
 	}
 	for i := 0; i < 3; i++ { // outras cartas: nunca mexe
 		cartas = append(cartas, &cartaFalsa{id: 3000 + i, template: 11002, count: 1, titulo: "Presente do evento"})
@@ -169,8 +177,8 @@ func TestCorreioColetaMochilaCheia(t *testing.T) {
 	if listaChamadas > 15 {
 		t.Fatalf("leu a lista de cartas %d vezes", listaChamadas)
 	}
-	t.Logf("125 cartas em %.0f s simulados, lista lida %d vezes", m.relogio-inicio, listaChamadas)
-	if !strings.Contains(status, "cartas do correio recebidas: 125") {
+	t.Logf("129 cartas em %.0f s simulados, lista lida %d vezes", m.relogio-inicio, listaChamadas)
+	if !strings.Contains(status, "cartas do correio recebidas: 129") {
 		t.Fatalf("status sem a contagem de cartas:\n%s", status)
 	}
 }
