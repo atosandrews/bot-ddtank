@@ -393,10 +393,12 @@ function Correio:tick()
     self.proximo = agora() + INTERVALO
     if not player.state().id then return end
     if not self.simular then
-        if self:emLuta() then self.fora_luta_desde = nil; return end
+        -- Esperando a luta acabar ou assentar não conta nos 5 min sem progresso (o Pintinho pode
+        -- levar ~9 min para terminar a luta das 22h).
+        if self:emLuta() then self.fora_luta_desde = nil; self.ultimo_progresso = agora(); return end
         -- Logo depois da luta (recompensas, volta à sala) o jogo ignora comandos: espera assentar.
         self.fora_luta_desde = self.fora_luta_desde or agora()
-        if agora() - self.fora_luta_desde < ASSENTAR then return end
+        if agora() - self.fora_luta_desde < ASSENTAR then self.ultimo_progresso = agora(); return end
     end
 
     if self.pendente then self:conferirPendente(); return end
