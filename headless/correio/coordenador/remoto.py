@@ -59,7 +59,9 @@ def guardar_relatorio(pid, texto):
         agora = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=-3)))
         pasta = RELATORIOS / agora.strftime("%Y-%m-%d")
         pasta.mkdir(parents=True, exist_ok=True)
-        (pasta / (pid + ".txt")).write_text(agora.strftime("%H:%M:%S") + "\n" + str(texto) + "\n", encoding="utf-8")
+        # Acrescenta: a repescagem da mesma noite fica abaixo da 1ª passada.
+        with open(pasta / (pid + ".txt"), "a", encoding="utf-8") as f:
+            f.write(agora.strftime("%H:%M:%S") + "\n" + str(texto) + "\n\n")
         limite = (agora - datetime.timedelta(days=GUARDAR_DIAS)).strftime("%Y-%m-%d")
         for antiga in RELATORIOS.iterdir():
             if antiga.is_dir() and antiga.name < limite:

@@ -29,7 +29,14 @@ local INTERVALO = 0.7        -- s entre comandos
 local INTERVALO_ENVIO = 1    -- s entre tentativas de enviar cartas por personagem
 local ESPERA = 8             -- s esperando a mochila confirmar cada comando
 local ESTAVEL = 1            -- s com a mochila sem mudar antes de agir
-local MAX_FALHAS = 3         -- falhas seguidas que encerram a rodada
+local MAX_FALHAS = 3         -- recusas seguidas ao receber anexos que encerram a coleta
+-- Paciência (22/11): com as 12 contas juntas o jogo às vezes ignora as cartas de uma conta por um
+-- tempo. Sem confirmação, espera cada vez mais (5, 10, 20, 40, 60 s) e tenta de novo; só desiste
+-- depois de MAX_SEM_PROGRESSO sem nenhum comando confirmado.
+local MAX_SEM_PROGRESSO = 300 -- s sem nenhum comando confirmado: encerra com erro
+local ESPERA_MAXIMA = 60     -- s: maior espera entre tentativas
+local TENTATIVAS_ITEM = 3    -- sem confirmação na mesma posição: pula o item nesta passada
+local ASSENTAR = 10          -- s fora de luta antes do primeiro comando (fim de luta, recompensas)
 local CALDEIRAO = 52         -- bolsa do Caldeirão (ingredientes do evento)
 local MAX_RETIRADA = 999     -- pilha máxima por retirada
 local MAX_RODADAS_EVENTO = 30
@@ -52,6 +59,25 @@ local EVENTO = {
 }
 
 local function agora() return session.now() end
+
+-- Um comando confirmado: zera as falhas.
+function Correio:progresso()
+    self.falhas = 0
+    self.ultimo_progresso = agora()
+end
+
+-- Comando sem confirmação ou recusado: espera mais antes do próximo; erro só sem progresso longo.
+function Correio:falhou(texto)
+    self.falhas = (self.falhas or 0) + 1
+    table.insert(self.historico, texto)
+    local espera = math.min(ESPERA_MAXIMA, 5 * 2 ^ (self.falhas - 1))
+    self.proximo = agora() + espera
+    if agora() - (self.ultimo_progresso or agora()) >= MAX_SEM_PROGRESSO then
+        self.fase = "erro"
+        self.motivo = "sem progresso por " .. math.floor(MAX_SEM_PROGRESSO / 60) .. " min (" .. texto .. ")"
+        self:anotarSobra()
+    end
+end
 
 -- Mochila lida uma vez por revisão: cada player.inventory() monta tabelas com todos os itens, e o
 -- correio consulta a mochila várias vezes por segundo em cada conta (memória do bot, 21/11).
@@ -118,6 +144,11 @@ function Correio:iniciar(o)
     self.inicio = agora()
     self.proximo = 0
     self.falhas = 0
+    self.ultimo_progresso = agora()
+    self.fora_luta_desde = nil
+    self.tentativas = {}
+    self.repasses = 0
+    self.sobra, self.sobra_total = nil, nil
     self.motivo = nil
     self.pendente = nil
     self.vendidos, self.enviados, self.retirados, self.plano, self.plano_ids, self.pulados = {}, {}, {}, {}, {}, nil
@@ -199,7 +230,7 @@ function Correio:conferirPendente()
             self.coletou = true
             self.proximo = 0            -- próxima carta já no tick seguinte
             self.pendente = nil
-            self.falhas = 0
+            self:progresso()
             -- Tipo 0 recebe tudo; tipo k recebe só o anexo da posição k (conta o próximo da lista).
             local recebidos = p.kind == 0 and p.anexos or {p.anexos[feitos + 1]}
             for _, a in ipairs(recebidos) do
@@ -238,7 +269,7 @@ function Correio:conferirPendente()
         if noCaldeirao(p.id) < p.antes then
             table.insert(self.retirados, p.nome .. " x" .. p.count)
             self.pendente = nil
-            self.falhas = 0
+            self:progresso()
             self.retirou, self.evento_enviado = true, false
             self.fase = "mandar"
         elseif agora() - p.em > ESPERA then
@@ -255,17 +286,20 @@ function Correio:conferirPendente()
         table.insert(p.tipo == "vender" and self.vendidos or self.enviados, p.nome .. " x" .. p.count)
         if self.evento[tostring(p.template_id)] then self.evento_enviado = true end
         self.pendente = nil
-        self.falhas = 0
+        self:progresso()
         return
     end
     if agora() - p.em > ESPERA then
-        self.falhas = self.falhas + 1
-        table.insert(self.historico, "sem confirmação: " .. p.tipo .. " " .. p.nome)
         self.pendente = nil
-        if self.falhas >= MAX_FALHAS then
-            self.fase = "erro"
-            self.motivo = MAX_FALHAS .. " comandos sem confirmação (" .. p.tipo .. " " .. p.nome .. ")"
+        local chave = p.bag .. ":" .. p.place
+        self.tentativas[chave] = (self.tentativas[chave] or 0) + 1
+        if self.tentativas[chave] >= TENTATIVAS_ITEM then
+            -- Insistiu nesse item: segue com os outros nesta passada (volta a tentar na próxima).
+            self.pulados = self.pulados or {}
+            self.pulados[chave] = true
+            self.tentativas[chave] = 0
         end
+        self:falhou("sem confirmação: " .. p.tipo .. " " .. p.nome)
     end
 end
 
@@ -309,11 +343,9 @@ function Correio:agir(tipo, item)
             bag_type = item.bag_type, place = item.place})
     end
     if not ok then
-        self.falhas = self.falhas + 1
-        table.insert(self.historico, "comando recusado: " .. tipo .. " " .. self:nome(item) .. " " .. tostring(erro and erro.message or erro))
         self.pulados = self.pulados or {}
         self.pulados[chave] = true
-        if self.falhas >= MAX_FALHAS then self.fase = "erro"; self.motivo = "comandos recusados" end
+        self:falhou("comando recusado: " .. tipo .. " " .. self:nome(item) .. " " .. tostring(erro and erro.message or erro))
         return
     end
     self.pendente = {tipo = tipo, bag = item.bag_type, place = item.place, template_id = item.template_id,
@@ -350,9 +382,9 @@ end
 
 -- Resumo numa linha para o coordenador: fase, luta, farm pausado e contagens.
 function Correio:estado()
-    return string.format("fase=%s luta=%d pausado=%d vendidos=%d enviados=%d%s",
+    return string.format("fase=%s luta=%d pausado=%d vendidos=%d enviados=%d sobrou=%d%s",
         self.fase, self:emLuta() and 1 or 0, self:farmPausado() and 1 or 0,
-        #(self.vendidos or {}), #(self.enviados or {}), self.motivo and (" motivo=" .. self.motivo) or "")
+        #(self.vendidos or {}), #(self.enviados or {}), self.sobra_total or 0, self.motivo and (" motivo=" .. self.motivo) or "")
 end
 
 function Correio:tick()
@@ -360,7 +392,12 @@ function Correio:tick()
     if agora() < self.proximo then return end
     self.proximo = agora() + INTERVALO
     if not player.state().id then return end
-    if not self.simular and self:emLuta() then return end
+    if not self.simular then
+        if self:emLuta() then self.fora_luta_desde = nil; return end
+        -- Logo depois da luta (recompensas, volta à sala) o jogo ignora comandos: espera assentar.
+        self.fora_luta_desde = self.fora_luta_desde or agora()
+        if agora() - self.fora_luta_desde < ASSENTAR then return end
+    end
 
     if self.pendente then self:conferirPendente(); return end
     -- Na coleta não espera a mochila "parar": cada anexo já é confirmado pela revisão (mais rápido).
@@ -413,6 +450,12 @@ function Correio:tick()
     if self.fase == "mandar" then
         local item = self:proximoItem(Correio.podeMandar)
         if item then self:agir("mandar", item); return end
+        -- Itens pulados (o jogo não confirmou): mais duas passadas antes de seguir.
+        if not self.simular and self.pulados and next(self.pulados) and self.repasses < 2 then
+            self.repasses = self.repasses + 1
+            self.pulados = nil
+            return
+        end
         self.pulados = nil
         -- Retirou do Caldeirão e nada do evento foi enviado: o item veio com outro código ou Limitado. Para.
         if self.retirou and not self.evento_enviado then
@@ -461,9 +504,24 @@ function Correio:tick()
     end
 end
 
+-- Itens da lista que ainda estão na mochila (o relatório mostra como "ficou na mochila").
+function Correio:anotarSobra()
+    if self.simular then return end
+    local sobra, total = {}, 0
+    for _, item in ipairs(inventario()) do
+        if self:podeMandar(item) then
+            local nome = self:nome(item)
+            sobra[nome] = (sobra[nome] or 0) + item.count
+            total = total + 1
+        end
+    end
+    self.sobra, self.sobra_total = sobra, total
+end
+
 function Correio:terminar()
     self.fase = "concluido"
     self.fim = agora()
+    self:anotarSobra()
 end
 
 -- Lê a lista de cartas UMA vez e guarda só as "Mochila cheia" com anexo (id e anexos). Só pede de
@@ -568,6 +626,7 @@ function Correio:status()
     for _, l in ipairs(self.retirados or {}) do linhas[#linhas + 1] = "retirado do Caldeirão: " .. l end
     if (self.cartas_recebidas or 0) > 0 then linhas[#linhas + 1] = "cartas do correio recebidas: " .. self.cartas_recebidas end
     for nome, n in pairs(self.recebidos or {}) do linhas[#linhas + 1] = "recebido do correio: " .. nome .. " x" .. n end
+    for nome, n in pairs(self.sobra or {}) do linhas[#linhas + 1] = "ficou na mochila: " .. nome .. " x" .. n end
     for _, l in ipairs(self.historico or {}) do linhas[#linhas + 1] = "aviso: " .. l end
     return table.concat(linhas, "\n")
 end

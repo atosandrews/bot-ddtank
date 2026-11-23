@@ -217,6 +217,69 @@ class TesteRapido(unittest.TestCase):
         self.assertEqual({ch[1] for ch in fly.chamadas if ch[2] == "liberar"}, {a for a, _ in c.BOTS})
 
 
+class FlyComFalha(FlyRapido):
+    """Modo rápido em que algumas contas terminam com erro (cartas ignoradas) na 1ª passada e
+    dão certo quando rodam sozinhas."""
+
+    def __init__(self, relogio, falham, **kw):
+        super().__init__(relogio, **kw)
+        self.falham = set(str(p) for p in falham)
+        self.vezes = {}
+
+    def remoto(self, app, op, *args):
+        if op == "iniciar":
+            p = str(args[0])
+            self.vezes[p] = self.vezes.get(p, 0) + 1
+            if self.vezes[p] > 1:
+                outras = [q for a, ps in c.BOTS if a == app for q in map(str, ps) if q != p]
+                for q in outras:
+                    self.conferir_parada(app, q)
+        return super().remoto(app, op, *args)
+
+    def conferir_parada(self, app, q):
+        assert self.fase(app, q) not in ("mandar", "vender1"), f"{q} rodando junto da repescagem"
+
+    def fase(self, app, p):
+        f = super().fase(app, p)
+        if f == "concluido" and p in self.falham and self.vezes.get(p, 0) == 1:
+            return "erro"
+        return f
+
+
+class TesteRepescagem(unittest.TestCase):
+    def test_conta_com_erro_roda_de_novo_sozinha_antes_de_liberar(self):
+        r = Relogio()
+        falham = [116432, 116433, 117364, 121552, 121558, 121562]
+        fly = FlyComFalha(r, falham, duracao=120)
+        rodada = c.Rodada(fly, dormir=r.dormir, relogio=r)
+        rodada.executar_rapido()
+        for p in falham:
+            self.assertEqual(fly.vezes[str(p)], 2, f"{p} devia rodar 2 vezes")
+        for p in (80728, 14065, 38878):
+            self.assertEqual(fly.vezes[str(p)], 1)
+        # Pintinho: 1ª passada junta (120 s) + 3 repescagens uma por vez; liberado só depois.
+        lib = {ch[1]: ch[0] for ch in fly.chamadas if ch[2] == "liberar"}
+        rep = [ch[0] for ch in fly.chamadas if ch[2] == "iniciar" and ch[1] == "ddbot-pintinho" and ch[0] > 0]
+        self.assertEqual(len(rep), 3)
+        self.assertGreater(lib["ddbot-pintinho"], max(rep))
+        self.assertLess(lib["ddbot-formigueiro"], min(rep) + 1, "Formigueiro sem erro não espera os outros")
+        self.assertTrue(any("repescagem sozinha" in l for l in rodada.relatorio))
+
+    def test_repesca_so_uma_vez(self):
+        r = Relogio()
+        fly = FlyComFalha(r, [116432], duracao=60)
+        orig = fly.fase
+        fly.fase = lambda app, p: "erro" if p == "116432" and orig(app, p) == "concluido" else orig(app, p)
+        c.Rodada(fly, dormir=r.dormir, relogio=r).executar_rapido()
+        self.assertEqual(fly.vezes["116432"], 2)
+
+    def test_sobrou_item_tambem_repesca(self):
+        self.assertTrue(c.precisa_repescar({"fase": "concluido", "sobrou": "3"}))
+        self.assertFalse(c.precisa_repescar({"fase": "concluido", "sobrou": "0"}))
+        self.assertFalse(c.precisa_repescar({"fase": "concluido"}))
+        self.assertTrue(c.precisa_repescar({"fase": "erro"}))
+
+
 class TesteTrava(unittest.TestCase):
     def test_segunda_rodada_nao_roda_junto(self):
         import os

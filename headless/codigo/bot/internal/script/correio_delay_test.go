@@ -26,14 +26,15 @@ func TestCorreioIntervaloEntreCartas(t *testing.T) {
 		{
 			nome:    "recusadas",
 			comando: `error("recusa simulada")`,
-			itens:   3, tentativas: 3, fase: "erro",
+			// Desde 22/11 não desiste em 3 falhas: tenta com espera crescente por 5 min (-1 = 3 ou mais).
+			itens: 3, tentativas: -1, fase: "erro",
 		},
 		{
 			nome: "sem_confirmacao",
 			// The write is accepted but the inventory never changes. Its next
 			// attempt must retain the normal confirmation timeout and spacing.
 			comando: `return 2`,
-			itens:   1, tentativas: 3, fase: "erro",
+			itens:   1, tentativas: -1, fase: "erro",
 		},
 		{
 			nome:    "simulacao",
@@ -70,7 +71,7 @@ func TestCorreioIntervaloEntreCartas(t *testing.T) {
 				t.Fatal(err)
 			}
 			fase := ""
-			for i := 0; i < 1200; i++ {
+			for i := 0; i < 2400; i++ {
 				m.relogio += 0.25
 				if err := L.DoString(`C:tick()`); err != nil {
 					t.Fatal(err)
@@ -84,8 +85,11 @@ func TestCorreioIntervaloEntreCartas(t *testing.T) {
 				t.Fatalf("fase = %s, want %s; status:\n%s", fase, tc.fase, statusCorreio(t, L))
 			}
 			tempos := L.GetGlobal("tempos_envio").(*lua.LTable)
-			if tempos.Len() != tc.tentativas {
+			if tc.tentativas >= 0 && tempos.Len() != tc.tentativas {
 				t.Fatalf("tentativas = %d, want %d", tempos.Len(), tc.tentativas)
+			}
+			if tc.tentativas < 0 && (tempos.Len() < 3 || tempos.Len() > 20) {
+				t.Fatalf("tentativas = %d, want entre 3 e 20 (espera crescente)", tempos.Len())
 			}
 			for i := 2; i <= tempos.Len(); i++ {
 				anterior := float64(tempos.RawGetInt(i - 1).(lua.LNumber))

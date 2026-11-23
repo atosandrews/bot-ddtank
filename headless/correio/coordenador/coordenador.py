@@ -75,6 +75,15 @@ class Fly:
         return {}
 
 
+def precisa_repescar(estado):
+    """Terminou com erro ou deixou item da lista na mochila (campo sobrou do correio_estado)."""
+    try:
+        sobrou = int(estado.get("sobrou", "0"))
+    except ValueError:
+        sobrou = 0
+    return estado.get("fase") == "erro" or sobrou > 0
+
+
 def campos(estado):
     """'fase=x luta=0 pausado=1 ...' -> {'fase': 'x', 'luta': '0', ...}"""
     return dict(p.split("=", 1) for p in str(estado).split() if "=" in p)
@@ -168,7 +177,8 @@ class Rodada:
         linhas = texto.splitlines()
         self.relatorio.append(f"{app} {pid}: " + (linhas[0] if linhas else "sem status"))
         for l in linhas[1:]:
-            if l.startswith(("vendido:", "enviado:", "retirado", "plano:", "aviso:", "recebido do correio:", "cartas do correio")):
+            if l.startswith(("vendido:", "enviado:", "retirado", "plano:", "aviso:", "recebido do correio:", "cartas do correio",
+                             "ficou na mochila:")):
                 self.relatorio.append("    " + l)
         log(f"{app} {pid}: " + (linhas[0] if linhas else "sem status"))
 
@@ -216,6 +226,10 @@ class Rodada:
                     else:
                         log(f"{app} {pid}: não rodou ({r})")
                         self.relatorio.append(f"{app} {pid}: não rodou ({r})")
+            # Repescagem (22/11): conta que terminou com erro ou com item da lista na mochila roda de
+            # novo SOZINHA no bot (as 12 juntas às vezes têm as cartas ignoradas pelo jogo).
+            repescar = {app: [] for app, _ in BOTS}
+            repescadas = set()
             while any(rodando.values()) and self.relogio() - inicio < LIMITE_CONTA:
                 self.dormir(CONSULTA)
                 self.pausar()
@@ -224,9 +238,20 @@ class Rodada:
                         continue
                     e = self.estados(app)
                     for pid in list(rodando[app]):
-                        if e.get(str(pid), {}).get("fase") in FIM:
+                        estado = e.get(str(pid), {})
+                        if estado.get("fase") in FIM:
                             rodando[app].remove(pid)
                             self.anotar(app, pid)
+                            if precisa_repescar(estado) and (app, pid) not in repescadas:
+                                repescar[app].append(pid)
+                    while not rodando[app] and repescar[app]:
+                        pid = repescar[app].pop(0)
+                        repescadas.add((app, pid))
+                        r = str(self.fly.remoto(app, "iniciar", pid, 0, 0).get(str(pid), "sem resposta"))
+                        log(f"{app} {pid}: repescagem sozinha ({r})")
+                        self.relatorio.append(f"{app} {pid}: repescagem sozinha ({r})")
+                        if r.startswith("iniciado"):
+                            rodando[app].append(pid)
                     if not rodando[app]:
                         self.liberar(app)
                         log(f"{app}: terminou em {int(self.relogio() - inicio) // 60} min")

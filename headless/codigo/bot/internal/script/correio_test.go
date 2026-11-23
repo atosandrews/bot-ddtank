@@ -22,6 +22,10 @@ type mochilaFalsa struct {
 	// retiradaVira: código com que o item retirado do Caldeirão aparece na mochila (0 = o mesmo).
 	retiradaVira int
 	retiradas    int
+	// ignorarEnviosAte: até este instante o jogo ignora as cartas (como às 22h de 22/11, com as 12
+	// contas juntas). Negativo = ignora sempre.
+	ignorarEnviosAte float64
+	ignorados        int
 }
 
 func carregarMochila(t *testing.T) *mochilaFalsa {
@@ -120,6 +124,11 @@ func (m *mochilaFalsa) estado(t *testing.T) *lua.LState {
 	}))
 	jogador.RawSetString("send_mail", L.NewFunction(func(L *lua.LState) int {
 		a := L.CheckTable(1)
+		if m.ignorarEnviosAte < 0 || m.relogio < m.ignorarEnviosAte {
+			m.ignorados++
+			L.Push(lua.LNumber(2))
+			return 1
+		}
 		item, ok := m.remover(int(lua.LVAsNumber(a.RawGetString("bag_type"))), int(lua.LVAsNumber(a.RawGetString("place"))))
 		if ok {
 			m.enviados = append(m.enviados, strconv.Itoa(item["template_id"].(int)))
