@@ -33,6 +33,12 @@ ESPERA_PRONTO = 15 * 60       # no máximo isto esperando as contas de um bot fi
 # No máximo isto por conta (a 1ª limpeza do correio pode ter centenas de cartas); depois para e segue.
 LIMITE_CONTA = int(os.environ.get("LIMITE_CONTA_MIN", "60")) * 60
 CONSULTA = 15                 # s entre consultas de estado
+# Novas tentativas (24/11): às vezes o jogo ignora as cartas das contas de uma máquina por um tempo
+# (de minutos a ~1 h) e depois volta sozinho. Conta que terminou a noite com erro ou com item da
+# lista na mochila é tentada de novo, sozinha, a cada 30 min, até 4 vezes; o farm segue no meio.
+TENTATIVAS_EXTRA = int(os.environ.get("TENTATIVAS_EXTRA", "4"))
+INTERVALO_TENTATIVA = int(os.environ.get("INTERVALO_TENTATIVA_MIN", "30")) * 60
+LIMITE_TENTATIVA = 15 * 60    # s no máximo por conta numa nova tentativa
 CONSULTA_CARTAS = 5           # s entre consultas enquanto uma conta manda cartas
 
 # Ordem da rodada e das contas (líder primeiro).
@@ -100,6 +106,7 @@ class Rodada:
         self.ultima_pausa = None
         self.pausados = []          # apps cujo farm ainda está pausado
         self.relatorio = []         # linhas do relatório final
+        self.pendentes = []         # (app, conta) que terminaram a noite com erro ou item na mochila
 
     def pausar(self, forcar=False):
         if self.simular or not self.pausados:
@@ -242,8 +249,11 @@ class Rodada:
                         if estado.get("fase") in FIM:
                             rodando[app].remove(pid)
                             self.anotar(app, pid)
-                            if precisa_repescar(estado) and (app, pid) not in repescadas:
-                                repescar[app].append(pid)
+                            if precisa_repescar(estado):
+                                if (app, pid) not in repescadas:
+                                    repescar[app].append(pid)
+                                else:
+                                    self.pendentes.append((app, pid))
                     while not rodando[app] and repescar[app]:
                         pid = repescar[app].pop(0)
                         repescadas.add((app, pid))
@@ -260,6 +270,7 @@ class Rodada:
                     self.fly.remoto(app, "parar", pid)
                     self.anotar(app, pid)
                     log(f"{app} {pid}: passou de {LIMITE_CONTA // 60} min, parado")
+                    self.pendentes.append((app, pid))
         finally:
             for app in list(self.pausados):
                 self.liberar(app)
@@ -270,6 +281,63 @@ class Rodada:
 
 
 TRAVA = Path(os.environ.get("TRAVA", "/tmp/correio-rodada.trava"))
+
+
+def retentar(rodada, dormir=time.sleep, relogio=time.monotonic):
+    """Depois da rodada: tenta de novo as contas pendentes, uma por vez em cada bot (os bots em
+    paralelo), a cada INTERVALO_TENTATIVA, até TENTATIVAS_EXTRA vezes. Só o bot da conta pausa."""
+    pendentes = list(dict.fromkeys(rodada.pendentes))
+    for n in range(1, TENTATIVAS_EXTRA + 1):
+        if not pendentes:
+            return []
+        log(f"nova tentativa {n}/{TENTATIVAS_EXTRA} em {INTERVALO_TENTATIVA // 60} min: "
+            + ", ".join(f"{a.replace('ddbot-', '')} {p}" for a, p in pendentes))
+        dormir(INTERVALO_TENTATIVA)
+        fila = {app: [p for a, p in pendentes if a == app] for app, _ in BOTS}
+        rodada.pausados = [app for app, contas in fila.items() if contas]
+        rodada.relatorio = []
+        ainda = []
+        try:
+            rodada.pausar(forcar=True)
+            rodando = {}            # app -> (conta, início)
+            while any(fila.values()) or rodando:
+                for app in list(fila):
+                    if app not in rodando and fila[app]:
+                        pid = fila[app].pop(0)
+                        r = str(rodada.fly.remoto(app, "iniciar", pid, 0, 0).get(str(pid), "sem resposta"))
+                        log(f"{app} {pid}: nova tentativa {n} ({r})")
+                        if r.startswith("iniciado"):
+                            rodando[app] = (pid, relogio())
+                        else:
+                            ainda.append((app, pid))
+                    if app not in rodando and not fila[app]:
+                        rodada.liberar(app)
+                if not rodando:
+                    break
+                dormir(CONSULTA)
+                rodada.pausar()
+                for app, (pid, inicio) in list(rodando.items()):
+                    estado = rodada.estados(app).get(str(pid), {})
+                    acabou = estado.get("fase") in FIM
+                    if not acabou and relogio() - inicio >= LIMITE_TENTATIVA:
+                        rodada.fly.remoto(app, "parar", pid)
+                        estado = {"fase": "erro"}
+                        acabou = True
+                    if acabou:
+                        del rodando[app]
+                        rodada.anotar(app, pid)
+                        if precisa_repescar(estado):
+                            ainda.append((app, pid))
+        finally:
+            for app in list(rodada.pausados):
+                rodada.liberar(app)
+            for linha in rodada.relatorio:
+                log(linha)
+        pendentes = ainda
+    if pendentes:
+        log("ficaram pendentes depois das novas tentativas: "
+            + ", ".join(f"{a.replace('ddbot-', '')} {p}" for a, p in pendentes))
+    return pendentes
 
 
 def rodada_em_andamento():
@@ -322,6 +390,8 @@ def servico():
             # 21/11: a rodada diária é a rápida (12 contas juntas); RODADA=fila volta à fila antiga.
             rodada = Rodada(fly)
             com_trava(rodada.executar if os.environ.get("RODADA", "rapida") == "fila" else rodada.executar_rapido)
+            if rodada.pendentes:
+                com_trava(lambda: retentar(rodada))
         except Exception as erro:
             log(f"rodada falhou: {type(erro).__name__}")
 

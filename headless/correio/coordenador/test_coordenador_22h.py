@@ -225,6 +225,7 @@ class FlyComFalha(FlyRapido):
         super().__init__(relogio, **kw)
         self.falham = set(str(p) for p in falham)
         self.vezes = {}
+        self.falha_ate = 1          # quantas rodadas seguidas a conta falha
 
     def remoto(self, app, op, *args):
         if op == "iniciar":
@@ -241,7 +242,7 @@ class FlyComFalha(FlyRapido):
 
     def fase(self, app, p):
         f = super().fase(app, p)
-        if f == "concluido" and p in self.falham and self.vezes.get(p, 0) == 1:
+        if f == "concluido" and p in self.falham and self.vezes.get(p, 0) <= self.falha_ate:
             return "erro"
         return f
 
@@ -278,6 +279,52 @@ class TesteRepescagem(unittest.TestCase):
         self.assertFalse(c.precisa_repescar({"fase": "concluido", "sobrou": "0"}))
         self.assertFalse(c.precisa_repescar({"fase": "concluido"}))
         self.assertTrue(c.precisa_repescar({"fase": "erro"}))
+
+
+class TesteNovasTentativas(unittest.TestCase):
+    def test_conta_que_falha_na_noite_e_tentada_de_novo_ate_dar_certo(self):
+        r = Relogio()
+        fly = FlyComFalha(r, [116432, 121552], duracao=120)
+        fly.falha_ate = 3           # falha às 22h, na repescagem e na 1ª nova tentativa
+        rodada = c.Rodada(fly, dormir=r.dormir, relogio=r)
+        rodada.executar_rapido()
+        self.assertEqual(sorted(rodada.pendentes), [("ddbot-olimpiadas", 121552), ("ddbot-pintinho", 116432)])
+        fim_noite = r()
+        chamadas_noite = len(fly.chamadas)
+        sobra = c.retentar(rodada, dormir=r.dormir, relogio=r)
+        self.assertEqual(sobra, [])
+        self.assertEqual(fly.vezes["116432"], 4)
+        self.assertEqual(fly.vezes["121552"], 4)
+        novas = fly.chamadas[chamadas_noite:]
+        inicios = [ch for ch in novas if ch[2] == "iniciar"]
+        self.assertEqual(len(inicios), 4)
+        self.assertGreaterEqual(inicios[0][0] - fim_noite, c.INTERVALO_TENTATIVA, "espera 30 min antes")
+        # Só os bots com conta pendente pausam; o Formigueiro segue farmando.
+        self.assertEqual({ch[1] for ch in novas if ch[2] == "pausar"}, {"ddbot-pintinho", "ddbot-olimpiadas"})
+        lib = {ch[1] for ch in novas if ch[2] == "liberar"}
+        self.assertEqual(lib, {"ddbot-pintinho", "ddbot-olimpiadas"})
+
+    def test_desiste_depois_das_tentativas_extras_e_libera(self):
+        r = Relogio()
+        fly = FlyComFalha(r, [80711], duracao=60)
+        fly.falha_ate = 99
+        rodada = c.Rodada(fly, dormir=r.dormir, relogio=r)
+        rodada.executar_rapido()
+        sobra = c.retentar(rodada, dormir=r.dormir, relogio=r)
+        self.assertEqual(sobra, [("ddbot-formigueiro", 80711)])
+        self.assertEqual(fly.vezes["80711"], 2 + c.TENTATIVAS_EXTRA)
+        ultima_pausa = max(ch[0] for ch in fly.chamadas if ch[2] == "pausar")
+        ultima_liberacao = max(ch[0] for ch in fly.chamadas if ch[2] == "liberar")
+        self.assertGreaterEqual(ultima_liberacao, ultima_pausa, "o farm sempre volta no fim")
+
+    def test_sem_pendentes_nao_faz_nada(self):
+        r = Relogio()
+        fly = FlyRapido(r, duracao=60)
+        rodada = c.Rodada(fly, dormir=r.dormir, relogio=r)
+        rodada.executar_rapido()
+        n = len(fly.chamadas)
+        self.assertEqual(c.retentar(rodada, dormir=r.dormir, relogio=r), [])
+        self.assertEqual(len(fly.chamadas), n)
 
 
 class TesteTrava(unittest.TestCase):
