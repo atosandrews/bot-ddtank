@@ -313,7 +313,7 @@ def retentar(rodada, dormir=time.sleep, relogio=time.monotonic):
                     if app not in rodando and not fila[app]:
                         rodada.liberar(app)
                 if not rodando:
-                    break
+                    continue        # nenhuma rodando (ex.: conta offline): segue com o resto da fila
                 dormir(CONSULTA)
                 rodada.pausar()
                 for app, (pid, inicio) in list(rodando.items()):

@@ -189,6 +189,8 @@ class FlyRapido(FlyFalso):
             args = tuple(str(a) for a in args)
             self.chamadas.append((self.r(), app, op) + args)
             assert args[2] == "0", "o modo rápido não separa preparar e mandar"
+            if args[0] in self.offline:
+                return {args[0]: "offline"}
             self.mandou[args[0]] = self.r()
             return {args[0]: "iniciado (valendo)"}
         return super().remoto(app, op, *args)
@@ -316,6 +318,18 @@ class TesteNovasTentativas(unittest.TestCase):
         ultima_pausa = max(ch[0] for ch in fly.chamadas if ch[2] == "pausar")
         ultima_liberacao = max(ch[0] for ch in fly.chamadas if ch[2] == "liberar")
         self.assertGreaterEqual(ultima_liberacao, ultima_pausa, "o farm sempre volta no fim")
+
+    def test_primeira_conta_offline_nao_descarta_as_outras(self):
+        r = Relogio()
+        fly = FlyComFalha(r, [116432, 116433, 117364], duracao=60)
+        fly.falha_ate = 2           # falham às 22h e na repescagem
+        rodada = c.Rodada(fly, dormir=r.dormir, relogio=r)
+        rodada.executar_rapido()
+        fly.offline = {"116432"}    # na nova tentativa a 1ª pendente está offline
+        sobra = c.retentar(rodada, dormir=r.dormir, relogio=r)
+        self.assertEqual(fly.vezes["116433"], 3)
+        self.assertEqual(fly.vezes["117364"], 3)
+        self.assertEqual(sobra, [("ddbot-pintinho", 116432)])
 
     def test_sem_pendentes_nao_faz_nada(self):
         r = Relogio()
