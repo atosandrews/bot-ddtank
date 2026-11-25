@@ -2,8 +2,8 @@
 
 1. pausa o farm das 12 contas (cada uma termina a luta atual e não começa outra);
 2. as 12 contas vendem as pérolas e arrumam a mochila ao mesmo tempo (sem cartas);
-3. Formigueiro: uma conta por vez manda as cartas (1 por segundo) e o Formigueiro volta a farmar;
-4. 2 minutos; Pintinho do mesmo jeito e volta a farmar; 2 minutos; Olimpíadas e volta a farmar;
+3. Pintinho (24/11: primeiro): uma conta por vez manda as cartas (1 por segundo) e volta a farmar;
+4. 2 minutos; Formigueiro do mesmo jeito e volta a farmar; 2 minutos; Olimpíadas e volta a farmar;
 5. no fim escreve no log um RELATÓRIO por conta (vendido, enviado, retirado do Caldeirão, avisos).
 
 Comanda os bots por `fly ssh console` (token FLY_API_TOKEN, secret deste app). O script
@@ -42,9 +42,10 @@ LIMITE_TENTATIVA = 15 * 60    # s no máximo por conta numa nova tentativa
 CONSULTA_CARTAS = 5           # s entre consultas enquanto uma conta manda cartas
 
 # Ordem da rodada e das contas (líder primeiro).
+# 24/11: Pintinho primeiro (teste): ver se as cartas dele passam quando nenhum outro bot mandou antes.
 BOTS = [
-    ("ddbot-formigueiro", [80728, 109945, 13719, 80711]),
     ("ddbot-pintinho", [14065, 116432, 116433, 117364]),
+    ("ddbot-formigueiro", [80728, 109945, 13719, 80711]),
     ("ddbot-olimpiadas", [38878, 121552, 121558, 121562]),
 ]
 FIM = {"concluido", "erro", "parado"}
@@ -205,6 +206,10 @@ class Rodada:
                 for pid in prontas:
                     self.mandar(app, pid)
                     self.anotar(app, pid)
+                    # Erro, item da lista na mochila ou não terminou: entra nas novas tentativas.
+                    estado = self.estados(app).get(str(pid), {})
+                    if estado.get("fase") != "concluido" or precisa_repescar(estado):
+                        self.pendentes.append((app, pid))
                 self.liberar(app)
                 log(f"{app}: terminou em {int(self.relogio() - inicio) // 60} min")
         finally:
@@ -377,7 +382,7 @@ def proxima_rodada(agora_utc):
 
 def servico():
     fly = Fly()
-    log(f"coordenador ligado; rodada {os.environ.get('RODADA', 'rapida')} todo dia às {HORARIO} (UTC{FUSO_HORAS:+d})")
+    log(f"coordenador ligado; rodada {os.environ.get('RODADA', 'fila')} todo dia às {HORARIO} (UTC{FUSO_HORAS:+d})")
     while True:
         alvo = proxima_rodada(datetime.datetime.now(datetime.timezone.utc))
         log(f"próxima rodada: {alvo:%Y-%m-%d %H:%M}")
@@ -387,9 +392,10 @@ def servico():
                 break
             time.sleep(min(falta, 300))
         try:
-            # 21/11: a rodada diária é a rápida (12 contas juntas); RODADA=fila volta à fila antiga.
+            # 24/11: rodada em fila (Pintinho primeiro, uma conta por vez) para testar se o bloqueio
+            # das cartas é volume/ordem; RODADA=rapida volta às 12 contas juntas (padrão de 21/11).
             rodada = Rodada(fly)
-            com_trava(rodada.executar if os.environ.get("RODADA", "rapida") == "fila" else rodada.executar_rapido)
+            com_trava(rodada.executar_rapido if os.environ.get("RODADA", "fila") == "rapida" else rodada.executar)
             if rodada.pendentes:
                 com_trava(lambda: retentar(rodada))
         except Exception as erro:

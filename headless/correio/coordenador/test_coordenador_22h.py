@@ -101,8 +101,8 @@ class TesteRodada(unittest.TestCase):
         # Cada bot volta a farmar logo depois da sua vez, antes do próximo começar.
         lib = {ch[1]: ch[0] for ch in fly.chamadas if ch[2] == "liberar"}
         self.assertEqual(set(lib), {a for a, _ in c.BOTS})
-        self.assertLess(lib["ddbot-formigueiro"], mandar[4][0])
-        self.assertLess(lib["ddbot-pintinho"], mandar[8][0])
+        self.assertLess(lib[c.BOTS[0][0]], mandar[4][0])
+        self.assertLess(lib[c.BOTS[1][0]], mandar[8][0])
         # Depois de liberado, o bot não é pausado de novo.
         for app, t in lib.items():
             self.assertFalse([ch for ch in fly.chamadas if ch[1] == app and ch[2] == "pausar" and ch[0] > t])
@@ -117,8 +117,9 @@ class TesteRodada(unittest.TestCase):
         fly = FlyFalso(r, preparo=90, duracao=60)
         rodar(fly, r)
         lib = {ch[1]: ch[0] for ch in fly.chamadas if ch[2] == "liberar"}
-        self.assertLessEqual(lib["ddbot-formigueiro"] / 60, 9)
-        self.assertLessEqual(max(lib.values()) / 60, 22)
+        # 24/11: o Pintinho (lutas mais longas) vai primeiro, então a fila toda leva uns minutos a mais.
+        self.assertLessEqual(lib[c.BOTS[0][0]] / 60, 13)
+        self.assertLessEqual(max(lib.values()) / 60, 26)
 
     def test_relatorio(self):
         r = Relogio()
@@ -339,6 +340,38 @@ class TesteNovasTentativas(unittest.TestCase):
         n = len(fly.chamadas)
         self.assertEqual(c.retentar(rodada, dormir=r.dormir, relogio=r), [])
         self.assertEqual(len(fly.chamadas), n)
+
+
+class TesteFilaPintinhoPrimeiro(unittest.TestCase):
+    """24/11: a rodada diária é a fila, com o Pintinho mandando antes dos outros."""
+
+    def test_pintinho_manda_antes_de_todos(self):
+        r = Relogio()
+        fly = FlyFalso(r)
+        rodar(fly, r)
+        mandar = [ch for ch in fly.chamadas if ch[2] == "mandar"]
+        self.assertEqual({ch[1] for ch in mandar[:4]}, {"ddbot-pintinho"})
+        primeira_outro = min(ch[0] for ch in mandar if ch[1] != "ddbot-pintinho")
+        ultima_pintinho = max(ch[0] for ch in mandar if ch[1] == "ddbot-pintinho")
+        self.assertGreaterEqual(primeira_outro, ultima_pintinho + fly.duracao + c.PAUSA_ENTRE_BOTS)
+
+    def test_conta_com_erro_na_fila_entra_nas_novas_tentativas(self):
+        r = Relogio()
+        fly = FlyFalso(r)
+        orig = fly.fase
+        fly.fase = lambda app, p: "erro" if p == "116432" and orig(app, p) == "concluido" else orig(app, p)
+        rodada = rodar(fly, r)
+        self.assertEqual(rodada.pendentes, [("ddbot-pintinho", 116432)])
+
+    def test_conta_que_nao_terminou_tambem_fica_pendente(self):
+        r = Relogio()
+        fly = FlyFalso(r, duracao=c.LIMITE_CONTA + 600)   # nunca conclui: é parada no limite
+        rodada = rodar(fly, r)
+        self.assertIn(("ddbot-pintinho", 14065), rodada.pendentes)
+
+    def test_servico_usa_fila_por_padrao(self):
+        fonte = Path(c.__file__).read_text(encoding="utf-8")
+        self.assertIn('os.environ.get("RODADA", "fila") == "rapida"', fonte)
 
 
 class TesteTrava(unittest.TestCase):
