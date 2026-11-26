@@ -28,3 +28,18 @@ type CauldronWithdraw struct {
 }
 
 func (CauldronWithdraw) Name() string { return "cauldron_withdraw" }
+
+// MoveGoods move um item entre bolsas (fusão do Ferreiro: mochila <-> bolsa 12).
+type MoveGoods struct {
+	FromBag, FromPlace, ToBag, ToPlace, Count int32
+	Flag                                      bool
+}
+
+func (MoveGoods) Name() string { return "move_goods" }
+
+// ItemFusion pede a prévia (0) ou faz a fusão (1) com os itens já postos no Ferreiro.
+type ItemFusion struct {
+	Operation int32
+}
+
+func (ItemFusion) Name() string { return "item_fusion" }

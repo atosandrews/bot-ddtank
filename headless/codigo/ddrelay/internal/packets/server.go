@@ -38,6 +38,12 @@ func decodeServer(r *reader, header framing.Header, fields map[string]any) error
 		return socialServer(r, fields)
 	case 74:
 		return equipment(r, fields)
+	case 76:
+		// Prévia da fusão do Ferreiro (StoreIIFusionBG.__upPreview): resultados possíveis e chance de cada um.
+		fields["results"] = fightEntries(r, "results", 12, func(e map[string]any) {
+			fightInts(r, e, "template_id", "valid_date", "rate")
+		})
+		fields["bound"] = r.boolean("bound")
 	case 75:
 		fields["versions"] = fightIDs(r, "versions")
 	case 92:

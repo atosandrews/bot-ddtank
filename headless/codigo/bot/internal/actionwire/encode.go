@@ -26,6 +26,10 @@ func Encode(id uint64, command action.Command) (*pb.Command, error) {
 		result.Payload = &pb.Command_GetMailAttachment{GetMailAttachment: &pb.GetMailAttachment{MailId: c.MailID, Kind: c.Kind}}
 	case action.CauldronWithdraw:
 		result.Payload = &pb.Command_CauldronWithdraw{CauldronWithdraw: &pb.CauldronWithdraw{TemplateId: c.TemplateID, Count: c.Count}}
+	case action.MoveGoods:
+		result.Payload = &pb.Command_MoveGoods{MoveGoods: &pb.MoveGoods{FromBag: c.FromBag, FromPlace: c.FromPlace, ToBag: c.ToBag, ToPlace: c.ToPlace, Count: c.Count, Flag: c.Flag}}
+	case action.ItemFusion:
+		result.Payload = &pb.Command_ItemFusion{ItemFusion: &pb.ItemFusion{Operation: c.Operation}}
 	case action.UnlockBag:
 		result.Payload = &pb.Command_UnlockBag{UnlockBag: &pb.UnlockBag{Password: c.Password}}
 	case action.CaptchaAnswer:

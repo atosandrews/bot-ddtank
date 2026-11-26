@@ -29,6 +29,21 @@ func (r *Runtime) bagLock() map[string]any {
 	}
 }
 
+// Última prévia da fusão do Ferreiro: revisão (muda a cada resposta), resultados e se sai Limitado.
+func (r *Runtime) fusionPreview() map[string]any {
+	state := r.session.View().Player.FusionPreview
+	if state == nil {
+		return map[string]any{"known": false, "revision": 0}
+	}
+
+	results := make([]map[string]any, 0, len(state.Results))
+	for _, result := range state.Results {
+		results = append(results, map[string]any{"template_id": result.TemplateID, "valid_date": result.ValidDate, "rate": result.Rate})
+	}
+
+	return map[string]any{"known": true, "revision": state.Revision, "results": results, "bound": state.Bound}
+}
+
 func (r *Runtime) inventory() []map[string]any {
 	items := make([]player.Item, 0)
 	for _, slots := range r.session.View().Player.Inventory {

@@ -57,6 +57,8 @@ message Command {
     SendMail send_mail = 33;
     GetMailAttachment get_mail_attachment = 34;
     CauldronWithdraw cauldron_withdraw = 35;
+    MoveGoods move_goods = 36;
+    ItemFusion item_fusion = 37;
 
   }
 }

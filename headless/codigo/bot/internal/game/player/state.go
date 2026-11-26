@@ -8,6 +8,7 @@ import (
 
 type State struct {
 	BagLock            *BagLock
+	FusionPreview      *FusionPreview
 	ID                 *int32
 	InventoryUncertain bool
 	InventoryRevision  uint64
@@ -18,7 +19,7 @@ type State struct {
 }
 
 func (s State) Clone() State {
-	next := State{ID: value.Copy(s.ID), BagLock: value.Copy(s.BagLock), Buffs: maps.Clone(s.Buffs), InventoryUncertain: s.InventoryUncertain, InventoryRevision: s.InventoryRevision, BagRevisions: maps.Clone(s.BagRevisions), BuffsKnown: s.BuffsKnown}
+	next := State{ID: value.Copy(s.ID), BagLock: value.Copy(s.BagLock), FusionPreview: value.Copy(s.FusionPreview), Buffs: maps.Clone(s.Buffs), InventoryUncertain: s.InventoryUncertain, InventoryRevision: s.InventoryRevision, BagRevisions: maps.Clone(s.BagRevisions), BuffsKnown: s.BuffsKnown}
 	if s.Inventory != nil {
 		next.Inventory = make(map[int32]map[int32]Item, len(s.Inventory))
 		for bag, slots := range s.Inventory {

@@ -26,6 +26,11 @@ func Encode(command *pb.Command) (framing.Frame, error) {
 		return commands.Encode(commands.GetMailAttachment{MailID: v.GetMailAttachment.MailId, Kind: v.GetMailAttachment.Kind})
 	case *pb.Command_CauldronWithdraw:
 		return commands.Encode(commands.CauldronWithdraw{TemplateID: v.CauldronWithdraw.TemplateId, Count: v.CauldronWithdraw.Count})
+	case *pb.Command_MoveGoods:
+		m := v.MoveGoods
+		return commands.Encode(commands.MoveGoods{FromBag: m.FromBag, FromPlace: m.FromPlace, ToBag: m.ToBag, ToPlace: m.ToPlace, Count: m.Count, Flag: m.Flag})
+	case *pb.Command_ItemFusion:
+		return commands.Encode(commands.ItemFusion{Operation: v.ItemFusion.Operation})
 	case *pb.Command_UnlockBag:
 		return commands.Encode(commands.UnlockBag{Password: v.UnlockBag.Password})
 	case *pb.Command_CaptchaAnswer:

@@ -344,6 +344,137 @@ func (x *CauldronWithdraw) GetCount() int32 {
 	return 0
 }
 
+// Move um item entre bolsas (pacote 49 CHANGE_PLACE_GOODS, igual a GameSocketOut.sendMoveGoods).
+// Usado para pôr e tirar itens dos espaços da fusão do Ferreiro (bolsa 12).
+type MoveGoods struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	FromBag       int32                  `protobuf:"varint,1,opt,name=from_bag,json=fromBag,proto3" json:"from_bag,omitempty"`
+	FromPlace     int32                  `protobuf:"varint,2,opt,name=from_place,json=fromPlace,proto3" json:"from_place,omitempty"`
+	ToBag         int32                  `protobuf:"varint,3,opt,name=to_bag,json=toBag,proto3" json:"to_bag,omitempty"`
+	ToPlace       int32                  `protobuf:"varint,4,opt,name=to_place,json=toPlace,proto3" json:"to_place,omitempty"`
+	Count         int32                  `protobuf:"varint,5,opt,name=count,proto3" json:"count,omitempty"`
+	Flag          bool                   `protobuf:"varint,6,opt,name=flag,proto3" json:"flag,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *MoveGoods) Reset() {
+	*x = MoveGoods{}
+	mi := &file_proto_ddbot_v1_inventory_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MoveGoods) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MoveGoods) ProtoMessage() {}
+
+func (x *MoveGoods) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_ddbot_v1_inventory_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MoveGoods.ProtoReflect.Descriptor instead.
+func (*MoveGoods) Descriptor() ([]byte, []int) {
+	return file_proto_ddbot_v1_inventory_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *MoveGoods) GetFromBag() int32 {
+	if x != nil {
+		return x.FromBag
+	}
+	return 0
+}
+
+func (x *MoveGoods) GetFromPlace() int32 {
+	if x != nil {
+		return x.FromPlace
+	}
+	return 0
+}
+
+func (x *MoveGoods) GetToBag() int32 {
+	if x != nil {
+		return x.ToBag
+	}
+	return 0
+}
+
+func (x *MoveGoods) GetToPlace() int32 {
+	if x != nil {
+		return x.ToPlace
+	}
+	return 0
+}
+
+func (x *MoveGoods) GetCount() int32 {
+	if x != nil {
+		return x.Count
+	}
+	return 0
+}
+
+func (x *MoveGoods) GetFlag() bool {
+	if x != nil {
+		return x.Flag
+	}
+	return false
+}
+
+// Fusão do Ferreiro (pacote 78 ITEM_FUSION): operation 0 pede a prévia, 1 funde.
+type ItemFusion struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Operation     int32                  `protobuf:"varint,1,opt,name=operation,proto3" json:"operation,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ItemFusion) Reset() {
+	*x = ItemFusion{}
+	mi := &file_proto_ddbot_v1_inventory_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ItemFusion) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ItemFusion) ProtoMessage() {}
+
+func (x *ItemFusion) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_ddbot_v1_inventory_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ItemFusion.ProtoReflect.Descriptor instead.
+func (*ItemFusion) Descriptor() ([]byte, []int) {
+	return file_proto_ddbot_v1_inventory_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *ItemFusion) GetOperation() int32 {
+	if x != nil {
+		return x.Operation
+	}
+	return 0
+}
+
 // Recebe os anexos de uma carta (pacote 113 GET_MAIL_ATTACHMENT).
 type GetMailAttachment struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
@@ -355,7 +486,7 @@ type GetMailAttachment struct {
 
 func (x *GetMailAttachment) Reset() {
 	*x = GetMailAttachment{}
-	mi := &file_proto_ddbot_v1_inventory_proto_msgTypes[6]
+	mi := &file_proto_ddbot_v1_inventory_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -367,7 +498,7 @@ func (x *GetMailAttachment) String() string {
 func (*GetMailAttachment) ProtoMessage() {}
 
 func (x *GetMailAttachment) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_ddbot_v1_inventory_proto_msgTypes[6]
+	mi := &file_proto_ddbot_v1_inventory_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -380,7 +511,7 @@ func (x *GetMailAttachment) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetMailAttachment.ProtoReflect.Descriptor instead.
 func (*GetMailAttachment) Descriptor() ([]byte, []int) {
-	return file_proto_ddbot_v1_inventory_proto_rawDescGZIP(), []int{6}
+	return file_proto_ddbot_v1_inventory_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *GetMailAttachment) GetMailId() int32 {
@@ -421,7 +552,18 @@ const file_proto_ddbot_v1_inventory_proto_rawDesc = "" +
 	"\x10CauldronWithdraw\x12\x1f\n" +
 	"\vtemplate_id\x18\x01 \x01(\x05R\n" +
 	"templateId\x12\x14\n" +
-	"\x05count\x18\x02 \x01(\x05R\x05count\"@\n" +
+	"\x05count\x18\x02 \x01(\x05R\x05count\"\xa1\x01\n" +
+	"\tMoveGoods\x12\x19\n" +
+	"\bfrom_bag\x18\x01 \x01(\x05R\afromBag\x12\x1d\n" +
+	"\n" +
+	"from_place\x18\x02 \x01(\x05R\tfromPlace\x12\x15\n" +
+	"\x06to_bag\x18\x03 \x01(\x05R\x05toBag\x12\x19\n" +
+	"\bto_place\x18\x04 \x01(\x05R\atoPlace\x12\x14\n" +
+	"\x05count\x18\x05 \x01(\x05R\x05count\x12\x12\n" +
+	"\x04flag\x18\x06 \x01(\bR\x04flag\"*\n" +
+	"\n" +
+	"ItemFusion\x12\x1c\n" +
+	"\toperation\x18\x01 \x01(\x05R\toperation\"@\n" +
 	"\x11GetMailAttachment\x12\x17\n" +
 	"\amail_id\x18\x01 \x01(\x05R\x06mailId\x12\x12\n" +
 	"\x04kind\x18\x02 \x01(\x05R\x04kindB#Z!ddbot/api/gen/go/ddbot/v1;ddbotv1b\x06proto3"
@@ -438,7 +580,7 @@ func file_proto_ddbot_v1_inventory_proto_rawDescGZIP() []byte {
 	return file_proto_ddbot_v1_inventory_proto_rawDescData
 }
 
-var file_proto_ddbot_v1_inventory_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
+var file_proto_ddbot_v1_inventory_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
 var file_proto_ddbot_v1_inventory_proto_goTypes = []any{
 	(*CollectTemporaryRewards)(nil), // 0: ddbot.v1.CollectTemporaryRewards
 	(*UnlockBag)(nil),               // 1: ddbot.v1.UnlockBag
@@ -446,7 +588,9 @@ var file_proto_ddbot_v1_inventory_proto_goTypes = []any{
 	(*SellItem)(nil),                // 3: ddbot.v1.SellItem
 	(*SendMail)(nil),                // 4: ddbot.v1.SendMail
 	(*CauldronWithdraw)(nil),        // 5: ddbot.v1.CauldronWithdraw
-	(*GetMailAttachment)(nil),       // 6: ddbot.v1.GetMailAttachment
+	(*MoveGoods)(nil),               // 6: ddbot.v1.MoveGoods
+	(*ItemFusion)(nil),              // 7: ddbot.v1.ItemFusion
+	(*GetMailAttachment)(nil),       // 8: ddbot.v1.GetMailAttachment
 }
 var file_proto_ddbot_v1_inventory_proto_depIdxs = []int32{
 	0, // [0:0] is the sub-list for method output_type
@@ -467,7 +611,7 @@ func file_proto_ddbot_v1_inventory_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proto_ddbot_v1_inventory_proto_rawDesc), len(file_proto_ddbot_v1_inventory_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   7,
+			NumMessages:   9,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

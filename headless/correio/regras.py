@@ -34,7 +34,7 @@ REGRAS = {
     "olimpiadas": {
         # 19/11: vende toda pérola, qualquer nível, menos Dano (as de Dano vão à Coppelia).
         "vender": [PEROLAS],
-        "mandar": [r"anel de chamas ?\+1", r"soco do capeta ?\+1",
+        "mandar": [r"anel de chamas ?\+[1-6]", r"soco do capeta ?\+[1-6]",
                    r"bau de cartao do (bogu espectador|bugou boxeador|bugou esportista|bugou juiz|treinador bugou)",
                    r"bugou azul-agua", r"bugou mistico", r"bugou das profundezas do mar", r"dom de anjo", r"escudo de bugou",
                    r"jardim dos bugous", r"leitao rosa", r"linda plebeia", r"lolita", r"majestade", r"mascote fofinho",

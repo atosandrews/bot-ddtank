@@ -143,7 +143,8 @@ func (m *mochilaFalsa) estado(t *testing.T) *lua.LState {
 		primeiro := map[int]map[string]any{}
 		var resto []map[string]any
 		for _, item := range m.itens {
-			if item["bag_type"] != bag || (bag == 0 && item["place"].(int) < 31) {
+			// "unico": equipamento (anéis), que o jogo nunca empilha.
+			if item["bag_type"] != bag || (bag == 0 && item["place"].(int) < 31) || item["unico"] == true {
 				resto = append(resto, item)
 				continue
 			}

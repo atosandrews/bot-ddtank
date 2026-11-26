@@ -38,6 +38,22 @@ message CauldronWithdraw {
   int32 count = 2;
 }
 
+// Move um item entre bolsas (pacote 49 CHANGE_PLACE_GOODS, igual a GameSocketOut.sendMoveGoods).
+// Usado para pôr e tirar itens dos espaços da fusão do Ferreiro (bolsa 12).
+message MoveGoods {
+  int32 from_bag = 1;
+  int32 from_place = 2;
+  int32 to_bag = 3;
+  int32 to_place = 4;
+  int32 count = 5;
+  bool flag = 6;
+}
+
+// Fusão do Ferreiro (pacote 78 ITEM_FUSION): operation 0 pede a prévia, 1 funde.
+message ItemFusion {
+  int32 operation = 1;
+}
+
 // Recebe os anexos de uma carta (pacote 113 GET_MAIL_ATTACHMENT).
 message GetMailAttachment {
   int32 mail_id = 1;

@@ -149,6 +149,13 @@ func TestMailAndSellWireLayouts(t *testing.T) {
 				"010000001b" + "00ffffffff" + "00ffffffff" + "00ffffffff"},
 		{"get mail attachment", GetMailAttachment{MailID: 123456, Kind: 0}, 113, "0001e24000"},
 		{"cauldron withdraw", CauldronWithdraw{TemplateID: 1212140002, Count: 9}, 410, "06" + "483fc9e2" + "00000009"},
+		// Fusão do Ferreiro: StoreIIFusionBG.__moveGoods (bolsa 0 -> 12, com true) e sendItemFusion(0/1).
+		{"move to fusion slot", MoveGoods{FromBag: 0, FromPlace: 45, ToBag: 12, ToPlace: 1, Count: 1, Flag: true}, 49,
+			"00" + "0000002d" + "0c" + "00000001" + "00000001" + "01"},
+		{"move back to bag", MoveGoods{FromBag: 12, FromPlace: 5, ToBag: 0, ToPlace: -1, Count: 1}, 49,
+			"0c" + "00000005" + "00" + "ffffffff" + "00000001" + "00"},
+		{"fusion preview", ItemFusion{Operation: 0}, 78, "00"},
+		{"fusion", ItemFusion{Operation: 1}, 78, "01"},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			body, err := hex.DecodeString(tt.body)

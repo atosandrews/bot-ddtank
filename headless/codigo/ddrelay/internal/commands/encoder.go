@@ -53,6 +53,16 @@ func Encode(command Command) (framing.Frame, error) {
 		code = 410
 		w.byte(6)
 		w.ints(c.TemplateID, c.Count)
+	case MoveGoods:
+		code = 49
+		w.int8("from_bag", c.FromBag)
+		w.ints(c.FromPlace)
+		w.int8("to_bag", c.ToBag)
+		w.ints(c.ToPlace, c.Count)
+		w.flag(c.Flag)
+	case ItemFusion:
+		code = 78
+		w.int8("operation", c.Operation)
 	case CollectTemporaryRewards:
 		code = 108
 		w.ints(-1)

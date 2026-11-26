@@ -189,6 +189,22 @@ func project(next *game.Snapshot, header Header, f *fields) (string, error) {
 
 		next.Player.BagLock = &player.BagLock{Revision: revision, Operation: f.integer("operation"), Success: f.flag("success"), Message: f.text("message")}
 		return "bag_lock_result", nil
+	case 76:
+		revision := uint64(1)
+		if next.Player.FusionPreview != nil {
+			revision = next.Player.FusionPreview.Revision + 1
+		}
+
+		preview := &player.FusionPreview{Revision: revision, Bound: f.flag("bound")}
+		for _, row := range f.list("results") {
+			e := &fields{data: row}
+			preview.Results = append(preview.Results, player.FusionResult{TemplateID: e.integer("template_id"), ValidDate: e.integer("valid_date"), Rate: e.integer("rate")})
+			if e.err != nil {
+				return "", e.err
+			}
+		}
+		next.Player.FusionPreview = preview
+		return "fusion_preview", nil
 	case 3:
 		next.Message = &game.Message{Kind: f.integer("kind"), Text: f.text("message")}
 		return "server_message", nil

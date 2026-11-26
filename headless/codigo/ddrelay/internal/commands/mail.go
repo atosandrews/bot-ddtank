@@ -32,3 +32,19 @@ type CauldronWithdraw struct {
 }
 
 func (CauldronWithdraw) Name() string { return "cauldron_withdraw" }
+
+// MoveGoods: pacote 49 (CHANGE_PLACE_GOODS), igual a GameSocketOut.sendMoveGoods: byte bolsa, int posição,
+// byte bolsa destino, int posição destino (-1 = primeira livre), int quantidade, bool.
+type MoveGoods struct {
+	FromBag, FromPlace, ToBag, ToPlace, Count int32
+	Flag                                      bool
+}
+
+func (MoveGoods) Name() string { return "move_goods" }
+
+// ItemFusion: pacote 78 (ITEM_FUSION), igual a GameSocketOut.sendItemFusion: 0 = prévia, 1 = fundir.
+type ItemFusion struct {
+	Operation int32
+}
+
+func (ItemFusion) Name() string { return "item_fusion" }

@@ -41,6 +41,14 @@ func (r *Runtime) bind() {
 		"cauldron_withdraw": r.command(func(a *arguments) action.Command {
 			return action.CauldronWithdraw{TemplateID: a.i32("template_id"), Count: a.i32("count")}
 		}),
+		"move_goods": r.command(func(a *arguments) action.Command {
+			return action.MoveGoods{FromBag: a.i32("from_bag"), FromPlace: a.i32("from_place"), ToBag: a.i32("to_bag"),
+				ToPlace: a.i32("to_place"), Count: a.i32("count"), Flag: a.flag("flag")}
+		}),
+		"item_fusion": r.command(func(a *arguments) action.Command {
+			return action.ItemFusion{Operation: a.i32("operation")}
+		}),
+		"fusion_preview": func(l *lua.LState) int { return r.push(r.fusionPreview()) },
 		"inventory": func(l *lua.LState) int { return r.push(r.inventory()) },
 		"buffs":     func(l *lua.LState) int { return r.push(r.playerBuffs()) },
 		"state": func(l *lua.LState) int {

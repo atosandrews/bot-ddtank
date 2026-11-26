@@ -26,6 +26,8 @@ var packetNames = map[int16]string{
 	72:   "B_BUGLE",
 	74:   "ITEM_EQUIP",
 	75:   "EDICTUM_GET_SERVION",
+	76:   "ITEM_FUSION_PREVIEW",
+	78:   "ITEM_FUSION",
 	91:   "GAME_CMD",
 	92:   "VIP_RENEWAL",
 	94:   "GAME_ROOM",

@@ -245,6 +245,21 @@ func ValidateCommand(command *pb.Command) error {
 		if v.CauldronWithdraw.TemplateId <= 0 || v.CauldronWithdraw.Count < 1 || v.CauldronWithdraw.Count > 999 {
 			return &Error{Field: "cauldron_withdraw", Reason: "template_id must be > 0 and count 1..999"}
 		}
+	case *pb.Command_MoveGoods:
+		if v.MoveGoods == nil {
+			return &Error{Field: "move_goods", Reason: "payload required"}
+		}
+		m := v.MoveGoods
+		if m.FromBag < 0 || m.FromBag > math.MaxInt8 || m.ToBag < 0 || m.ToBag > math.MaxInt8 || m.FromPlace < 0 || m.ToPlace < -1 || m.Count < 1 || m.Count > 999 {
+			return &Error{Field: "move_goods", Reason: "bag/place/count out of range"}
+		}
+	case *pb.Command_ItemFusion:
+		if v.ItemFusion == nil {
+			return &Error{Field: "item_fusion", Reason: "payload required"}
+		}
+		if v.ItemFusion.Operation != 0 && v.ItemFusion.Operation != 1 {
+			return &Error{Field: "item_fusion", Reason: "operation must be 0 (preview) or 1 (fuse)"}
+		}
 	case *pb.Command_UnlockBag:
 		if v.UnlockBag == nil {
 			return &Error{Field: "unlock_bag", Reason: "payload required"}

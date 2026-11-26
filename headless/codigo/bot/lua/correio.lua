@@ -50,6 +50,21 @@ local TITULO_COLETA = "mochila cheia"
 local MAX_CARTAS = 2000      -- cartas recebidas por rodada, no máximo
 local LISTA_INTERVALO = 35   -- s entre leituras da lista de cartas (a do site fica 30 s em cache)
 local ANEXOS_POR_CARTA = 5   -- posições de anexo de uma carta (tipo 1..5 do pacote 113)
+-- Fusão no Ferreiro (26/11, pedido do usuário): antes de mandar, junta 4 itens iguais e funde
+-- (4 Anel de Chamas+1 = 1 +2; 4 +2 = 1 +3...), como ele faz à mão. Mesmo caminho do cliente
+-- (StoreIIFusionBG): põe os 4 nos espaços 1..4 da bolsa 12, pede a prévia (pacote 78, 0), confere que
+-- sai o item seguinte com 100% e não Limitado, funde (78, 1) e devolve o resultado à mochila.
+-- Os itens da fusão só vão à Coppelia na última passada, depois de receber tudo do correio.
+local FERREIRO = 12          -- bolsa dos espaços da fusão (BagInfo.STOREBAG)
+local CHANCE_MINIMA = 100    -- % da prévia para fundir; abaixo disso manda sem fundir
+local MAX_FUSOES = 300       -- fusões por rodada, no máximo
+local MAX_FALHAS_FUSAO = 3   -- passos sem confirmação seguidos: desiste de fundir e manda como está
+local FUSAO = {
+    olimpiadas = {
+        {9106, 9206, 9306, 9406, 9506, 9606}, -- Anel de Chamas +1..+6
+        {8104, 8204, 8304, 8404, 8504, 8604}, -- Soco do Capeta +1..+6
+    },
+}
 
 -- Itens de evento guardados no Caldeirão: retirados para a mochila e mandados à Coppelia
 -- enquanto existirem (vistos nas contas em 19/11/2026).
@@ -115,6 +130,14 @@ function M.new(opcoes)
         self.extras_mandar[tostring(id)] = nome
     end
     for _, id in ipairs(opcoes.extras_mandar or {}) do self.extras_mandar[tostring(id)] = "Item " .. tostring(id) end
+    -- Fusão: [id] = id do nível seguinte (o último nível de cada cadeia não funde mais).
+    self.fusao_proximo, self.fusao_ids = {}, {}
+    for _, cadeia in ipairs(opcoes.fusao or FUSAO[opcoes.instancia] or {}) do
+        for i, id in ipairs(cadeia) do
+            self.fusao_ids[tostring(id)] = true
+            if cadeia[i + 1] then self.fusao_proximo[tostring(id)] = tostring(cadeia[i + 1]) end
+        end
+    end
     _G.correio_iniciar = function(o) return self:iniciar(o) end
     _G.correio_status = function() return self:status() end
     _G.correio_parar = function()
@@ -127,7 +150,7 @@ function M.new(opcoes)
     _G.correio_mandar = function()
         if self.fase ~= "pronto" then return "não pronto: " .. self.fase end
         self.so_preparar = false
-        self.fase = "mandar"
+        self.fase = self:faseEnvio()
         return "mandando"
     end
     return self
@@ -158,6 +181,8 @@ function Correio:iniciar(o)
     self.coletadas, self.cartas_ok, self.recebidos, self.cartas_recebidas = {}, {}, {}, 0
     self.livres_antes, self.coleta_ciclos = nil, 0
     self.fila_cartas, self.lista_lida_em = nil, nil
+    self.fz, self.fundidos, self.fusao_final, self.fusao_planejada = nil, {}, false, false
+    self.fusao_pular, self.fusao_desistiu = {}, false
     return "iniciado (" .. (self.simular and "simulação" or "valendo") .. ")"
 end
 
@@ -173,12 +198,19 @@ function Correio:podeVender(item)
     return true
 end
 
-function Correio:podeMandar(item)
+-- ignorar_fusao: conta também os itens de fusão guardados para a última passada (relatório de sobra).
+function Correio:podeMandar(item, ignorar_fusao)
     if item.bound then return false end
     if item.bag_type == 0 and item.place < 31 then return false end
     if item.bag_type ~= 0 and item.bag_type ~= 1 then return false end
     local id = tostring(item.template_id)
+    if self.fusao_ids[id] and not self.fusao_final and not ignorar_fusao then return false end
     return (self.listas.mandar[id] or self.extras_mandar[id]) ~= nil
+end
+
+-- Depois de arrumar: funde (se a instância tiver fusão) e só então manda.
+function Correio:faseEnvio()
+    return next(self.fusao_ids) and "fundir" or "mandar"
 end
 
 function Correio:nome(item)
@@ -265,6 +297,7 @@ function Correio:conferirPendente()
         end
         return
     end
+    if p.tipo == "fusao" then return self:conferirFusao(p) end
     if p.tipo == "retirar" then
         if noCaldeirao(p.id) < p.antes then
             table.insert(self.retirados, p.nome .. " x" .. p.count)
@@ -427,7 +460,7 @@ function Correio:tick()
     -- Arrumar a mochila junta as pilhas iguais (menos cartas = menos ouro). Usa o organizador do bot;
     -- se falhar, segue para o envio mesmo assim (só gasta mais cartas).
     if self.fase == "arrumar" then
-        if self.simular then self.fase = self.so_preparar and "pronto" or "mandar"; return end
+        if self.simular then self.fase = self.so_preparar and "pronto" or self:faseEnvio(); return end
         self.arrumar_desde = self.arrumar_desde or agora()
         self.organizador = self.organizador or require("inventory").new()
         local ok, pronto, msg = pcall(self.organizador.step, self.organizador)
@@ -444,8 +477,13 @@ function Correio:tick()
         if pronto then
             self.organizador = nil
             self.arrumar_desde = nil
-            self.fase = self.so_preparar and "pronto" or "mandar"
+            self.fase = self.so_preparar and "pronto" or self:faseEnvio()
         end
+        return
+    end
+
+    if self.fase == "fundir" then
+        if self:fundir() then self.fz = nil; self.fase = "mandar" end
         return
     end
 
@@ -511,7 +549,7 @@ function Correio:anotarSobra()
     if self.simular then return end
     local sobra, total = {}, 0
     for _, item in ipairs(inventario()) do
-        if self:podeMandar(item) then
+        if self:podeMandar(item, true) then
             local nome = self:nome(item)
             sobra[nome] = (sobra[nome] or 0) + item.count
             total = total + 1
@@ -521,6 +559,12 @@ function Correio:anotarSobra()
 end
 
 function Correio:terminar()
+    -- Última passada: com o correio vazio, funde o que der e manda também os itens de fusão.
+    if next(self.fusao_ids) and not self.fusao_final then
+        self.fusao_final = true
+        self.fase = "fundir"
+        return
+    end
     self.fase = "concluido"
     self.fim = agora()
     self:anotarSobra()
@@ -617,6 +661,187 @@ function Correio:coletar()
     self.pendente = {tipo = "coletar", id = carta.id, anexos = carta.anexos, kind = kind, feitos = carta.feitos, revisao = revisao, em = agora()}
 end
 
+-- ---------------------------------------------------------------- fusão no Ferreiro
+local function noFerreiro()
+    local itens = {}
+    for _, item in ipairs(inventario()) do
+        if item.bag_type == FERREIRO then itens[#itens + 1] = item end
+    end
+    return itens
+end
+
+-- Quantos itens com esse código existem em todas as bolsas (o resultado da fusão pode aparecer no
+-- Ferreiro ou direto na mochila).
+local function totalDe(id)
+    local n = 0
+    for _, item in ipairs(inventario()) do
+        if tostring(item.template_id) == id then n = n + item.count end
+    end
+    return n
+end
+
+-- Itens que podem entrar na fusão: na mochila (não equipados), não Limitados, um por posição.
+function Correio:fundiveis(id)
+    local lista = {}
+    for _, item in ipairs(inventario()) do
+        if tostring(item.template_id) == id and not item.bound and item.count == 1
+            and (item.bag_type == 1 or (item.bag_type == 0 and item.place >= 31)) then
+            lista[#lista + 1] = item
+        end
+    end
+    table.sort(lista, function(a, b) return a.bag_type < b.bag_type or (a.bag_type == b.bag_type and a.place < b.place) end)
+    return lista
+end
+
+-- Simulação: só calcula quantas fusões dariam, em cascata (+1 -> +2 -> +3...).
+function Correio:planejarFusao()
+    local qtd, ids = {}, {}
+    for id in pairs(self.fusao_ids) do
+        qtd[id] = #self:fundiveis(id)
+        ids[#ids + 1] = id
+    end
+    table.sort(ids, function(a, b) return tonumber(a) < tonumber(b) end)
+    for _, id in ipairs(ids) do
+        local prox = self.fusao_proximo[id]
+        local f = prox and math.floor(qtd[id] / 4) or 0
+        if f > 0 then
+            qtd[id] = qtd[id] - 4 * f
+            qtd[prox] = qtd[prox] + f
+            table.insert(self.plano, {tipo = "fundir 4 em 1", nome = self:nome({template_id = id}) .. " -> " .. self:nome({template_id = prox}), count = f})
+        end
+    end
+end
+
+function Correio:desistirFusao(texto)
+    table.insert(self.historico, "fusão: " .. texto .. "; o resto vai sem fundir")
+    self.fusao_desistiu = true
+end
+
+-- Um passo da fusão por tick. Devolve true quando não há mais nada a fundir (segue para "mandar").
+function Correio:fundir()
+    if self.simular then
+        if not self.fusao_planejada then self:planejarFusao(); self.fusao_planejada = true end
+        return true
+    end
+    if type(player.item_fusion) ~= "function" or type(player.move_goods) ~= "function"
+        or type(player.fusion_preview) ~= "function" then
+        return true
+    end
+    self.fz = self.fz or {etapa = "limpar", falhas = 0}
+    local fz = self.fz
+
+    -- Nada pode ficar esquecido no Ferreiro: devolve tudo à mochila (primeira posição livre).
+    if fz.etapa == "limpar" or self.fusao_desistiu then
+        local resto = noFerreiro()
+        if #resto > 0 then
+            local item = resto[1]
+            return self:passoFusao("devolver " .. self:nome(item), player.move_goods, {from_bag = FERREIRO,
+                from_place = item.place, to_bag = 0, to_place = -1, count = item.count, flag = false},
+                function() return acharNaPosicao(FERREIRO, item.place) == nil end, "limpar")
+        end
+        if self.fusao_desistiu then return true end
+        fz.etapa = "escolher"
+    end
+
+    if fz.etapa == "escolher" then
+        if #self.fundidos >= MAX_FUSOES then return true end
+        -- Nível mais baixo primeiro: as +2 que saírem já entram na conta das +2.
+        local melhor
+        for id in pairs(self.fusao_proximo) do
+            if not self.fusao_pular[id] and #self:fundiveis(id) >= 4 and (not melhor or tonumber(id) < tonumber(melhor)) then melhor = id end
+        end
+        if not melhor then return true end
+        fz.de, fz.para, fz.k = melhor, self.fusao_proximo[melhor], 0
+        fz.etapa = "por"
+    end
+
+    if fz.etapa == "por" then
+        if fz.k < 4 then
+            local espaco = fz.k + 1
+            local item = self:fundiveis(fz.de)[1]
+            if not item then fz.etapa = "limpar"; return false end
+            return self:passoFusao("pôr " .. self:nome(item) .. " no Ferreiro", player.move_goods, {from_bag = item.bag_type,
+                from_place = item.place, to_bag = FERREIRO, to_place = espaco, count = 1, flag = true},
+                function()
+                    local x = acharNaPosicao(FERREIRO, espaco)
+                    return x ~= nil and tostring(x.template_id) == fz.de
+                end, "por", function() fz.k = espaco end)
+        end
+        fz.etapa = "previa"
+    end
+
+    if fz.etapa == "previa" then
+        local antes = (player.fusion_preview() or {}).revision or 0
+        return self:passoFusao("prévia da fusão", player.item_fusion, {operation = 0},
+            function() return ((player.fusion_preview() or {}).revision or 0) ~= antes end, "previa", function()
+                local pv = player.fusion_preview() or {}
+                local r = pv.results and pv.results[1]
+                local chance = r and r.rate or 0
+                if r and tostring(r.template_id) == fz.para and chance >= CHANCE_MINIMA and not pv.bound then
+                    fz.etapa = "fundir"
+                else
+                    table.insert(self.historico, string.format("fusão de %s não feita: prévia %s %d%%%s",
+                        self:nome({template_id = fz.de}), r and self:nome({template_id = r.template_id}) or "vazia", chance,
+                        pv.bound and " Limitado" or ""))
+                    self.fusao_pular[fz.de] = true
+                    fz.etapa = "limpar"
+                end
+            end)
+    end
+
+    if fz.etapa == "fundir" then
+        local antes = totalDe(fz.para)
+        return self:passoFusao("fundir " .. self:nome({template_id = fz.de}), player.item_fusion, {operation = 1},
+            function()
+                for espaco = 1, 4 do
+                    if acharNaPosicao(FERREIRO, espaco) then return false end
+                end
+                return totalDe(fz.para) > antes
+            end, "fundir", function()
+                table.insert(self.fundidos, "4 " .. self:nome({template_id = fz.de}) .. " -> 1 " .. self:nome({template_id = fz.para}))
+                fz.etapa = "limpar"
+            end)
+    end
+    return false
+end
+
+-- Manda um comando da fusão e deixa a confirmação para conferirFusao. Recusado ou sem confirmação:
+-- volta a limpar; depois de MAX_FALHAS_FUSAO seguidas, desiste de fundir nesta rodada.
+function Correio:passoFusao(texto, comando, args, confirmado, etapa, depois)
+    local ok, erro = pcall(comando, args)
+    if not ok then
+        self.fz.falhas = self.fz.falhas + 1
+        if self.fz.falhas >= MAX_FALHAS_FUSAO then
+            self:desistirFusao("comando recusado (" .. texto .. ": " .. tostring(type(erro) == "table" and erro.message or erro) .. ")")
+        end
+        self.fz.etapa = "limpar"
+        return false
+    end
+    self.pendente = {tipo = "fusao", texto = texto, confirmado = confirmado, depois = depois, etapa = etapa, em = agora()}
+    return false
+end
+
+function Correio:conferirFusao(p)
+    if p.confirmado() then
+        self.pendente = nil
+        self.fz.falhas = 0
+        self:progresso()
+        if p.depois then p.depois() end
+        return
+    end
+    if agora() - p.em <= ESPERA then return end
+    self.pendente = nil
+    self.fz.falhas = self.fz.falhas + 1
+    table.insert(self.historico, "fusão sem confirmação: " .. p.texto)
+    if p.etapa == "fundir" then
+        -- Fundiu sem aparecer o resultado (ou não fundiu): não arrisca outra fusão nesta rodada.
+        self:desistirFusao("resultado não confirmado")
+    elseif self.fz.falhas >= MAX_FALHAS_FUSAO then
+        self:desistirFusao("sem confirmação do jogo")
+    end
+    self.fz.etapa = "limpar"
+end
+
 function Correio:status()
     local linhas = {
         "fase=" .. self.fase .. (self.simular and " (simulação)" or "") .. (self.motivo and (" motivo=" .. self.motivo) or ""),
@@ -626,6 +851,7 @@ function Correio:status()
     for _, l in ipairs(self.vendidos or {}) do linhas[#linhas + 1] = "vendido: " .. l end
     for _, l in ipairs(self.enviados or {}) do linhas[#linhas + 1] = "enviado: " .. l end
     for _, l in ipairs(self.retirados or {}) do linhas[#linhas + 1] = "retirado do Caldeirão: " .. l end
+    for _, l in ipairs(self.fundidos or {}) do linhas[#linhas + 1] = "fundido: " .. l end
     if (self.cartas_recebidas or 0) > 0 then linhas[#linhas + 1] = "cartas do correio recebidas: " .. self.cartas_recebidas end
     for nome, n in pairs(self.recebidos or {}) do linhas[#linhas + 1] = "recebido do correio: " .. nome .. " x" .. n end
     for nome, n in pairs(self.sobra or {}) do linhas[#linhas + 1] = "ficou na mochila: " .. nome .. " x" .. n end
