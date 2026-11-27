@@ -151,6 +151,13 @@ function M.new(opcoes)
         if self.fase ~= "pronto" then return "não pronto: " .. self.fase end
         self.so_preparar = false
         self.fase = self:faseEnvio()
+        -- 27/11: a paciência (MAX_SEM_PROGRESSO) começa agora, na vez da conta. Antes contava desde o
+        -- fim do preparo, e a conta que esperou a fila em "pronto" desistia na 1ª carta ignorada
+        -- (26/11: atos2 e MatheusBox em erro com 1 tentativa cada).
+        self.ultimo_progresso = agora()
+        self.falhas = 0
+        self.proximo = 0
+        self.fora_luta_desde = nil
         return "mandando"
     end
     return self

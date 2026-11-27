@@ -115,3 +115,40 @@ func TestCorreioIntervaloEntreCartas(t *testing.T) {
 		})
 	}
 }
+
+// 27/11: conta que esperou a fila em "pronto" por mais de 5 min não pode desistir na 1ª carta ignorada.
+// Antes a paciência contava desde o fim do preparo e a conta caía em erro com uma tentativa só.
+func TestCorreioProntoEsperandoNaoGastaPaciencia(t *testing.T) {
+	m := carregarMochila(t)
+	m.ignorarEnviosAte = 0
+	L := m.estado(t)
+	defer L.Close()
+	if err := L.DoString(`C = require("correio").new({instancia = "pintinho"}); correio_iniciar({simular = false, preparar = true})`); err != nil {
+		t.Fatal(err)
+	}
+	fase := func() string { return L.GetField(L.GetGlobal("C"), "fase").String() }
+	for i := 0; i < 4000 && fase() != "pronto"; i++ {
+		m.relogio += 0.25
+		if err := L.DoString(`C:tick()`); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if fase() != "pronto" {
+		t.Fatalf("não ficou pronto: %s", fase())
+	}
+	// 10 min esperando a vez na fila; depois o jogo ignora as cartas por 2 min.
+	m.relogio += 600
+	m.ignorarEnviosAte = m.relogio + 120
+	if err := L.DoString(`R = correio_mandar()`); err != nil || L.GetGlobal("R").String() != "mandando" {
+		t.Fatalf("correio_mandar: %v %s", err, L.GetGlobal("R").String())
+	}
+	for i := 0; i < 8000 && fase() != "concluido" && fase() != "erro"; i++ {
+		m.relogio += 0.25
+		if err := L.DoString(`C:tick()`); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if fase() != "concluido" || m.ignorados == 0 || len(m.enviados) == 0 {
+		t.Fatalf("fase = %s ignorados = %d enviados = %d; status:\n%s", fase(), m.ignorados, len(m.enviados), statusCorreio(t, L))
+	}
+}
