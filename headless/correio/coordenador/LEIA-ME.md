@@ -2,11 +2,13 @@
 
 Todo dia às **22h (Brasília)**. Desde 24/11 a rodada diária é a **fila** abaixo, com o **Pintinho
 primeiro** (teste: as cartas do Pintinho passam quando nenhum bot mandou antes?). As contas com erro
-ou item na mochila entram nas novas tentativas (a cada 30 min, até 4). `RODADA=rapida` volta à
-rodada rápida de 21/11 (12 contas juntas, `executar_rapido`).
+ou item na mochila entram nas novas tentativas (a cada 30 min, até 4), numa fila única na ordem
+da rodada: uma conta por vez e só o bot da vez pausado; se o fim da conta anterior não for
+confirmado, a próxima não começa (a tentativa é adiada). `RODADA=rapida` volta à
+rodada rápida de 21/11 (todas as contas juntas, `executar_rapido`).
 
-1. Pausa o farm das 12 contas: cada uma termina a luta atual e não começa outra.
-2. As 12 contas **vendem as pérolas e arrumam a mochila ao mesmo tempo** (nenhuma carta ainda).
+1. Pausa o farm de todas as contas: cada uma termina a luta atual e não começa outra.
+2. Todas as contas **vendem as pérolas e arrumam a mochila ao mesmo tempo** (nenhuma carta ainda).
 3. **Pintinho** (desde 24/11; antes era o Formigueiro): uma conta por vez manda as cartas à Coppelia (1 por segundo), tira os besouros
    do Caldeirão e **recebe os anexos das cartas "Mochila cheia"** (em lotes: recebe até a mochila
    quase encher, vende, arruma e manda, repete); terminou, o bot **volta a farmar**.
@@ -27,7 +29,7 @@ secrets de cada bot (`SENHA_MOCHILA_<id>`) e nunca sai de lá.
 - `test_coordenador_22h.py`: testes com bots falsos (`python -I test_coordenador_22h.py`).
 
 ## Comandos (no app ddbot-correio)
-- Ver o estado das 12 contas: `fly ssh console -a ddbot-correio -C "python3 -I /app/coordenador.py estado"`
+- Ver o estado de todas as contas: `fly ssh console -a ddbot-correio -C "python3 -I /app/coordenador.py estado"`
 - Simular agora (não vende, não manda, não pausa): `... -C "python3 -I /app/coordenador.py simular"`
 - Rodar valendo agora: `... -C "python3 -I /app/coordenador.py agora"`
 - Logs: `fly logs -a ddbot-correio`
