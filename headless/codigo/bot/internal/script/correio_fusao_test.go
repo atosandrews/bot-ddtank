@@ -17,6 +17,8 @@ type ferreiroFalso struct {
 	previa       int // template da última prévia (0 = vazia)
 	fusoes       int
 	livre        int
+	falham       map[int]bool // fusões (1, 2, ...) que falham: o jogo consome os 4 e não entrega nada
+	falhas       int
 }
 
 var proximoNivel = map[int]int{9106: 9206, 9206: 9306, 9306: 9406, 8104: 8204, 8204: 8304}
@@ -68,7 +70,7 @@ func (m *mochilaFalsa) ligarFerreiro(L *lua.LState, f *ferreiroFalso) {
 				f.previa = proximoNivel[tpl]
 			}
 			f.revisao++
-		} else if cheio && f.chance >= 100 && proximoNivel[tpl] != 0 {
+		} else if cheio && f.chance > 0 && proximoNivel[tpl] != 0 {
 			var resto []map[string]any
 			for _, item := range m.itens {
 				p := item["place"].(int)
@@ -78,10 +80,12 @@ func (m *mochilaFalsa) ligarFerreiro(L *lua.LState, f *ferreiroFalso) {
 				resto = append(resto, item)
 			}
 			m.itens = resto
-			if !f.semResultado {
+			f.fusoes++
+			if f.falham[f.fusoes] {
+				f.falhas++
+			} else if !f.semResultado {
 				m.itens = append(m.itens, map[string]any{"bag_type": 12, "place": 5, "template_id": proximoNivel[tpl], "count": 1, "bound": false, "unico": true})
 			}
-			f.fusoes++
 			m.revisao++
 		}
 		L.Push(lua.LNumber(6))
@@ -195,10 +199,37 @@ func TestCorreioFusaoOlimpiadas(t *testing.T) {
 	}
 }
 
-// Prévia abaixo de 100%: não funde nada e manda os anéis como estão.
-func TestCorreioFusaoChanceBaixaNaoFunde(t *testing.T) {
+// 28/11: prévia abaixo de 100% também funde. A 1ª fusão falha (o jogo consome os 4 e não entrega nada):
+// vai ao relatório e a fusão continua; a 2ª dá certo e o Anel+2 vai à Coppelia.
+func TestCorreioFusaoChanceBaixaFundeMesmoAssim(t *testing.T) {
+	m := mochilaComAneis(t, 8, 0, 0)
+	f := &ferreiroFalso{chance: 80, falham: map[int]bool{1: true}}
+	L := rodarOlimpiadas(t, m, f, `correio_iniciar({simular = false})`)
+	status := statusCorreio(t, L)
+	if fase := L.GetField(L.GetGlobal("C"), "fase").String(); fase != "concluido" || f.fusoes != 2 || f.falhas != 1 {
+		t.Fatalf("fase = %s fusões = %d falhas = %d (want 2 e 1); status:\n%s", fase, f.fusoes, f.falhas, status)
+	}
+	got := contarEnviados(m)
+	if got["9206"] != 1 || got["9106"] != 0 {
+		t.Fatalf("devia mandar 1 Anel+2 e nenhum Anel+1: %v\n%s", got, status)
+	}
+	for _, linha := range []string{
+		"fusão falhou: 4 Anel de Chamas+1 -> 1 Anel de Chamas+2 (chance 80%)",
+		"fundido: 4 Anel de Chamas+1 -> 1 Anel de Chamas+2",
+	} {
+		if !strings.Contains(status, linha) {
+			t.Fatalf("falta %q no relatório:\n%s", linha, status)
+		}
+	}
+	if strings.Contains(status, "resultado não confirmado") {
+		t.Fatalf("falha da fusão abaixo de 100%% não pode parar a fusão:\n%s", status)
+	}
+}
+
+// Prévia com 0%: não funde e manda os anéis como estão.
+func TestCorreioFusaoChanceZeroNaoFunde(t *testing.T) {
 	m := mochilaComAneis(t, 4, 0, 0)
-	f := &ferreiroFalso{chance: 80}
+	f := &ferreiroFalso{chance: 0}
 	L := rodarOlimpiadas(t, m, f, `correio_iniciar({simular = false})`)
 	status := statusCorreio(t, L)
 	if fase := L.GetField(L.GetGlobal("C"), "fase").String(); fase != "concluido" || f.fusoes != 0 {
@@ -207,7 +238,7 @@ func TestCorreioFusaoChanceBaixaNaoFunde(t *testing.T) {
 	if got := contarEnviados(m); got["9106"] != 4 {
 		t.Fatalf("devia mandar os 4 Anel+1 sem fundir: %v\n%s", got, status)
 	}
-	if !strings.Contains(status, "não feita: prévia Anel de Chamas+2 80%") {
+	if !strings.Contains(status, "não feita: prévia Anel de Chamas+2 0%") {
 		t.Fatalf("relatório sem o aviso da prévia:\n%s", status)
 	}
 }

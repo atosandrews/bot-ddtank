@@ -53,10 +53,13 @@ local ANEXOS_POR_CARTA = 5   -- posições de anexo de uma carta (tipo 1..5 do p
 -- Fusão no Ferreiro (26/11, pedido do usuário): antes de mandar, junta 4 itens iguais e funde
 -- (4 Anel de Chamas+1 = 1 +2; 4 +2 = 1 +3...), como ele faz à mão. Mesmo caminho do cliente
 -- (StoreIIFusionBG): põe os 4 nos espaços 1..4 da bolsa 12, pede a prévia (pacote 78, 0), confere que
--- sai o item seguinte com 100% e não Limitado, funde (78, 1) e devolve o resultado à mochila.
+-- sai o item seguinte e não Limitado, funde (78, 1) e devolve o resultado à mochila.
+-- 28/11 (pedido do usuário): funde em cascata o que der, mesmo com chance abaixo de 100%; fusão que
+-- falha (o jogo consome os 4 e não entrega nada) vai ao relatório e a fusão continua.
 -- Os itens da fusão só vão à Coppelia na última passada, depois de receber tudo do correio.
 local FERREIRO = 12          -- bolsa dos espaços da fusão (BagInfo.STOREBAG)
-local CHANCE_MINIMA = 100    -- % da prévia para fundir; abaixo disso manda sem fundir
+local CHANCE_MINIMA = 1      -- % da prévia para fundir (28/11: qualquer chance; antes só 100%)
+local ESPERA_FALHA = 3       -- s com o Ferreiro vazio e sem resultado: fusão abaixo de 100% falhou
 local MAX_FUSOES = 300       -- fusões por rodada, no máximo
 local MAX_FALHAS_FUSAO = 3   -- passos sem confirmação seguidos: desiste de fundir e manda como está
 local FUSAO = {
@@ -189,6 +192,7 @@ function Correio:iniciar(o)
     self.livres_antes, self.coleta_ciclos = nil, 0
     self.fila_cartas, self.lista_lida_em = nil, nil
     self.fz, self.fundidos, self.fusao_final, self.fusao_planejada = nil, {}, false, false
+    self.fusoes_falhas = {}
     self.fusao_pular, self.fusao_desistiu = {}, false
     return "iniciado (" .. (self.simular and "simulação" or "valendo") .. ")"
 end
@@ -751,7 +755,7 @@ function Correio:fundir()
     end
 
     if fz.etapa == "escolher" then
-        if #self.fundidos >= MAX_FUSOES then return true end
+        if #self.fundidos + #(self.fusoes_falhas or {}) >= MAX_FUSOES then return true end
         -- Nível mais baixo primeiro: as +2 que saírem já entram na conta das +2.
         local melhor
         for id in pairs(self.fusao_proximo) do
@@ -785,7 +789,7 @@ function Correio:fundir()
                 local r = pv.results and pv.results[1]
                 local chance = r and r.rate or 0
                 if r and tostring(r.template_id) == fz.para and chance >= CHANCE_MINIMA and not pv.bound then
-                    fz.etapa = "fundir"
+                    fz.etapa, fz.chance = "fundir", chance
                 else
                     table.insert(self.historico, string.format("fusão de %s não feita: prévia %s %d%%%s",
                         self:nome({template_id = fz.de}), r and self:nome({template_id = r.template_id}) or "vazia", chance,
@@ -798,14 +802,27 @@ function Correio:fundir()
 
     if fz.etapa == "fundir" then
         local antes = totalDe(fz.para)
+        fz.vazio_em, fz.falhou = nil, false
         return self:passoFusao("fundir " .. self:nome({template_id = fz.de}), player.item_fusion, {operation = 1},
             function()
                 for espaco = 1, 4 do
                     if acharNaPosicao(FERREIRO, espaco) then return false end
                 end
-                return totalDe(fz.para) > antes
+                if totalDe(fz.para) > antes then return true end
+                -- Ferreiro vazio sem o resultado: com chance abaixo de 100% é falha da fusão (não erro).
+                if (fz.chance or 100) >= 100 then return false end
+                fz.vazio_em = fz.vazio_em or agora()
+                if agora() - fz.vazio_em < ESPERA_FALHA then return false end
+                fz.falhou = true
+                return true
             end, "fundir", function()
-                table.insert(self.fundidos, "4 " .. self:nome({template_id = fz.de}) .. " -> 1 " .. self:nome({template_id = fz.para}))
+                local texto = "4 " .. self:nome({template_id = fz.de}) .. " -> 1 " .. self:nome({template_id = fz.para})
+                if fz.falhou then
+                    self.fusoes_falhas = self.fusoes_falhas or {}
+                    table.insert(self.fusoes_falhas, string.format("%s (chance %d%%)", texto, fz.chance or 0))
+                else
+                    table.insert(self.fundidos, texto)
+                end
                 fz.etapa = "limpar"
             end)
     end
@@ -859,6 +876,7 @@ function Correio:status()
     for _, l in ipairs(self.enviados or {}) do linhas[#linhas + 1] = "enviado: " .. l end
     for _, l in ipairs(self.retirados or {}) do linhas[#linhas + 1] = "retirado do Caldeirão: " .. l end
     for _, l in ipairs(self.fundidos or {}) do linhas[#linhas + 1] = "fundido: " .. l end
+    for _, l in ipairs(self.fusoes_falhas or {}) do linhas[#linhas + 1] = "fusão falhou: " .. l end
     if (self.cartas_recebidas or 0) > 0 then linhas[#linhas + 1] = "cartas do correio recebidas: " .. self.cartas_recebidas end
     for nome, n in pairs(self.recebidos or {}) do linhas[#linhas + 1] = "recebido do correio: " .. nome .. " x" .. n end
     for nome, n in pairs(self.sobra or {}) do linhas[#linhas + 1] = "ficou na mochila: " .. nome .. " x" .. n end
