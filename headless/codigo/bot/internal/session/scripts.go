@@ -11,6 +11,11 @@ import (
 	"ddbot/bot/internal/script"
 )
 
+// maxScriptRequests limita quantos IDs de pedido a sessão lembra (para responder de novo o mesmo ID sem
+// executar duas vezes). 28/11: antes, com o registro cheio, todo pedido novo era recusado (request_limit)
+// até a sessão cair; com ~6 consultas por minuto (vigia, painel, correio) isso acontecia a cada ~10 h e o
+// vigia reiniciava o grupo, inclusive no meio do correio das 22h. Agora o ID mais antigo é esquecido:
+// reenvios acontecem em segundos, nunca depois de milhares de pedidos novos.
 const maxScriptRequests = 4096
 
 func (s *Session) scriptRequest(ctx context.Context, message *pb.RelayMessage) ([]*pb.BotMessage, error) {
@@ -40,9 +45,7 @@ func (s *Session) scriptRequest(ctx context.Context, message *pb.RelayMessage) (
 		return []*pb.BotMessage{{Payload: &pb.BotMessage_Result{Result: previous.result}}}, nil
 	}
 
-	if len(s.requests) >= maxScriptRequests {
-		return s.rejectScriptRequest(id, &Error{Code: "request_limit", Reason: "session request ledger is full"}), nil
-	}
+	s.forgetOldestRequests(maxScriptRequests - 1)
 
 	result := &pb.ScriptResult{RequestId: id}
 	checkpoint := s.state.LastActionID()
@@ -90,18 +93,42 @@ func (s *Session) scriptRequest(ctx context.Context, message *pb.RelayMessage) (
 	size := proto.Size(result)
 	s.requests[id] = &requestResult{hash: hash, result: result, size: size}
 	s.requestOrder = append(s.requestOrder, id)
+	s.requestLedger = append(s.requestLedger, id)
 	s.resultBytes += size
 
 	for s.resultBytes > 2<<20 && len(s.requestOrder) > 0 {
 		old := s.requestOrder[0]
 		s.requestOrder = s.requestOrder[1:]
-		entry := s.requests[old]
+		entry, ok := s.requests[old]
+		if !ok {
+			continue
+		}
 		s.resultBytes -= entry.size
 		entry.result = nil
 		entry.size = 0
 	}
 
 	return append(messages, &pb.BotMessage{Payload: &pb.BotMessage_Result{Result: result}}), nil
+}
+
+// forgetOldestRequests apaga os IDs mais antigos até sobrarem no máximo `keep`.
+func (s *Session) forgetOldestRequests(keep int) {
+	for len(s.requests) > keep && len(s.requestLedger) > 0 {
+		old := s.requestLedger[0]
+		s.requestLedger[0] = ""
+		s.requestLedger = s.requestLedger[1:]
+		if entry, ok := s.requests[old]; ok {
+			s.resultBytes -= entry.size
+			delete(s.requests, old)
+		}
+	}
+	// O resultado de um ID esquecido pode ainda estar na fila de bytes: tira para não descontar de novo.
+	for len(s.requestOrder) > 0 {
+		if _, ok := s.requests[s.requestOrder[0]]; ok {
+			break
+		}
+		s.requestOrder = s.requestOrder[1:]
+	}
 }
 
 func (s *Session) rejectScriptRequest(id string, err error) []*pb.BotMessage {

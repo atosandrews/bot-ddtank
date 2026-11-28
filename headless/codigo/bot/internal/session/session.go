@@ -38,6 +38,7 @@ type Session struct {
 	pending                                         map[uint64]pendingCommand
 	requests                                        map[string]*requestResult
 	requestOrder                                    []string
+	requestLedger                                   []string // todos os IDs guardados, do mais antigo ao mais novo
 	resultBytes                                     int
 }
 
