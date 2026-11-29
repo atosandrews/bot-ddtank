@@ -10,7 +10,7 @@ import coordenador as c  # noqa: E402
 
 c.log = lambda texto: None  # silencia o log nos testes
 
-# Contas tiradas de c.BOTS (27/11: 11 contas; Olimpíadas com 3), para os testes não dependerem dos IDs.
+# Contas tiradas de c.BOTS (28/11: 12 contas; Olimpíadas com 4), para os testes não dependerem dos IDs.
 TOTAL = sum(len(ps) for _, ps in c.BOTS)
 N0 = len(c.BOTS[0][1])              # contas do 1º bot (Pintinho)
 N1 = N0 + len(c.BOTS[1][1])         # até o fim do 2º bot (Formigueiro)
@@ -414,6 +414,40 @@ class TesteFilaPintinhoPrimeiro(unittest.TestCase):
         fly = FlyFalso(r, duracao=c.LIMITE_CONTA + 600)   # nunca conclui: é parada no limite
         rodada = rodar(fly, r)
         self.assertIn(("ddbot-pintinho", 14065), rodada.pendentes)
+
+    def test_conta_offline_as_22h_roda_nas_novas_tentativas(self):
+        # 28/11: a Zeconfusso não iniciou às 22h e ficou sem correio a noite toda.
+        r = Relogio()
+        pid = OLIMPIADAS[0]
+        for metodo in ("executar", "executar_rapido"):
+            with self.subTest(metodo):
+                fly = FlyFalso(r, offline=[pid]) if metodo == "executar" else FlyRapido(r, offline=[pid])
+                rodada = c.Rodada(fly, dormir=r.dormir, relogio=r)
+                getattr(rodada, metodo)()
+                self.assertEqual(rodada.pendentes, [("ddbot-olimpiadas", pid)])
+                self.assertTrue(any(f"{pid}: não rodou (offline)" in l for l in rodada.relatorio))
+                novo = FlyComFalha(r, [], duracao=60)       # a conta voltou a ficar online
+                rodada.fly = novo
+                self.assertEqual(c.retentar(rodada, dormir=r.dormir, relogio=r), [])
+                self.assertEqual(novo.vezes, {str(pid): 1})
+
+    def test_sem_resposta_ao_iniciar_para_a_conta_e_fica_pendente(self):
+        r = Relogio()
+        fly = FlyFalso(r)
+        original = fly.remoto
+
+        def perde(app, op, *a):
+            resposta = original(app, op, *a)
+            return {} if op == "iniciar" and str(a[0]) == str(OLIMPIADAS[0]) else resposta
+        fly.remoto = perde
+        rodada = rodar(fly, r)
+        self.assertEqual(rodada.pendentes, [("ddbot-olimpiadas", OLIMPIADAS[0])])
+        paradas = [ch[3] for ch in fly.chamadas if ch[2] == "parar"]
+        self.assertEqual(paradas, [str(OLIMPIADAS[0])])
+
+    def test_simulacao_nao_deixa_pendente(self):
+        r = Relogio()
+        self.assertEqual(rodar(FlyFalso(r, offline=[OLIMPIADAS[0]]), r, simular=True).pendentes, [])
 
     def test_servico_usa_fila_por_padrao(self):
         fonte = Path(c.__file__).read_text(encoding="utf-8")

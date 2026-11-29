@@ -43,11 +43,11 @@ CONSULTA_CARTAS = 5           # s entre consultas enquanto uma conta manda carta
 
 # Ordem da rodada e das contas (líder primeiro).
 # Pintinho primeiro (24/11). 27/11: Pintinho com a MatheusBox (30025); Olimpíadas com Zeconfusso e as
-# cgzinha150 e cgzinha160 (6203, 25910), no lugar das 3 contas banidas.
+# cgzinha150 e cgzinha160 (6203, 25910), no lugar das 3 contas banidas. 28/11: Keeneedy (127760).
 BOTS = [
     ("ddbot-pintinho", [14065, 116432, 116433, 30025]),
     ("ddbot-formigueiro", [80728, 109945, 13719, 80711]),
-    ("ddbot-olimpiadas", [38878, 6203, 25910]),
+    ("ddbot-olimpiadas", [38878, 6203, 25910, 127760]),
 ]
 FIM = {"concluido", "erro", "parado"}
 
@@ -141,6 +141,17 @@ class Rodada:
     def estados(self, app):
         return {pid: campos(e) for pid, e in self.fly.remoto(app, "estado").items()}
 
+    def nao_iniciou(self, app, pid, resposta):
+        """Conta que não começou (offline, sem resposta...): também entra nas novas tentativas (29/11: em
+        28/11 a Zeconfusso ficou sem correio porque só era anotada como "não rodou")."""
+        self.relatorio.append(f"{app} {pid}: não rodou ({resposta})")
+        if self.simular:
+            return
+        self.pendentes.append((app, pid))
+        if resposta == "sem resposta":
+            # O pedido pode ter chegado e só a resposta se perdeu: não deixa a conta presa no preparo.
+            self.fly.remoto(app, "parar", pid)
+
     def preparar_todos(self):
         """Dispara vender + arrumar em todas as contas (cada uma espera a sua luta acabar)."""
         iniciadas = {}
@@ -153,7 +164,7 @@ class Rodada:
                     iniciadas[app].append(pid)
                 else:
                     log(f"{app} {pid}: não preparou ({resposta})")
-                    self.relatorio.append(f"{app} {pid}: não rodou ({resposta})")
+                    self.nao_iniciou(app, pid, resposta)
         return iniciadas
 
     def esperar_prontas(self, app, contas):
@@ -238,7 +249,7 @@ class Rodada:
                         rodando[app].append(pid)
                     else:
                         log(f"{app} {pid}: não rodou ({r})")
-                        self.relatorio.append(f"{app} {pid}: não rodou ({r})")
+                        self.nao_iniciou(app, pid, r)
             # Repescagem (22/11): conta que terminou com erro ou com item da lista na mochila roda de
             # novo SOZINHA no bot (todas juntas às vezes têm as cartas ignoradas pelo jogo).
             repescar = {app: [] for app, _ in BOTS}
@@ -268,6 +279,8 @@ class Rodada:
                         self.relatorio.append(f"{app} {pid}: repescagem sozinha ({r})")
                         if r.startswith("iniciado"):
                             rodando[app].append(pid)
+                        else:
+                            self.nao_iniciou(app, pid, r)
                     if not rodando[app]:
                         self.liberar(app)
                         log(f"{app}: terminou em {int(self.relogio() - inicio) // 60} min")
