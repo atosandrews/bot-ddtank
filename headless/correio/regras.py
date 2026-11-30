@@ -10,6 +10,8 @@ PEROLAS = r"(super )?perola de (ataque|atributo|defesa) ?- ?.+"
 # Pacotes de pérola (não inclui os pacotes de "atualização").
 PACOTES_PEROLA = r"pacotes? de perolas? (de ataque|de atributos|de defesa|exorbitante|da sabedoria inspiradora)"
 PEDRAS = r"pedra de (dragao verde|suzaku|tartaruga negra|tigre branco|fortalecimento) nivel \d+"
+# 30/11: item de evento, dropado nos 3 bots (no painel aparecia como "item 1067212").
+BAU_NACOES = {1067212: "Baú das Nações"}
 REGRAS = {
     "pintinho": {
         # 19/11: vende toda pérola menos Dano (as de Dano vão à Coppelia).
@@ -17,8 +19,8 @@ REGRAS = {
         "mandar": [r"bau de cartao d[oa] (galinha gorda|galo de pescoco fino|ovos podres burrinhos|pintinho com casca)",
                    r"brocos elementares", r"cabelo de jarro", r"galinha cavaleira", r"galo cavaleiro", r"nv2 porcao de pratica",
                    PEDRAS, r"perola de atributo - dano( nivel \d+)?", r"ventos do sudeste da asia", r"pilula do espirito de luta"],
-        "mandar_ids": {1067154},
-        "nomes_ids": {1067154: "Selo de caixão"},
+        "mandar_ids": {1067154, *BAU_NACOES},
+        "nomes_ids": {1067154: "Selo de caixão", **BAU_NACOES},
         "proibido_vender": ["atributo - dano"],
     },
     "formigueiro": {
@@ -28,7 +30,8 @@ REGRAS = {
                    PEDRAS, r"pocao de exp nivel 2",
                    # 19/11: Super Pérola de atributo Dano e Armadura nível 1 vão à Coppelia; os outros níveis ficam.
                    r"super perola de atributo - (dano|armadura) nivel 1"],
-        "mandar_ids": set(),
+        "mandar_ids": {*BAU_NACOES},
+        "nomes_ids": BAU_NACOES,
         "proibido_vender": ["atributo - dano", "atributo - armadura"],
     },
     "olimpiadas": {
@@ -40,7 +43,8 @@ REGRAS = {
                    r"jardim dos bugous", r"leitao rosa", r"linda plebeia", r"lolita", r"majestade", r"mascote fofinho",
                    r"memorias da infancia", r"nv2 porcao de pratica", r"pocao de exp nivel 2", r"principe nobre",
                    PEDRAS, r"(super )?perola de atributo - dano( nivel \d+)?"],
-        "mandar_ids": set(),
+        "mandar_ids": {*BAU_NACOES},
+        "nomes_ids": BAU_NACOES,
         "proibido_vender": ["atributo - dano"],
     },
 }
