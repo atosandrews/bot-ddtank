@@ -2,7 +2,8 @@
 
 Baixa o painel.html pronto de cada máquina a cada 10 s (uma conexão ssh por bot, refeita a cada 10 min)
 e desconta o que já existia quando o correio de cada conta terminou. Só lê. A máquina recalcula o painel
-dela a cada 60 s: é esse o atraso máximo de um drop. Quando um correio novo conclui, a conta recomeça do zero.
+dela a cada 60 s: é esse o atraso máximo de um drop. Quando um correio novo conclui, a contagem da conta é
+fechada em <ddbot>/contagem-correio/correio-<noite>.html (painel x enviado x vendido) e recomeça do zero.
 
 Uso: pythonw -I ver_paineis_correio.py     (estado em <usuário>/ddbot/painel-correio.json)
 """
@@ -10,15 +11,20 @@ import base64
 import gzip
 import html
 import json
+import os
 import re
 import subprocess
+import sys
 import threading
 import time
 from collections import Counter
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 
-DDBOT = Path.home() / "ddbot"
+sys.path.insert(0, str(Path(__file__).parent))
+import contagem_correio as contagem_mod  # noqa: E402
+
+DDBOT = Path(os.environ.get("DDBOT") or Path.home() / "ddbot")
 FLY = str(Path.home() / ".fly" / "bin" / "flyctl.exe")
 ESTADO = DDBOT / "painel-correio.json"
 ATUALIZAR = 10
@@ -31,6 +37,8 @@ BOTS = {
                  {"Srmaniaco": "14065", "atos1": "116432", "atos2": "116433", "MatheusBox": "30025"}),
     "olimpiadas": (DDBOT / "olimpiadas" / "painel.html",
                    {"Zeconfusso": "38878", "cgzinha150": "6203", "cgzinha160": "25910", "Keeneedy": "127760"}),
+    "olimpiadas2": (DDBOT / "olimpiadas2" / "painel.html",
+                    {"RaaTatuador01": "9572", "PolySANTS": "103558", "Santorini": "103559", "sANTOS1": "103647"}),
 }
 # Painel comprimido e, por conta, quantos correios concluídos há nos relatórios (últimos 30 dias).
 REMOTO = ('cd /data/correio-relatorios; i=0; while [ $i -lt %d ]; do i=$((i+1)); '
@@ -90,27 +98,43 @@ def atualizar_base(conta, itens, lutas, feitos, agora):
     return {"feitos": feitos, "desde": f"{agora:%d/%m %H:%M}", "itens": dict(itens), "lutas": lutas}
 
 
+def media_por_hora(lutas, desde, agora):
+    """Instâncias por hora desde o começo da contagem. 'desde' não tem ano: é sempre o passado mais próximo."""
+    try:
+        inicio = datetime.strptime(f"{agora.year} {desde}", "%Y %d/%m %H:%M")
+    except (TypeError, ValueError):
+        return "Média por hora: -"
+    if inicio > agora:
+        inicio = inicio.replace(year=agora.year - 1)
+    horas = (agora - inicio).total_seconds() / 3600
+    if lutas < 1 or horas < 0.1:
+        return "Média por hora: medindo"
+    return f"Média por hora: {lutas / horas:.1f} instâncias (1 a cada {60 * horas / lutas:.1f} min)".replace(".", ",")
+
+
 def montar(pagina, contas):
     """Painel original com os números descontados. contas: {nome: base}."""
     soma, maior, inicio, novas = Counter(), 0, None, []
+    hora = re.search(r"Atualizado: (\d\d/\d\d/\d{4} \d\d:\d\d:\d\d)", pagina)
+    agora = datetime.strptime(hora[1], "%d/%m/%Y %H:%M:%S") if hora else datetime.now()
     for nome, linhas in secoes(pagina):
         base = contas.get(nome)
         if base is None and nome != "Total":
             continue
         itens, lutas = contagem(linhas)
         if nome == "Total":
-            valores, fights = soma, f"Lutas desde {inicio}: {maior}"
+            valores, fights = soma, [f"Lutas desde {inicio}: {maior}", media_por_hora(maior, inicio, agora)]
         else:
             valores = Counter({n: q - base["itens"].get(n, 0) for n, q in itens.items()})
             feitas = max(0, lutas - base["lutas"])
             if inicio is None or feitas > maior:
                 inicio, maior = base["desde"], feitas
-            fights = f"Lutas desde {base['desde']}: {feitas}"
+            fights = [f"Lutas desde {base['desde']}: {feitas}", media_por_hora(feitas, base["desde"], agora)]
             soma.update({n: q for n, q in valores.items() if q > 0})
         corpo = []
         for l in linhas:
             if LUTAS.match(l):
-                corpo += [fights, ""] + [f"{n} × {q}" for n, q in sorted(valores.items()) if q > 0]
+                corpo += fights + [""] + [f"{n} × {q}" for n, q in sorted(valores.items()) if q > 0]
             elif not (ITEM.match(l) or l.startswith(FORA) or re.match(r"\d\d/\d\d \d\d:\d\d ", l)):
                 corpo.append(l)
         novas.append((nome, "\n".join(corpo).strip("\n")))
@@ -128,9 +152,67 @@ def marcar_volta(conta, linhas, lutas, agora):
     conta["nota"] = nota
 
 
+def executar(bot, comando):
+    r = subprocess.run([FLY, "ssh", "console", "-a", "ddbot-" + bot, "-C", comando], capture_output=True, text=True,
+                       encoding="utf-8", errors="replace", timeout=90, stdin=subprocess.DEVNULL,
+                       creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    return r.stdout
+
+
+def gravar_conferencia(estado, noite):
+    destino = DDBOT / "contagem-correio" / f"correio-{noite}.html"
+    novo = not destino.exists()
+    destino.parent.mkdir(exist_ok=True)
+    temporario = destino.with_suffix(".novo")
+    esperadas = {b: list(nomes) for b, (_, nomes) in BOTS.items()}
+    temporario.write_text(contagem_mod.pagina(noite, estado["fechadas"][noite], esperadas), encoding="utf-8")
+    temporario.replace(destino)
+    if novo and not os.environ.get("SEM_ABRIR"):
+        os.startfile(destino)  # abre uma vez, no 1º correio concluído da noite
+
+
+def ler_relatorio_da_conta(bot, nome, pid, noite):
+    """Lê o relatório da noite na máquina (algumas tentativas) e põe na conferência."""
+    seguinte = (datetime.strptime(noite, "%Y-%m-%d") + timedelta(days=1)).strftime("%Y-%m-%d")
+    for _ in range(5):
+        try:
+            partes = {}
+            for data in (noite, seguinte):
+                texto = executar(bot, f"cat /data/correio-relatorios/{data}/{pid}.txt")
+                if re.search(r"(?m)^\d\d:\d\d:\d\d\s*$", texto):
+                    partes[data] = texto.replace("\r", "")
+            relatorio = contagem_mod.ler_relatorio(partes, noite)
+            if relatorio["enviado"] or relatorio["vendido"]:
+                with trava:
+                    estado = ler_estado()
+                    estado["fechadas"][noite][bot][nome]["relatorio"] = relatorio
+                    gravar_estado(estado)
+                    gravar_conferencia(estado, noite)
+                return
+        except Exception as erro:  # noqa: BLE001 - a conferência não pode parar o painel
+            print(f"{bot} {nome}: {type(erro).__name__}", flush=True)
+        time.sleep(30)
+
+
+def fechar_conta(estado, bot, nome, conta, itens, lutas, agora):
+    """Correio concluído: guarda a contagem desta conta antes de recomeçar do zero."""
+    noite = contagem_mod.noite_de(agora)
+    contas = estado.setdefault("fechadas", {}).setdefault(noite, {}).setdefault(bot, {})
+    nova = contagem_mod.fechar(itens, lutas, conta, agora)
+    if nome in contas:  # segundo correio na mesma noite: soma
+        soma = Counter(contas[nome]["itens"])
+        soma.update(nova["itens"])
+        nova.update(itens=dict(soma), lutas=nova["lutas"] + contas[nome]["lutas"], desde=contas[nome]["desde"])
+    contas[nome] = nova
+    for antiga in sorted(estado["fechadas"])[:-10]:
+        del estado["fechadas"][antiga]
+    return noite
+
+
 def processar(bot, pagina, feitos):
     destino, nomes = BOTS[bot]
     agora = datetime.now()
+    fechou = []
     with trava:
         estado = ler_estado()
         contas = estado.setdefault(bot, {})
@@ -138,9 +220,15 @@ def processar(bot, pagina, feitos):
             if nome in nomes:
                 itens, lutas = contagem(linhas)
                 if itens:
+                    if nome in contas and feitos.get(nomes[nome], 0) > contas[nome]["feitos"]:
+                        fechou.append((nome, fechar_conta(estado, bot, nome, contas[nome], itens, lutas, agora)))
                     contas[nome] = atualizar_base(contas.get(nome), itens, lutas, feitos.get(nomes[nome], 0), agora)
                     marcar_volta(contas[nome], linhas, lutas, agora)
         gravar_estado(estado)
+        for noite in {n for _, n in fechou}:
+            gravar_conferencia(estado, noite)
+    for nome, noite in fechou:
+        threading.Thread(target=ler_relatorio_da_conta, args=(bot, nome, nomes[nome], noite), daemon=True).start()
     temporario = destino.with_suffix(".novo")
     temporario.write_text(montar(pagina, contas), encoding="utf-8")
     temporario.replace(destino)
@@ -170,7 +258,7 @@ def seguir(bot):
                 linha = linha.strip()
                 if linha.startswith("P "):
                     pagina = gzip.decompress(base64.b64decode(linha[2:])).decode("utf-8")
-                elif linha.startswith("C ") and pagina and "</html>" in pagina:
+                elif linha.split(" ")[0] == "C" and pagina and "</html>" in pagina:
                     processar(bot, pagina, concluidos(linha[2:]))
         except Exception as erro:  # noqa: BLE001 - uma falha (rede, arquivo preso) não pode parar o painel
             print(f"{bot}: {type(erro).__name__}", flush=True)
