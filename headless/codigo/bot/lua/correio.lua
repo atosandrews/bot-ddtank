@@ -183,6 +183,7 @@ function Correio:iniciar(o)
     self.repasses = 0
     self.sobra, self.sobra_total = nil, nil
     self.motivo = nil
+    self.diag, self.diag_ok = {}, false
     self.pendente = nil
     self.vendidos, self.enviados, self.retirados, self.plano, self.plano_ids, self.pulados = {}, {}, {}, {}, {}, nil
     self.estavel_desde, self.revisao = nil, nil
@@ -265,6 +266,79 @@ local function itensMochila()
     return n
 end
 
+-- BEGIN_DIAGNOSTICO (30/11): o que o jogo respondeu a um comando sem confirmação. Só leitura.
+local MAX_DIAG = 40          -- linhas "diag:" por execução
+local MAX_MENSAGENS = 4      -- mensagens do servidor guardadas por comando
+local NOME_ESTADO = {[0] = "não pronto", [1] = "pronto", [2] = "dono da sala"}
+
+-- Chamado pelo script do farm com cada pacote do jogo, inclusive na pausa do correio.
+function Correio:observar(packet)
+    if packet.direction ~= "ServerToClient" then return end
+    local campos = packet.fields
+    if type(campos) ~= "table" then campos = {} end
+    if packet.code == 94 then
+        if campos.subcommand == 15 and type(campos.player_states) == "table" then
+            self.estados_sala = campos.player_states
+        elseif campos.subcommand == 0 then
+            self.estados_sala = nil
+        end
+    elseif packet.code == 38 and type(campos.gold) == "number" then
+        self.ouro_visto = campos.gold
+    end
+    local p = self.pendente
+    if not p or (p.tipo ~= "mandar" and p.tipo ~= "vender") then return end
+    p.pacotes = p.pacotes or {}
+    local codigo = tostring(packet.code)
+    p.pacotes[codigo] = (p.pacotes[codigo] or 0) + 1
+    if packet.code == 3 and type(campos.message) == "string" then
+        p.mensagens = p.mensagens or {}
+        if #p.mensagens < MAX_MENSAGENS then
+            p.mensagens[#p.mensagens + 1] = tostring(campos.kind) .. ":" .. string.sub(campos.message, 1, 160)
+        end
+    end
+end
+
+local function situacaoNaSala(estados)
+    local sala = room.state()
+    if not sala or not sala.id then return "fora de sala" end
+    local eu = player.state().id
+    for _, membro in ipairs(sala.players or {}) do
+        if membro.id == eu and membro.place ~= nil then
+            local estado = estados and estados[membro.place + 1]
+            return "sala " .. tostring(sala.id) .. " lugar " .. tostring(membro.place) .. " "
+                .. (NOME_ESTADO[estado] or ("estado " .. tostring(estado))) .. (sala.started and " (iniciada)" or "")
+        end
+    end
+    return "sala " .. tostring(sala.id) .. " sem lugar"
+end
+
+-- Uma linha por falha; do que deu certo só a 1ª carta de cada execução, para comparar.
+function Correio:diagnosticar(p, confirmado)
+    if self.simular then return end
+    if confirmado and (p.tipo ~= "mandar" or self.diag_ok) then return end
+    if not confirmado and #(self.diag or {}) >= MAX_DIAG then return end
+    local ok, linha = pcall(function()
+        local recibo = "?"
+        local oka, acao = pcall(function() return actions.get(p.acao) end)
+        if oka and type(acao) == "table" then
+            recibo = tostring(acao.status) .. ((acao.reason and acao.reason ~= "") and ("/" .. tostring(acao.reason)) or "")
+        end
+        local pacotes = {}
+        for codigo, n in pairs(p.pacotes or {}) do pacotes[#pacotes + 1] = codigo .. "x" .. n end
+        table.sort(pacotes)
+        local oks, sala = pcall(situacaoNaSala, self.estados_sala)
+        return string.format("%s %s %s em %.1fs; recibo=%s; mensagens=%s; pacotes=%s; %s; ouro=%s",
+            confirmado and "ok" or "SEM CONFIRMAÇÃO", p.tipo, p.nome, agora() - p.em, recibo,
+            p.mensagens and table.concat(p.mensagens, " | ") or "nenhuma",
+            #pacotes > 0 and table.concat(pacotes, ",") or "nenhum",
+            oks and sala or "sala ?", tostring(self.ouro_visto or "?"))
+    end)
+    if confirmado then self.diag_ok = true end
+    self.diag = self.diag or {}
+    self.diag[#self.diag + 1] = ok and linha or ("registro falhou: " .. tostring(linha))
+end
+-- END_DIAGNOSTICO
+
 function Correio:conferirPendente()
     local p = self.pendente
     if p.tipo == "coletar" then
@@ -285,7 +359,7 @@ function Correio:conferirPendente()
                 return
             end
             self.cartas_recebidas = self.cartas_recebidas + 1
-            self.cartas_ok[p.id] = true
+            self.cartas_ok[tostring(p.id)] = true
         elseif agora() - p.em > ESPERA then
             self.pendente = nil
             -- Algumas cartas ignoram o tipo 0 ("todos") mas aceitam o tipo 1 (Olimpíadas, 22/11: Baú de
@@ -298,7 +372,7 @@ function Correio:conferirPendente()
             if feitos > 0 then
                 table.insert(self.historico, "carta " .. p.id .. ": " .. (#p.anexos - feitos) .. " anexo(s) não vieram")
                 self.cartas_recebidas = self.cartas_recebidas + 1
-                self.cartas_ok[p.id] = true
+                self.cartas_ok[tostring(p.id)] = true
                 return
             end
             -- Nenhuma posição confirmou: provavelmente a mochila encheu. Esvazia (vender/mandar) e tenta
@@ -327,6 +401,7 @@ function Correio:conferirPendente()
     end
     local atual = acharNaPosicao(p.bag, p.place)
     if not atual or atual.template_id ~= p.template_id or atual.count ~= p.count then
+        self:diagnosticar(p, true)
         table.insert(p.tipo == "vender" and self.vendidos or self.enviados, p.nome .. " x" .. p.count)
         if self.evento[tostring(p.template_id)] then self.evento_enviado = true end
         self.pendente = nil
@@ -335,6 +410,7 @@ function Correio:conferirPendente()
     end
     if agora() - p.em > ESPERA then
         self.pendente = nil
+        self:diagnosticar(p, false)
         local chave = p.bag .. ":" .. p.place
         self.tentativas[chave] = (self.tentativas[chave] or 0) + 1
         if self.tentativas[chave] >= TENTATIVAS_ITEM then
@@ -393,7 +469,7 @@ function Correio:agir(tipo, item)
         return
     end
     self.pendente = {tipo = tipo, bag = item.bag_type, place = item.place, template_id = item.template_id,
-        count = item.count, nome = self:nome(item), em = agora()}
+        count = item.count, nome = self:nome(item), em = agora(), acao = erro}
 end
 
 -- Luta em andamento (ou carregando)? Nada do correio acontece no meio de uma luta.
@@ -599,7 +675,7 @@ function Correio:lerLista()
     local fila = {}
     for _, c in ipairs(cartas or {}) do
         if string.find(minusculo(c.title), TITULO_COLETA, 1, true) and c.attachments and #c.attachments > 0
-            and not self.cartas_ok[c.id] and (self.coletadas[c.id] or 0) < 2 then
+            and not self.cartas_ok[tostring(c.id)] and (self.coletadas[tostring(c.id)] or 0) < 2 then
             local anexos = {}
             for _, a in ipairs(c.attachments) do anexos[#anexos + 1] = {template_id = a.template_id, count = a.count} end
             fila[#fila + 1] = {id = c.id, anexos = anexos}
@@ -659,7 +735,7 @@ function Correio:coletar()
     end
     self.livres_antes = nil
     table.remove(self.fila_cartas, 1)
-    if (carta.kind or 0) == 0 then self.coletadas[carta.id] = (self.coletadas[carta.id] or 0) + 1 end
+    if (carta.kind or 0) == 0 then self.coletadas[tostring(carta.id)] = (self.coletadas[tostring(carta.id)] or 0) + 1 end
     local revisao = player.state().inventory_revision
     local kind = carta.kind or 0
     local okc = pcall(player.get_mail_attachment, {mail_id = carta.id, kind = kind})
@@ -881,6 +957,7 @@ function Correio:status()
     for nome, n in pairs(self.recebidos or {}) do linhas[#linhas + 1] = "recebido do correio: " .. nome .. " x" .. n end
     for nome, n in pairs(self.sobra or {}) do linhas[#linhas + 1] = "ficou na mochila: " .. nome .. " x" .. n end
     for _, l in ipairs(self.historico or {}) do linhas[#linhas + 1] = "aviso: " .. l end
+    for _, l in ipairs(self.diag or {}) do linhas[#linhas + 1] = "diag: " .. l end
     return table.concat(linhas, "\n")
 end
 

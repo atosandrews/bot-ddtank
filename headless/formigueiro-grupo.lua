@@ -204,6 +204,8 @@ return {
     end,
     on_packet = function(packet)
         anotar_carteira(packet)
+        -- 30/11: registro da resposta do jogo no correio; só lê, e erro nele não derruba o farm.
+        if correio and correio.observar then pcall(correio.observar, correio, packet) end
         -- Na pausa do correio o farm não ouve o servidor: é pelos pacotes que o líder começa outra luta.
         if farm_pausado() then
             pausa_do_correio = true

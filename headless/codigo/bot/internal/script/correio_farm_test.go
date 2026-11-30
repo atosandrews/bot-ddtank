@@ -38,7 +38,8 @@ func TestFarmPausaDoCorreio(t *testing.T) {
 					package.preload[n] = function() return {new = farm} end
 				end
 				package.preload["correio"] = function()
-					return {new = function() return {tick = function() end, farmPausado = function() return PAUSADO end} end}
+					return {new = function() return {tick = function() end, farmPausado = function() return PAUSADO end,
+						observar = function() VISTOS = (VISTOS or 0) + 1; error("erro no registro") end} end}
 				end
 				pintinho_status = function() return {} end
 				formigueiro_status = pintinho_status; olimpiadas_status = pintinho_status
@@ -74,6 +75,10 @@ func TestFarmPausaDoCorreio(t *testing.T) {
 			}
 			if num("TICKS") != ticks || num("PACOTES") != pacotes {
 				t.Fatalf("farm recebeu tick/pacote na pausa: ticks %d->%d pacotes %d->%d", ticks, num("TICKS"), pacotes, num("PACOTES"))
+			}
+			// 30/11: o registro do correio vê os pacotes também na pausa (25 passos), e erro nele não derruba o farm.
+			if num("VISTOS") != 25 {
+				t.Fatalf("registro viu %d pacotes", num("VISTOS"))
 			}
 			L.SetGlobal("PAUSADO", lua.LFalse)
 			passo()
