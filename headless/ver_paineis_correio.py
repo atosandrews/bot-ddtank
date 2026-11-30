@@ -46,16 +46,14 @@ REMOTO = ('cd /data/correio-relatorios; i=0; CTL="/app/ddrelay control -socket /
           'while [ $i -lt %d ]; do i=$((i+1)); '
           's=$($CTL -sessions 2>/dev/null | grep -o "\\"session\\":[0-9]*" | head -1 | cut -d: -f2); '
           '[ -n "$s" ] && echo "V $(echo %s | base64 -d | timeout 5 $CTL -session $s -eval-file /dev/stdin 2>/dev/null | tail -1)"; '
-          '[ $((i %% 6)) -eq 1 ] && echo "D $(%s)"; '
           'echo "P $(gzip -c /data/painel/painel.html | base64 -w0)" || exit; '
           'echo "C $(grep -c ^fase=concluido */*.txt | tr "\\n" " ")" || exit; sleep %d; done'
-          % (VOLTAS, base64.b64encode(vidas_mod.LUA.encode()).decode(), vidas_mod.DERROTAS, ATUALIZAR))
+          % (VOLTAS, base64.b64encode(vidas_mod.LUA.encode()).decode(), ATUALIZAR))
 ITEM = re.compile(r"^(.+) × (-?\d+)$")
 LUTAS = re.compile(r"^Fights desde (.+?): (\d+)(.*)$")
-PERDAS = re.compile(r"derrotas (\d+)\)")
 FORA = ("Contagem própria", "Tempo real", "Partidas por hora", "Derrotas registradas", "Recompensas:")
 trava = threading.Lock()
-vidas_atuais, derrotas_lidas = {}, {}      # por bot, na memória
+vidas_atuais = {}             # por bot, na memória
 
 
 def ler_estado():
@@ -86,14 +84,6 @@ def contagem(linhas):
         elif m:
             itens[m[1]] = int(m[2])
     return itens, lutas
-
-
-def perdas(linhas):
-    for l in linhas:
-        if LUTAS.match(l):
-            m = PERDAS.search(l)
-            return int(m[1]) if m else 0
-    return 0
 
 
 def concluidos(texto):
@@ -140,7 +130,6 @@ def montar(pagina, contas, bot=None, mortes=None):
         itens, lutas = contagem(linhas)
         if nome == "Total":
             valores, fights = soma, [f"Lutas desde {inicio}: {maior}", media_por_hora(maior, inicio, agora)]
-            fim = vidas_mod.linhas_total(BOTS[bot][1], contas, derrotas_lidas.get(bot, []), agora) if bot else []
         else:
             valores = Counter({n: q - base["itens"].get(n, 0) for n, q in itens.items()})
             feitas = max(0, lutas - base["lutas"])
@@ -148,8 +137,7 @@ def montar(pagina, contas, bot=None, mortes=None):
                 inicio, maior = base["desde"], feitas
             fights = [f"Lutas desde {base['desde']}: {feitas}", media_por_hora(feitas, base["desde"], agora)]
             if bot:
-                fights += vidas_mod.linhas_conta(nome, BOTS[bot][1].get(nome), feitas, max(0, perdas(linhas) - base.get("perdas", 0)),
-                                                 base, derrotas_lidas.get(bot, []), mortes or {}, vidas_atuais.get(bot), agora)
+                fights += vidas_mod.linhas_conta(BOTS[bot][1].get(nome), mortes or {}, vidas_atuais.get(bot))
             soma.update({n: q for n, q in valores.items() if q > 0})
         corpo = []
         for l in linhas:
@@ -157,12 +145,10 @@ def montar(pagina, contas, bot=None, mortes=None):
                 corpo += fights + [""] + [f"{n} × {q}" for n, q in sorted(valores.items()) if q > 0]
             elif not (ITEM.match(l) or l.startswith(FORA) or re.match(r"\d\d/\d\d \d\d:\d\d ", l)):
                 corpo.append(l)
-        if nome == "Total":
-            corpo += fim
         novas.append((nome, "\n".join(corpo).strip("\n")))
     novas = [(n, c.replace("item 1067212 ×", "Baú das Nações ×")) for n, c in novas]  # sem nome no painel da máquina
     caixas = "\n".join(f"<section><h2>{html.escape(n)}</h2><pre>{html.escape(c)}</pre></section>" for n, c in novas)
-    caixas = re.sub(r"\b(MORTO|MORREU)\b", r'<b style="color:#ff7b72">\1</b>', caixas)
+    caixas = re.sub(r"\b(MORTO)\b", r'<b style="color:#ff7b72">\1</b>', caixas)
     caixas = caixas.replace("Agora: VIVO", 'Agora: <b style="color:#7ee787">VIVO</b>')
     pagina = re.sub(r"<main>.*</main>", lambda m: "<main>\n" + caixas + "\n</main>", pagina, flags=re.S)
     return re.sub(r'(http-equiv="refresh" content=")\d+', lambda m: m[1] + str(ATUALIZAR), pagina)
@@ -248,10 +234,8 @@ def processar(bot, pagina, feitos):
                         fechou.append((nome, fechar_conta(estado, bot, nome, contas[nome], itens, lutas, agora)))
                     contas[nome] = atualizar_base(contas.get(nome), itens, lutas, feitos.get(nomes[nome], 0), agora)
                     marcar_volta(contas[nome], linhas, lutas, agora)
-                    if "perdas" not in contas[nome]:
-                        contas[nome]["perdas"] = perdas(linhas)
-                        if nome in [n for n, _ in fechou]:
-                            estado.get("mortes", {}).get(bot, {}).pop(nomes[nome], None)
+                    if nome in [n for n, _ in fechou]:
+                        estado.get("mortes", {}).get(bot, {}).pop(nomes[nome], None)
         gravar_estado(estado)
         for noite in {n for _, n in fechou}:
             gravar_conferencia(estado, noite)
@@ -290,8 +274,6 @@ def seguir(bot):
                         estado = ler_estado()
                         vidas_mod.acompanhar(estado.setdefault("mortes", {}).setdefault(bot, {}), vidas_atuais[bot], datetime.now())
                         gravar_estado(estado)
-                elif linha == "D" or linha.startswith("D "):
-                    derrotas_lidas[bot] = vidas_mod.ler_derrotas(linha[2:])
                 elif linha.startswith("P "):
                     pagina = gzip.decompress(base64.b64decode(linha[2:])).decode("utf-8")
                 elif linha.split(" ")[0] == "C" and pagina and "</html>" in pagina:
