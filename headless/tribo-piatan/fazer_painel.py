@@ -17,8 +17,8 @@ def troca(a, b, n=1):
 troca('"""Painel do Pintinho (cópia do painel do Formigueiro, que não muda).',
       '"""Painel da Tribo Piatan. GERADO por fazer_painel.py a partir do painel do Pintinho: não editar à mão.')
 troca("pintinho_status and pintinho_status()", "tribo_status and tribo_status()")
-troca('CONTAINER = "Fly ddbot-pintinho"', 'CONTAINER = "Fly ddbot-tribo"')
-troca('APP = "ddbot-pintinho"', 'APP = "ddbot-tribo"')
+troca('CONTAINER = "Fly ddbot-pintinho"', 'CONTAINER = "Fly ddbot-tribo-piatan"')
+troca('APP = "ddbot-pintinho"', 'APP = "ddbot-tribo-piatan"')
 troca("<title>Painel Pintinho</title>", "<title>Painel Tribo Piatan</title>")
 troca("Farm do Pintinho Difícil", "Farm da Tribo Piatan Difícil")
 troca("# 09/11: o Pintinho roda no Fly.io (app ddbot-pintinho); os dados vêm por UMA conexão ssh por atualização,\n"

@@ -29,7 +29,7 @@ Hashes sha256 (16 primeiros; LF):
 - `lua/data/maps.lua` 4113f06c81d769e3
 - `lua/data/terrain/1122.lua` 7328ed3b5ddfc9ac, `1123.lua` cda9318c043f94f6, `1124.lua` c46d88b42c283b00, `1126.lua` 2eebf87d9c08d6a3
 - `tribo-grupo.lua` 910072ecb369fedf (muda depois de preencher a instância)
-- `pacto.py` 737061f14d4d2f62, `painel_tribo.py` 0c60ce22eeac0729, `coletor_fly.py` 7302f2879a3aa537
+- `pacto.py` 737061f14d4d2f62, `painel_tribo.py` f77f53b633b034e1, `coletor_fly.py` 7302f2879a3aa537
 
 Hash diferente por fim de linha: confira com `git show HEAD:headless/tribo-piatan/<arquivo>`.
 

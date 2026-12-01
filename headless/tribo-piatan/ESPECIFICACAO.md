@@ -24,6 +24,7 @@ congelada nos turnos das outras; termina com o Soolan em 6%) e o cliente/cache l
   instância não está confirmado: a lista do jogo (loadpveitems.xml) vem cifrada; achar com a sonda.
   Dona fixa das lutas normais: guguboy (usuário, 01/12). Nos vídeos quem criava a sala era a CLTCasado.
 - Senhas da mochila das 4 contas: o usuário resolve com o Codex, direto no Fly.
+  Com senha (usuário, 01/12): guguboy, CLTCasado e destruidorOO -> COM_SENHA=82688,5882,1733. billygirl não tem.
 - Correio: primeiro rodar e ver os itens no painel; o usuário escolhe depois. Até lá não enviar nem vender nada, e a Tribo
   fica fora do coordenador do correio.
 - Técnico: RoomSetup com flag2 = true; contador `free_boss_count` (pacote 67), conferido antes de cada ida.

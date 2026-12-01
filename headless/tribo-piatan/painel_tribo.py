@@ -34,8 +34,8 @@ if sys.platform == "win32":
 
     subprocess.run = _run_sem_janela
 # Os dados vêm por UMA consulta por atualização (coletor_fly.py). O nome do app no Fly é provisório.
-CONTAINER = "Fly ddbot-tribo"
-APP = "ddbot-tribo"
+CONTAINER = "Fly ddbot-tribo-piatan"
+APP = "ddbot-tribo-piatan"
 FLY = str(Path.home() / ".fly" / "bin" / "flyctl.exe")
 ATUALIZAR = 60  # segundos entre atualizações no modo --ao-vivo
 COLETOR = AQUI / "coletor_fly.py"
