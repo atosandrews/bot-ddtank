@@ -15,7 +15,9 @@ import time
 
 DDRELAY = os.environ.get("DDRELAY", "/app/ddrelay")
 SOCK = os.environ.get("SOCK", "/tmp/ddctl/ddrelay.sock")
+# Cada sessão do bot aceita no máximo 4096 consultas enquanto vive: uma por volta, e voltas longas quando não há PACTO.
 INTERVALO = 20
+INTERVALO_PARADO = 120
 
 
 def ctl(*argumentos, entrada=None):
@@ -73,9 +75,18 @@ def escolher(estados, ordem, com_senha=(), senhas=()):
     return ordem[0], False
 
 
-def volta(ordem, com_senha, senhas, avisar=print, pegar=sessoes, rodar=avaliar):
+def ler(ordem, pegar=sessoes, rodar=avaliar):
     s = pegar()
-    estados = {pid: campos(rodar(s[pid], "if pacto_estado then return pacto_estado() end")) for pid in ordem if pid in s}
+    return s, {pid: campos(rodar(s[pid], "if pacto_estado then return pacto_estado() end")) for pid in ordem if pid in s}
+
+
+def intervalo(escolha):
+    """20 s só com o PACTO em uso ou numa troca; sem vez grátis (quase o dia todo), 2 min."""
+    return INTERVALO_PARADO if escolha is not None and not escolha[1] else INTERVALO
+
+
+def volta(ordem, com_senha, senhas, avisar=print, pegar=sessoes, rodar=avaliar, lido=None):
+    s, estados = lido or ler(ordem, pegar, rodar)
     escolha = escolher(estados, ordem, com_senha, senhas)
     if escolha is None:
         return None
@@ -93,10 +104,9 @@ def volta(ordem, com_senha, senhas, avisar=print, pegar=sessoes, rodar=avaliar):
     return escolha
 
 
-def consertar_meio_caminho(ordem, pegar=sessoes, rodar=avaliar):
+def consertar_meio_caminho(ordem, pegar=sessoes, rodar=avaliar, lido=None):
     """Contas com donos diferentes e nenhuma troca pendente (uma conta reconectou): todas voltam ao dono fixo."""
-    s = pegar()
-    estados = {pid: campos(rodar(s[pid], "if pacto_estado then return pacto_estado() end")) for pid in ordem if pid in s}
+    s, estados = lido or ler(ordem, pegar, rodar)
     if len(estados) == len(ordem) and all(e.get("pedido", "nil") == "nil" and e.get("pausado") != "1" for e in estados.values()) \
             and len({e.get("dono") for e in estados.values()}) > 1:
         for pid in ordem:
@@ -112,14 +122,16 @@ def main(argv):
     com_senha = {x for x in os.environ.get("COM_SENHA", "").split(",") if x}
     senhas = {pid: os.environ["SENHA_MOCHILA_" + pid] for pid in ordem if os.environ.get("SENHA_MOCHILA_" + pid)}
     while True:
+        escolha = None
         try:
-            if not consertar_meio_caminho(ordem):
-                volta(ordem, com_senha, senhas, lambda t: print(t, flush=True))
+            lido = ler(ordem)
+            if not consertar_meio_caminho(ordem, lido=lido):
+                escolha = volta(ordem, com_senha, senhas, lambda t: print(t, flush=True), lido=lido)
         except Exception as erro:  # noqa: BLE001 - o bot segue farmando sem o PACTO
             print("pacto: %s" % type(erro).__name__, flush=True)
         if argv[0] == "uma-vez":
             return
-        time.sleep(INTERVALO)
+        time.sleep(intervalo(escolha))
 
 
 if __name__ == "__main__":
