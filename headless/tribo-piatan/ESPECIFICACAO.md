@@ -1,6 +1,6 @@
 # Bot Tribo Piatan (Difícil) — regras para aprovação
 
-Situação em 01/12/2026: os 4 estágios programados e testados só offline (fazer_tribo.py gera lua/instances/tribo.lua); PACTO e script do grupo pendentes; nada no Fly.
+Situação em 01/12/2026: 4 estágios, PACTO (pacto.py) e script do grupo (tribo-grupo.lua) programados e testados só offline; painel, correio e imagem do Fly pendentes.
 
 Fontes: explicação do usuário (30/11 e 01/12), vídeo `DDClássico 2026-11-30 22-53-37.mp4` (só a tela da CLTCasado,
 congelada nos turnos das outras; termina com o Soolan em 6%) e o cliente/cache local lidos offline.

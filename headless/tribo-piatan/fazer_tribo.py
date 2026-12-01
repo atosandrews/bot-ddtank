@@ -523,6 +523,23 @@ troca('''            state.walk_retries = 0
             state.deputy_retries = 0
             state.aim_cache = {}''')
 
+# ---------------------------------------------------------------- PACTO: direto ao último estágio
+troca("        attack_policy = \"all\",\n", "        attack_policy = \"all\",\n        -- PACTO (grupo): {take = função, started = função(map_id)}; sem isto a opção nunca é marcada.\n        pact = false,\n")
+troca('''            state.setup_requested_at = now()
+            send(room.setup, {''', '''            state.setup_requested_at = now()
+            -- Uma decisão por sala: o reenvio de uma configuração não escrita repete a mesma.
+            if state.pact_run == nil then state.pact_run = config.pact and config.pact.take() == true or false end
+            send(room.setup, {''')
+troca("level_limits = 0, flag_1 = false, flag_2 = false,", "level_limits = 0, flag_1 = false, flag_2 = state.pact_run == true,")
+troca('''            state.phase = "fighting"
+            if state.collection_map''', '''            state.phase = "fighting"
+            if state.pact_run and not state.pact_seen then
+                state.pact_seen = true
+                config.pact.started(fight_state.map_id)
+            end
+            if state.collection_map''')
+troca("            my_turns = state.my_turns, fly_note", "            pact_run = state.pact_run, fight_phase = fight.state().phase,\n            deputy_note = state.deputy_note, brother_note = state.brother_note, away_note = state.away_note, align_note = state.align_note,\n            my_turns = state.my_turns, fly_note")
+
 # ---------------------------------------------------------------- medir o alcance do golpe do chefe
 troca('''    local function on_packet(packet)
         if state.phase == "incomplete"''', '''    -- Distância de cada conta ao chefe quando ele fala (a "fúria de Piatan" é a candidata ao hit kill) e quem estava vivo
@@ -577,6 +594,149 @@ troca('''    local function on_packet(packet)
 troca("    function tribo_status()\n", "    function tribo_medidas()\n        return table.concat(measures, \"\\n\")\n    end\n\n    function tribo_status()\n")
 
 assert not re.search(r"[Pp]intinho(?!s)", re.sub(r"--.*", "", src)), re.findall(r".*[Pp]intinho.*", re.sub(r"--.*", "", src))
+# ================================================================ script do grupo, a partir do da Olimpíadas
+motor = src
+src = (AQUI.parent / "olimpiadas" / "olimpiadas-forte.lua").read_bytes().decode("utf-8").replace("\r\n", "\n")
+bloco("-- Olimpíadas Boom", "-- Recuperação:", """-- Tribo Piatan (Difícil). GERADO por fazer_tribo.py a partir do script da Olimpíadas: não editar à mão.
+-- As 4 contas atacam. O dono da sala muda por pacto_definir() (pacto.py): cada conta vai 2 vezes por dia direto ao último
+-- estágio como dona; depois o dono fixo (o primeiro da lista) segue as lutas normais.
+local AQUECIMENTO = 5
+local AQUECIMENTO_LIDER = 20
+-- Preencher com os IDs no jogo depois do 1º login, na ordem guguboy, billygirl, CLTCasado, destruidorOO.
+local CONTAS = {}
+-- Número da instância Tribo Piatan na configuração da sala (descobrir com a sonda).
+local MAPA = 0
+assert(#CONTAS == 4 and MAPA > 0, "Tribo Piatan: preencher CONTAS e MAPA")
+local party = {leader_id = CONTAS[1], members = CONTAS}
+
+""")
+src = src.replace("olimpiadas", "tribo").replace("Olimpiadas", "Tribo").replace("a Olimpíadas", "a Tribo")
+bloco("        -- Só a forte atira", "        geracao = geracao + 1", """        instance = require("instances.tribo").new({party = party, attack_policy = "all", map_id = MAPA,
+            pact = {take = pacto_usar, started = pacto_comecou}})
+""")
+troca("""local function ready()
+""", """-- ===== PACTO =====
+-- livre: vezes grátis informadas pelo servidor (pacote 67 desta conta). Só marca com livre > 0; depois de marcar, espera o
+-- contador baixar. Se a luta começar fora do último estágio ou a partida acabar sem o contador baixar, para de usar até
+-- o próximo login: nunca arrisca cobrança.
+local pacto = {livre = nil, aguardando = nil, quebrado = nil, usos = 0, ativo = false, destravada = false}
+local ULTIMO_MAPA = 1126
+local MAX_USOS_DIA = 2       -- além do contador, trava própria por login e por dia zerado
+local dono_pedido = nil
+
+local function pacto_observar(packet)
+    if packet.code ~= 67 or type(packet.fields) ~= "table" then return end
+    local eu = player.state().id
+    if not eu or packet.client_id ~= eu then return end
+    local n = packet.fields.free_boss_count
+    if type(n) ~= "number" then return end
+    if pacto.livre and n > pacto.livre then pacto.usos = 0 end   -- virou o dia
+    if pacto.aguardando and n < pacto.aguardando then pacto.aguardando = nil end
+    pacto.livre = n
+end
+
+function pacto_usar()
+    if not pacto.ativo or pacto.quebrado or pacto.aguardando then return false end
+    if not pacto.livre or pacto.livre <= 0 or pacto.usos >= MAX_USOS_DIA then return false end
+    if player.state().id ~= party.leader_id then return false end
+    pacto.aguardando = pacto.livre
+    pacto.usos = pacto.usos + 1
+    return true
+end
+
+function pacto_comecou(mapa)
+    if mapa ~= ULTIMO_MAPA then pacto.quebrado = "a luta começou no mapa " .. tostring(mapa) end
+end
+
+-- Partida terminada e o contador não baixou: não usa mais.
+local function pacto_conferir(s)
+    if pacto.aguardando and s.phase == "home" and s.pact_run == nil and (s.completed_runs or 0) > (pacto.partidas or 0) then
+        pacto.quebrado = "o contador não baixou depois de usar"
+        pacto.aguardando = nil
+    end
+    pacto.partidas = s.completed_runs or 0
+end
+
+-- Para o pacto.py (fora do jogo). Nunca devolve senha.
+function pacto_estado()
+    local s = instance and tribo_status and tribo_status() or {}
+    return string.format("id=%s livre=%s quebrado=%s aguardando=%s dono=%s pedido=%s ativo=%s destravada=%s fase=%s pausado=%s",
+        tostring(player.state().id), tostring(pacto.livre), pacto.quebrado and "1" or "0", tostring(pacto.aguardando),
+        tostring(party.leader_id), tostring(dono_pedido), pacto.ativo and "1" or "0", pacto.destravada and "1" or "0",
+        tostring(s.phase), farm_pausado() and "1" or "0")
+end
+
+function pacto_motivo() return tostring(pacto.quebrado) end
+
+function pacto_definir(id, ativo)
+    for _, conta in ipairs(CONTAS) do
+        if conta == id then
+            if id ~= party.leader_id then dono_pedido = id else dono_pedido = nil end
+            pacto.ativo_pedido = ativo == true
+            if not dono_pedido then pacto.ativo = pacto.ativo_pedido end
+            return "ok"
+        end
+    end
+    return "conta desconhecida"
+end
+
+function pacto_destravar(senha)
+    if type(senha) ~= "string" or senha == "" then return "sem senha" end
+    local ok = pcall(player.unlock_bag, {password = senha})
+    pacto.destravada = ok
+    return ok and "ok" or "recusado"
+end
+
+-- Troca de dono só entre partidas (fora de luta e com a recompensa entregue): sai da sala e recomeça com o novo dono.
+local function trocar_dono()
+    if not dono_pedido then return false end
+    local s = instance and tribo_status and tribo_status() or {}
+    local fase_luta = fight.state().phase
+    local livre = not instance or ((s.phase == "home" or s.phase == "configuring" or s.phase == "creating")
+        and fase_luta ~= "active" and fase_luta ~= "loading" and fase_luta ~= "created" and fase_luta ~= "mission_ended")
+    if not livre then return false end
+    if room.state().id then
+        if not pacto.saindo or session.now() - pacto.saindo > 10 then
+            pcall(room.leave)
+            pacto.saindo = session.now()
+        end
+        return true
+    end
+    pacto.saindo = nil
+    party.leader_id = dono_pedido
+    dono_pedido = nil
+    pacto.ativo = pacto.ativo_pedido == true
+    if instance then recriar("pacto: dono da sala agora é " .. tostring(party.leader_id)) end
+    return true
+end
+
+local function ready()
+""")
+troca("""        local current = ready()
+        if current then current.on_tick() end
+""", """        if trocar_dono() then return end
+        local current = ready()
+        if current then current.on_tick() end
+""")
+troca("""    marcar_inicio_da_luta(s)
+    if PARADOS""", """    marcar_inicio_da_luta(s)
+    pacto_conferir(s)
+    if PARADOS""")
+troca("""local function verificar()
+""", """local pacto_conferir
+
+local function verificar()
+""")
+troca("local function pacto_conferir(s)", "function pacto_conferir(s)")
+troca("""        anotar_carteira(packet)
+""", """        anotar_carteira(packet)
+        pcall(pacto_observar, packet)
+""")
+troca("""        -- Na pausa do correio o farm não ouve""", """        if dono_pedido and pacto.saindo then return end
+        -- Na pausa do correio o farm não ouve""")
+grupo = src
+(AQUI / "tribo-grupo.lua").write_bytes(grupo.encode("utf-8"))
+src = motor
 destino = AQUI / "lua" / "instances" / "tribo.lua"
 destino.parent.mkdir(parents=True, exist_ok=True)
 destino.write_bytes(src.encode("utf-8"))

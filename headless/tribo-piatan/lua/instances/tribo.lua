@@ -88,6 +88,8 @@ function M.new(options)
         self_clearance = 180,
         nearby_actor_radius = 40,
         attack_policy = "all",
+        -- PACTO (grupo): {take = função, started = função(map_id)}; sem isto a opção nunca é marcada.
+        pact = false,
     }
 
     for key, value in pairs(options) do
@@ -522,9 +524,11 @@ function M.new(options)
             end
 
             state.setup_requested_at = now()
+            -- Uma decisão por sala: o reenvio de uma configuração não escrita repete a mesma.
+            if state.pact_run == nil then state.pact_run = config.pact and config.pact.take() == true or false end
             send(room.setup, {
                 map_id = config.map_id, room_type = 4, password = config.password, name = config.room_name,
-                time_type = 1, difficulty = config.difficulty, level_limits = 0, flag_1 = false, flag_2 = false,
+                time_type = 1, difficulty = config.difficulty, level_limits = 0, flag_1 = false, flag_2 = state.pact_run == true,
             })
             state.room_id = room_state.id
             state.phase = "configuring"
@@ -2181,6 +2185,10 @@ function M.new(options)
                 return
             end
             state.phase = "fighting"
+            if state.pact_run and not state.pact_seen then
+                state.pact_seen = true
+                config.pact.started(fight_state.map_id)
+            end
             if state.collection_map and state.collection_map ~= fight_state.map_id then
                 if not state.collection.complete then
                     pause("The next mission arrived before permanent-inventory delivery was confirmed")
@@ -2263,6 +2271,8 @@ function M.new(options)
             mailed_runs = undelivered_runs("sent_to_mail"),
             party = party and party:status(),
             attack_mode = state.attack_mode,
+            pact_run = state.pact_run, fight_phase = fight.state().phase,
+            deputy_note = state.deputy_note, brother_note = state.brother_note, away_note = state.away_note, align_note = state.align_note,
             my_turns = state.my_turns, fly_note = state.fly_note, walk_note = state.walk_note, close_note = state.close_note, full_note = state.full_note, flown = state.flown, stage_count = state.stage_count, blocked_note = state.blocked_note,
             attack_policy = config.attack_policy,
             setup_wait_seconds = state.setup_requested_at and now() - state.setup_requested_at,

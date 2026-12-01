@@ -390,3 +390,43 @@ func TestTriboErvilhaTiroNaoAcertaAPlanta(t *testing.T) {
 		t.Fatal(r)
 	}
 }
+
+// ---------------------------------------------------------------- PACTO na configuração da sala
+
+func TestTriboSalaMarcaUltimoEstagioSoQuandoPode(t *testing.T) {
+	for _, pode := range []bool{true, false} {
+		L := lua.NewState()
+		defer L.Close()
+		if err := L.DoString(luaTribo + fmt.Sprintf(`
+			local pediu = 0
+			room.setup = function(a) ULTIMO = ULTIMO + 1; FLAG = a.flag_2; OUTRA = a.flag_1; SETUPS = (SETUPS or 0) + 1; return ULTIMO end
+			room.state = function() return {id = 1, started = false, players = {{id = 11}}} end
+			fight.state = function() return {generation = 1, turn_revision = 1, phase = "unknown", actors = {}} end
+			GRUPO.prepare_leader = function() return false, "esperando" end
+			local M = require("instances.tribo").new({map_id = 5, party = {}, pact = {take = function() pediu = pediu + 1; return %t end, started = function() end}})
+			for _ = 1, 30 do RELOGIO = RELOGIO + 0.2; M.on_tick() end
+			PEDIU = pediu`, pode)); err != nil {
+			t.Fatal(err)
+		}
+		if lua.LVAsBool(L.GetGlobal("FLAG")) != pode || lua.LVAsBool(L.GetGlobal("OUTRA")) || lua.LVAsNumber(L.GetGlobal("SETUPS")) != 1 ||
+			lua.LVAsNumber(L.GetGlobal("PEDIU")) != 1 {
+			t.Fatalf("pode=%t flag=%v setups=%v pediu=%v %s", pode, L.GetGlobal("FLAG"), L.GetGlobal("SETUPS"), L.GetGlobal("PEDIU"), L.GetGlobal("ESTADO"))
+		}
+	}
+}
+
+// Sem o PACTO nas opções a sala sai como a dos outros bots.
+func TestTriboSalaSemPacto(t *testing.T) {
+	L := lua.NewState()
+	defer L.Close()
+	if err := L.DoString(luaTribo + `
+		room.setup = function(a) ULTIMO = ULTIMO + 1; FLAG = a.flag_2; return ULTIMO end
+		room.state = function() return {id = 1, started = false, players = {{id = 11}}} end
+		fight.state = function() return {generation = 1, turn_revision = 1, phase = "unknown", actors = {}} end
+		for _ = 1, 30 do RELOGIO = RELOGIO + 0.2; MOTOR.on_tick() end`); err != nil {
+		t.Fatal(err)
+	}
+	if L.GetGlobal("FLAG") != lua.LFalse {
+		t.Fatal(L.GetGlobal("FLAG"), L.GetGlobal("ESTADO"))
+	}
+}
