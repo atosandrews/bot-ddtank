@@ -68,7 +68,7 @@ func signed(value int64) lua.LValue {
 }
 
 func object[V any](r *Runtime, values map[string]V) (lua.LValue, error) {
-	table := r.state.NewTable()
+	table := r.state.CreateTable(0, len(values))
 
 	for key, value := range values {
 		converted, err := r.convert(value)
@@ -83,7 +83,7 @@ func object[V any](r *Runtime, values map[string]V) (lua.LValue, error) {
 }
 
 func array[T any](r *Runtime, values []T) (lua.LValue, error) {
-	table := r.state.NewTable()
+	table := r.state.CreateTable(len(values), 0)
 
 	for _, value := range values {
 		converted, err := r.convert(value)

@@ -38,11 +38,12 @@ func (s *Session) scriptRequest(ctx context.Context, message *pb.RelayMessage) (
 			return s.rejectScriptRequest(id, &Error{Code: "request_conflict", Reason: "request ID already used for different source or operation"}), nil
 		}
 
-		if previous.result == nil {
+		cached, available := previous.replay()
+		if !available {
 			return s.rejectScriptRequest(id, &Error{Code: "result_expired", Reason: "request was already executed; its result is no longer retained"}), nil
 		}
 
-		return []*pb.BotMessage{{Payload: &pb.BotMessage_Result{Result: previous.result}}}, nil
+		return []*pb.BotMessage{{Payload: &pb.BotMessage_Result{Result: cached}}}, nil
 	}
 
 	s.forgetOldestRequests(maxScriptRequests - 1)
@@ -90,11 +91,11 @@ func (s *Session) scriptRequest(ctx context.Context, message *pb.RelayMessage) (
 		return nil, collectErr
 	}
 
-	size := proto.Size(result)
-	s.requests[id] = &requestResult{hash: hash, result: result, size: size}
+	entry := newRequestResult(hash, result)
+	s.requests[id] = entry
 	s.requestOrder = append(s.requestOrder, id)
 	s.requestLedger = append(s.requestLedger, id)
-	s.resultBytes += size
+	s.resultBytes += entry.size
 
 	for s.resultBytes > 2<<20 && len(s.requestOrder) > 0 {
 		old := s.requestOrder[0]

@@ -42,7 +42,7 @@ func Run(args []string, output io.Writer) error {
 		fx.NopLogger,
 		fx.Supply(config, keys, slog.New(slog.NewJSONHandler(output, nil))),
 		fx.Provide(loadLibrary, newRegistry, grpcserver.New, newGRPCServer, newRuntime),
-		fx.Invoke(registerLifecycle),
+		fx.Invoke(registerMemoryDiagnostics, registerLifecycle),
 	)
 	start, cancelStart := context.WithTimeout(context.Background(), startupTimeout)
 	defer cancelStart()
