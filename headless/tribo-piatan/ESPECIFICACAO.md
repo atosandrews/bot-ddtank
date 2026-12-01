@@ -22,6 +22,8 @@ congelada nos turnos das outras; termina com o Soolan em 6%) e o cliente/cache l
   conta cria a sala, até as 4 terminarem. Então segue as lutas normais (4 estágios) com dono fixo.
 - Técnico: RoomSetup com flag2 = true; contador `free_boss_count` (pacote 67), conferido antes de cada ida.
   Com 0 ou sem leitura do contador, NUNCA marcar (pode cobrar). Depois de cada ida, exigir que o contador tenha baixado.
+- No vídeo de 01/12 a conta dona tinha a mochila travada e o jogo pediu a senha da mochila ao marcar o último estágio.
+  Conta com senha: destravar antes (secret SENHA_MOCHILA_<id> no Fly, como no correio); sem a senha, pular as idas dela.
 - As vezes voltam à meia-noite (Brasília, usuário 01/12): depois dela, conferir entre as partidas; conferir também no login.
 
 ## Estágio 1 (mapa 1122): matar 20
