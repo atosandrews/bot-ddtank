@@ -9,8 +9,7 @@ partida de teste acompanhada pelo usuário.
 avise; não tente contornar.
 
 ## 1. Origem
-Worktree `C:\Users\ATOS I\source\repos\ddtank-context\.claude\worktrees\ultima-conversa-travou-4148c3`, commit `47e6a91`
-ou mais novo (commits locais, sem push). Em `headless/`:
+Worktree `C:\Users\ATOS I\source\repos\ddtank-context\.claude\worktrees\ultima-conversa-travou-4148c3`, último commit da branch (commits locais, sem push). Em `headless/`:
 
 | O quê | De onde | Para onde na imagem |
 |---|---|---|
@@ -29,10 +28,10 @@ Hashes sha256 (16 primeiros; LF):
 - `lua/instances/tribo.lua` 87c12f1ba0324f6b
 - `lua/data/maps.lua` 4113f06c81d769e3
 - `lua/data/terrain/1122.lua` 7328ed3b5ddfc9ac, `1123.lua` cda9318c043f94f6, `1124.lua` c46d88b42c283b00, `1126.lua` 2eebf87d9c08d6a3
-- `tribo-grupo.lua` fc6f76d012aecad8 (muda depois de preencher IDs e instância)
+- `tribo-grupo.lua` 910072ecb369fedf (muda depois de preencher a instância)
 - `pacto.py` 737061f14d4d2f62, `painel_tribo.py` 0c60ce22eeac0729, `coletor_fly.py` 7302f2879a3aa537
 
-Hash diferente por fim de linha: confira com `git show 47e6a91:headless/tribo-piatan/<arquivo>`.
+Hash diferente por fim de linha: confira com `git show HEAD:headless/tribo-piatan/<arquivo>`.
 
 ## 2. iniciar.sh (a partir do da Olimpíadas)
 - Vigia: trocar `olimpiadas_status` por `tribo_status` em `CONSULTA`.
@@ -45,9 +44,9 @@ Hash diferente por fim de linha: confira com `git show 47e6a91:headless/tribo-pi
 - `COM_SENHA=<id,id>`: IDs do jogo das contas que têm senha. Conta em `COM_SENHA` sem o secret tem as idas puladas.
 
 ## 3. Falta preencher antes de rodar
-`tribo-grupo.lua` para com erro enquanto `CONTAS` e `MAPA` não forem preenchidos; não contorne o assert. O Claude preenche
-e testa depois que o usuário passar:
-- os 4 **IDs do jogo** (os do bloco de notas são os números do link do site);
+Os IDs do jogo já estão no `tribo-grupo.lua`: guguboy 82688, billygirl 82614, CLTCasado 5882, destruidorOO 1733 (os do bloco
+de notas são os números do link do site). `tribo-grupo.lua` para com erro enquanto `MAPA` não for preenchido; não contorne o
+assert. O Claude preenche e testa depois que o usuário passar:
 - o **número da instância**, achado com uma sonda como `olimpiadas/sonda.lua`: líder guguboy, sem usar o PACTO
   (`flag_2 = false`) e sem marcar nada pago. Só registrar o número e os mapas (esperados: 1122, 1123, 1124, 1126).
 

@@ -15,7 +15,7 @@ func grupoTribo(t *testing.T, eu string) *lua.LState {
 	if err != nil {
 		t.Fatal(err)
 	}
-	texto := strings.Replace(string(fonte), "local CONTAS = {}", "local CONTAS = {1, 2, 3, 4}", 1)
+	texto := strings.Replace(string(fonte), "local CONTAS = {82688, 82614, 5882, 1733}", "local CONTAS = {1, 2, 3, 4}", 1)
 	texto = strings.Replace(texto, "local MAPA = 0", "local MAPA = 9", 1)
 	L := lua.NewState()
 	t.Cleanup(L.Close)

@@ -602,8 +602,9 @@ bloco("-- Olimpíadas Boom", "-- Recuperação:", """-- Tribo Piatan (Difícil).
 -- estágio como dona; depois o dono fixo (o primeiro da lista) segue as lutas normais.
 local AQUECIMENTO = 5
 local AQUECIMENTO_LIDER = 20
--- Preencher com os IDs no jogo depois do 1º login, na ordem guguboy, billygirl, CLTCasado, destruidorOO.
-local CONTAS = {}
+-- IDs no jogo (lidos em 01/12 do cache do jogo no PC: lista de login e contatos), com a dona fixa primeiro:
+-- guguboy, billygirl, CLTCasado, destruidorOO.
+local CONTAS = {82688, 82614, 5882, 1733}
 -- Número da instância Tribo Piatan na configuração da sala (descobrir com a sonda).
 local MAPA = 0
 assert(#CONTAS == 4 and MAPA > 0, "Tribo Piatan: preencher CONTAS e MAPA")

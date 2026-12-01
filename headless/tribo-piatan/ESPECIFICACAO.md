@@ -20,6 +20,8 @@ congelada nos turnos das outras; termina com o Soolan em 6%) e o cliente/cache l
 - Cada conta tem 2 vezes grátis por dia, e só vale para o dono da sala: 8 idas diretas ao estágio 4 por dia no grupo.
 - Ordem: a conta que tem vezes cria a sala (dona), as outras 3 entram, vai 2 vezes ao último estágio; depois a próxima
   conta cria a sala, até as 4 terminarem. Então segue as lutas normais (4 estágios) com dono fixo.
+  IDs no jogo (cache do jogo no PC): guguboy 82688, billygirl 82614, CLTCasado 5882, destruidorOO 1733. O número da
+  instância não está confirmado: a lista do jogo (loadpveitems.xml) vem cifrada; achar com a sonda.
   Dona fixa das lutas normais: guguboy (usuário, 01/12). Nos vídeos quem criava a sala era a CLTCasado.
 - Senhas da mochila das 4 contas: o usuário resolve com o Codex, direto no Fly.
 - Correio: primeiro rodar e ver os itens no painel; o usuário escolhe depois. Até lá não enviar nem vender nada, e a Tribo
