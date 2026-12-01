@@ -6,6 +6,9 @@ Fontes: explicação do usuário (30/11 e 01/12), vídeo `DDClássico 2026-11-30
 congelada nos turnos das outras; termina com o Soolan em 6%) e o cliente/cache local lidos offline.
 
 ## Geral
+- Ordem de turno vista nas lutas de 01/12: guguboy, CLTCasado, destruidorOO, billygirl, depois os inimigos.
+- Contas em x diferente podem acertar umas às outras: alinhar no mesmo ponto (andar um pouco) ou simular o tiro e recusar
+  trajetória que acerte aliado (vale também para o Dom de anjo).
 - Contas: CLTCasado (dona da sala), destruidorOO, billygirl e guguboy; todas com Dom de anjo.
 - 4 contas, todas atacam; 4 estágios; repete do começo. Se uma morre, o grupo continua.
 - Teclas: 2 = tridente (x3), 3 = +1, 4 a 8 = dano 50/40/30/20/10%, 9 = Max (preenche a energia que sobrou).
@@ -31,22 +34,30 @@ congelada nos turnos das outras; termina com o Soolan em 6%) e o cliente/cache l
   qualquer conta serve, para os mobs não baterem nela.
 - Depois: Dom de anjo sempre que recarregar (2 turnos); recarregando, passa a vez. Quem está na frente da planta
   fica parado ali até o fim: a conta aguenta os mobs.
+- 01/12: o Airam morreu no 1º tiro, não bateu na planta, e os 4 Dons de anjo (o 4º, da guguboy, na rodada 9) bastaram;
+  não precisou voar. Se a planta chegar a 100%, acaba.
 - Vídeo: cura de 1.426 (de 58% para 70%) por Dom de anjo; gasta 110 de energia.
 
 ## Estágio 3 (mapa 1124): 2 irmãos
 - +1 + Max, sem tridente.
 - Os dois precisam morrer na mesma rodada das 4 contas; se só um morre, ele ressuscita com pouca vida.
   Então: baixar os dois e só matar um quando as contas que ainda jogam na rodada conseguem matar o outro.
+- 01/12: guguboy e destruidorOO batem no da direita, CLTCasado e billygirl no da esquerda (ordem de turno); os dois
+  morreram na mesma rodada (12 e 13). O da direita cai primeiro e o da esquerda logo em seguida.
 - Totem azul: a conta não muda o ângulo. Totem amarelo: menos vigor. Morre com 1 acerto de qualquer conta.
 - Proposta: com o azul, calcular só a força no ângulo travado; sem tiro possível, quebrar o totem. Amarelo: ignorar.
 
 ## Estágio 4 (mapa 1126): Soolan, 2 formas
-- +1 + tridente + Max; com POW: +1 + Max + POW. Sempre no Soolan; ignorar mobs, totens e a Ervilha.
-- Habilidade que espalha as contas: colado no chefe é morte direta (hit kill). Perto dele, gastar a energia andando
-  para o lado (esquerda ou direita) que afasta mais; longe, atacar.
-  Só anda quem está colado; depois de andar, atira com o que sobrou de energia.
-- Alcance do hit kill: DESCONHECIDO (é regra do servidor; não está no cliente e não achei na internet). Medir gravando a
-  posição de cada conta e do chefe antes do ataque e quem morreu. Até lá, distância de segurança larga.
+- Sempre no Soolan; ignorar mobs, totens (de vida e de explosão, este só dá um dano leve) e a Ervilha.
+- À esquerda do chefe: +1 + tridente + Max. À direita dele: +1 + Max, sem tridente (usuário, 01/12). Com POW: +1 + Max + POW.
+- Skill que espalha, no turno do chefe: fala "Onde poderá se esconder? Fique do meu lado!" e as 4 contas mudam de lugar.
+  Depois vêm os turnos das 4 contas e, no turno seguinte do chefe, "A fúria de Piatan!" (a candidata ao hit kill).
+- Perto: andar para o lado que afasta mais e atirar com o que sobrar. Longe: atacar.
+- Quem anda sai do alcance ANTES de usar item (a energia do item faz falta para andar).
+- Medidas do vídeo (01/12, px do jogo, aproximadas): na "fúria de Piatan" da 1ª luta, as contas mais próximas estavam a
+  cerca de 345-355 px e sobreviveram. Na 3ª luta a guguboy caiu embaixo do chefe (~0 px), andou ~255 px (energia 366 -> 78)
+  e atirou só com 30%; a luta acabou antes da fúria, então 255 px NÃO está provado como seguro.
+- Alvo do bot: ficar a 350 px ou mais; registrar posição de cada conta e do chefe, e mortes, para achar o alcance certo.
 
 ## Dados já obtidos (offline)
 - Terrenos em `lua/data/terrain/`: 1122, 1123, 1124 e 1126 (dead.png do cache local; o contorno bate com o vídeo).
