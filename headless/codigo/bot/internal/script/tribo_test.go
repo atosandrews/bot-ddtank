@@ -51,6 +51,9 @@ const luaTribo = `
 		use_prop = comando("use_prop", function(a) RESP = {subcommand = 32, living_id = 1, bag_type = -2, place = -2, template_id = a.template_id} end),
 		move_start = comando("move_start", function(a) if ANDA ~= false then EU.destination = {x = a.x, y = a.y} end end),
 		load_progress = comando("load_progress"),
+		use_deputy_weapon = comando("use_deputy_weapon", function()
+			if DOM ~= false then RESP = {subcommand = 84}; EU.energy = EU.energy - 110 end
+		end),
 	}
 	GRUPO = {settle = function() return true end, is_leader = function() return true end, check_members = function() return true end,
 		observe = function() end, status = function() return {} end}
@@ -69,7 +72,7 @@ const luaTribo = `
 				if r.subcommand == 20 then EU.special = true; EU.ball_id = 3 end
 				T.on_packet({direction = "ServerToClient", status = "decoded", code = 91, fields = r})
 			end
-			if CMD[#CMD] and CMD[#CMD].nome == "shoot" then break end
+			if CMD[#CMD] and (CMD[#CMD].nome == "shoot" or CMD[#CMD].nome == "pass") then break end
 		end
 		local out = {}
 		for _, c in ipairs(CMD) do
@@ -77,6 +80,8 @@ const luaTribo = `
 			elseif c.nome == "move_start" then out[#out + 1] = "anda" .. c.args.x
 			elseif c.nome == "shoot" then out[#out + 1] = "tiro"; TIRO = c.args
 			elseif c.nome == "face" then out[#out + 1] = "vira" .. c.args.direction
+			elseif c.nome == "use_deputy_weapon" then out[#out + 1] = "dom"
+			elseif c.nome == "pass" then out[#out + 1] = "passa"
 			elseif c.nome == "pow" then out[#out + 1] = "pow" end
 		end
 		return table.concat(out, " ")
@@ -220,5 +225,168 @@ func TestTriboMedeAFuria(t *testing.T) {
 	}
 	if m := L.GetGlobal("M").String(); !strings.Contains(m, "Piatan") || !strings.Contains(m, "d=-500 hp=30000") || !strings.Contains(m, "depois: 11 d=-500 hp=0") {
 		t.Fatal(m)
+	}
+}
+
+// ---------------------------------------------------------------- estágio 1
+
+func TestTriboEstagio1GrupoComTridente(t *testing.T) {
+	saida, L := jogarTribo(t, `MAPA = 1122; CHEFE.hp = 0; CHEFE.alive = false; POR(EU, 250)
+		for i, x in ipairs({700, 1000, 1030, 1060, 1300}) do
+			local m = {id = 20 + i, name = "Arauna", team = 2, hp = 2000, max_hp = 2000, alive = true}
+			POR(m, x); ATORES[#ATORES + 1] = m
+		end`)
+	if !strings.HasPrefix(saida, itemTridente+" "+itemMaisUm+" "+itemMais50) || !strings.Contains(saida, "tiro") {
+		t.Fatal(saida)
+	}
+	// O tiro cai no grupo de 3 (1000 a 1060), não no mob sozinho mais perto (700).
+	if err := L.DoString(`
+		local tr = require("trajectory")
+		local melhor = 1e9
+		for _, x in ipairs({1000, 1030, 1060}) do
+			local r = tr.simulate({map_id = 1122, projectile_id = 1, wind = 0, shot = TIRO, max_steps = 300, target = {x = x, y = CHAO(x) - 18, radius = 12}})
+			if r.status == "target" then melhor = 0 end
+		end
+		R = melhor`); err != nil {
+		t.Fatal(err)
+	}
+	if lua.LVAsNumber(L.GetGlobal("R")) != 0 {
+		t.Fatal(saida)
+	}
+}
+
+// ---------------------------------------------------------------- estágio 3
+
+const irmaos = `
+	MAPA = 1124; CHEFE.hp = 0; CHEFE.alive = false
+	ESQ = {id = 31, name = "Irmão Xamã", team = 2, hp = 30000, max_hp = 30000, alive = true, position = {x = 235, y = 600}}
+	DIR = {id = 32, name = "Irmãozinho Xamã", team = 2, hp = 30000, max_hp = 30000, alive = true, position = {x = 1365, y = 600}}
+	ATORES[3] = ESQ; ATORES[4] = DIR
+	EU.position = {x = 700, y = CHAO(700)}
+	for i = 2, 4 do
+		ATORES[#ATORES + 1] = {id = i, player_id = 10 + i, name = "c" .. i, team = 1, hp = 20000, max_hp = 20000, alive = true, position = {x = 600 + 80 * i, y = CHAO(600 + 80 * i)}}
+	end
+	-- Uma rodada antes: cada conta tira "dano" de um irmão; depois jogam os inimigos.
+	local estado_real = fight.state
+	VEZ = 1
+	fight.state = function() local s = estado_real(); s.turn = {actor_id = VEZ, number = 5}; return s end
+	function PASSO(vez, irmao, dano)
+		VEZ = vez; REVISAO = REVISAO + 1
+		EU.alive = true
+		MOTOR.on_tick()
+		if irmao then irmao.hp = irmao.hp - dano; MOTOR.on_tick() end
+	end
+`
+
+func TestTriboIrmaosBateNoDeMaisVida(t *testing.T) {
+	saida, _ := jogarTribo(t, irmaos+`ESQ.hp = 20000; DIR.hp = 29000`)
+	if !strings.Contains(saida, "vira1") || strings.Contains(saida, itemTridente) || !strings.HasPrefix(saida, itemMaisUm+" "+itemMais50) || !strings.Contains(saida, "tiro") {
+		t.Fatal(saida)
+	}
+}
+
+func TestTriboIrmaosNaoMataUmSozinho(t *testing.T) {
+	// Esta conta tira 8 mil; o da esquerda está com 5 mil, mas as outras 3 já jogaram: bate no da direita.
+	saida, _ := jogarTribo(t, irmaos+`
+		PASSO(31); PASSO(1, ESQ, 8000); PASSO(32); PASSO(2, DIR, 8000); PASSO(3, DIR, 8000); PASSO(4, ESQ, 8000)
+		ESQ.hp = 5000; DIR.hp = 12000; VEZ = 99; MOTOR.on_tick()
+		VEZ = 1; REVISAO = REVISAO + 1; CMD = {}`)
+	if !strings.Contains(saida, "vira1") || !strings.Contains(saida, "tiro") {
+		t.Fatal(saida)
+	}
+}
+
+func TestTriboIrmaosAcabaOsDoisNaMesmaRodada(t *testing.T) {
+	// Rodada anterior: cada conta tirou 8 mil. Agora ela é a primeira, esquerda com 5 mil e direita com 12 mil:
+	// as outras 3 (24 mil x 0,8) dão conta do da direita, então mata o da esquerda.
+	saida, _ := jogarTribo(t, irmaos+`
+		PASSO(31); PASSO(1, ESQ, 8000); PASSO(2, DIR, 8000); PASSO(3, DIR, 8000); PASSO(4, ESQ, 8000); PASSO(32); PASSO(31)
+		ESQ.hp = 5000; DIR.hp = 12000; MOTOR.on_tick()
+		VEZ = 1; REVISAO = REVISAO + 1; CMD = {}`)
+	if !strings.Contains(saida, "vira-1") || !strings.Contains(saida, "tiro") {
+		t.Fatal(saida)
+	}
+}
+
+func TestTriboIrmaosUmJaMorreu(t *testing.T) {
+	saida, _ := jogarTribo(t, irmaos+`DIR.hp = 0; DIR.alive = false`)
+	if !strings.Contains(saida, "vira-1") || !strings.Contains(saida, "tiro") {
+		t.Fatal(saida)
+	}
+}
+
+// ---------------------------------------------------------------- estágio 2
+
+const ervilha = `
+	MAPA = 1123; CHEFE.hp = 0; CHEFE.alive = false
+	PLANTA = {id = 41, name = "Ervilha Mágica", team = 1, hp = 6000, max_hp = 12000, alive = true}
+	AIRAN = {id = 42, name = "Airan", team = 2, hp = 3000, max_hp = 3000, alive = true}
+	MOB = {id = 43, name = "Arauna", team = 2, hp = 3000, max_hp = 3000, alive = true}
+	POR(EU, 1250); POR(PLANTA, 1000); POR(AIRAN, 200); POR(MOB, 500)
+	ATORES[3] = PLANTA; ATORES[4] = AIRAN; ATORES[5] = MOB
+	function MORTO() AIRAN.hp = 0; AIRAN.alive = false end
+	function OUTRO_TURNO() REVISAO = REVISAO + 1; CMD = {}; EU.energy = 365; EU.destination = nil; EU.ball_id = nil end
+`
+
+func TestTriboErvilhaAiranVivoBateNele(t *testing.T) {
+	saida, _ := jogarTribo(t, ervilha)
+	if strings.Contains(saida, "dom") || strings.Contains(saida, itemTridente) || !strings.HasPrefix(saida, itemMaisUm+" "+itemMais50) ||
+		!strings.Contains(saida, "vira-1") || !strings.Contains(saida, "tiro") {
+		t.Fatal(saida)
+	}
+}
+
+func TestTriboErvilhaDomDepoisVoaDepoisPassaDepoisDom(t *testing.T) {
+	saida, L := jogarTribo(t, ervilha+`MORTO()`)
+	if !strings.HasPrefix(saida, "dom vira-1 tiro") {
+		t.Fatal(saida)
+	}
+	turno := func() string {
+		t.Helper()
+		if err := L.DoString(`OUTRO_TURNO(); SAIDA = JOGAR()`); err != nil {
+			t.Fatal(err)
+		}
+		return L.GetGlobal("SAIDA").String()
+	}
+	if s := turno(); s != "item10016 vira-1 tiro" {
+		t.Fatal("2º turno devia voar: " + s)
+	}
+	if err := L.DoString(`POR(EU, 940)`); err != nil { // pousou na frente da planta
+		t.Fatal(err)
+	}
+	if s := turno(); !strings.HasPrefix(s, "dom vira1 tiro") {
+		t.Fatal("3º turno devia ser Dom de novo, de frente para a planta: " + s)
+	}
+	if s := turno(); s != "passa" {
+		t.Fatal("4º turno devia passar: " + s)
+	}
+}
+
+// Sem confirmação do jogo, passa a vez: um tiro comum na planta tiraria vida dela.
+func TestTriboErvilhaDomSemConfirmacaoNaoAtira(t *testing.T) {
+	saida, _ := jogarTribo(t, ervilha+`MORTO(); DOM = false`)
+	if !strings.HasPrefix(saida, "dom passa") || strings.Contains(saida, "tiro") {
+		t.Fatal(saida)
+	}
+}
+
+// Planta posta no meio do caminho do tiro no Airan: o bot escolhe outro tiro, que não passa por ela.
+func TestTriboErvilhaTiroNaoAcertaAPlanta(t *testing.T) {
+	_, L := jogarTribo(t, ervilha)
+	if err := L.DoString(`
+		local tr = require("trajectory")
+		local m = tr.model({map_id = 1123, projectile_id = 1, wind = 0})
+		local a = math.rad(TIRO.angle)
+		local p = {x = TIRO.x, y = TIRO.y, vx = TIRO.force * math.cos(a), vy = TIRO.force * math.sin(a)}
+		for _ = 1, 25 do p = tr.step(p, m) end
+		PX, PY = math.floor(p.x), math.floor(p.y) + 18
+		ANTES = TIRO
+		OUTRO_TURNO(); PLANTA.position = {x = PX, y = PY}; JOGAR()
+		R = tr.simulate({map_id = 1123, projectile_id = 1, wind = 0, shot = TIRO, max_steps = 300,
+			target = {x = PX, y = PY - 18, radius = 24}}).status .. " " .. math.abs(PX - EU.position.x)`); err != nil {
+		t.Fatal(err)
+	}
+	if r := L.GetGlobal("R").String(); strings.HasPrefix(r, "target") {
+		t.Fatal(r)
 	}
 }

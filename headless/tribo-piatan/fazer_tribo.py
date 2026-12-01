@@ -59,11 +59,18 @@ bloco('        room_name = "Pintinho",', "        fly_projectile = 3,", '''     
         target_first = {},
         target_last = {},
         -- Estágio 4: só o Soolan (a missão diz "Sohnlein"): mobs, totens e Ervilha não contam.
-        target_only = {["1126"] = "Solaan"},
+        target_only = {["1123"] = "Airan", ["1124"] = "Xam", ["1126"] = "Solaan"},
+        -- Estágio 2: "plant" não pode ser atingida pelo tiro comum; o Dom de anjo (arma secundária, projétil 64, 110 de
+        -- energia, volta depois de 2 turnos) a cura. Voo: pousa na frente dela, do lado dos mobs. O voo cai 120-250 px antes
+        -- do ponto mirado (Pintinho), por isso mira "fly_ahead" px adiante: calibrar no jogo.
+        plant_maps = {["1123"] = {plant = "Ervilha", enemy = "Airan", projectile = 64, energy = 110, cooldown = 2,
+            confirm = 2.5, fly_ahead = 240, fly_energy = 150}},
+        -- Estágio 3: os dois irmãos têm de morrer na mesma rodada das 4 contas.
+        brother_maps = {["1124"] = {pattern = "Xam", sure = 0.8}},
         fly_maps = {},
         fly_prop = 10016,
         walk_back = {},
-        full_maps = {["1122"] = 1, ["1124"] = 1, ["1126"] = 1},
+        full_maps = {["1122"] = 1, ["1123"] = 1, ["1124"] = 1, ["1126"] = 1},
         stuck_turns = {["1122"] = 20},
         close_kill = {},
         -- Aliado até "ally_overlap" px: mesmo ponto, o tiro não o acerta (usuário). Mais longe: a trajetória não pode passar
@@ -272,6 +279,250 @@ troca('''        local away = config.keep_away[tostring(fight_state.map_id)]
 ''')
 troca("        ally_overlap = 12,", "        ally_overlap = 12,\n        align_max = 100,")
 
+# ---------------------------------------------------------------- estágio 2: a Ervilha conta como aliada no tiro comum
+troca('''            local ally = actor.player_id ~= nil and actor.team == self.team
+''', '''            local ally = actor.player_id ~= nil and actor.team == self.team
+            local plant_rules = config.plant_maps[tostring(fight_state.map_id)]
+            if plant_rules and actor.id ~= target.id and name_rank(actor.name, {plant_rules.plant}) then ally = true end
+''')
+# Dom de anjo só na luta da Ervilha: ela entra na lista de inimigos? Não: nunca é alvo do tiro comum.
+troca('''            if actor.team and actor.team ~= self.team and position
+                and actor.alive ~= false and hp and hp > 0 then''', '''            local plant_rules = config.plant_maps[tostring(fight_state.map_id)]
+            local is_plant = plant_rules and name_rank(actor.name, {plant_rules.plant})
+            if actor.team and actor.team ~= self.team and position and not is_plant
+                and actor.alive ~= false and hp and hp > 0 then''')
+
+# ---------------------------------------------------------------- estágio 3: qual irmão
+troca('''        table.sort(candidates, function(a, b)
+            if a.last ~= b.last then return a.last < b.last end''', '''        local brothers = config.brother_maps[tostring(fight_state.map_id)]
+        if brothers and #candidates == 2 then
+            local chosen = pick_brother(self, fight_state, candidates[1], candidates[2], brothers)
+            if chosen == candidates[2] then candidates[1], candidates[2] = candidates[2], candidates[1] end
+            return candidates
+        end
+
+        table.sort(candidates, function(a, b)
+            if a.last ~= b.last then return a.last < b.last end''')
+troca('''    local function target_candidates(self, fight_state, ignore_only)
+''', '''    -- Quem já jogou desde o último turno de inimigo e quanto cada conta tirou dos irmãos no último turno dela.
+    local function observe_damage()
+        local current = fight.state()
+        local rules = config.brother_maps[tostring(current.map_id)]
+        if not rules or current.phase ~= "active" or not current.turn then return end
+        local key = current.generation .. ":" .. current.map_id
+        local watch = state.damage_watch
+        if not watch or watch.key ~= key then
+            watch = {key = key, dealt = {}, acted = {}, hp = {}}
+            state.damage_watch = watch
+        end
+        local kinds = {}
+        for _, actor in ipairs(current.actors) do
+            kinds[tostring(actor.id)] = actor
+            if not actor.player_id and name_rank(actor.name, {rules.pattern}) and type(actor.hp) == "number" then
+                local before = watch.hp[tostring(actor.id)]
+                if before and actor.hp < before and watch.actor then
+                    watch.gain = (watch.gain or 0) + before - actor.hp
+                end
+                watch.hp[tostring(actor.id)] = actor.hp
+            end
+        end
+        local turn = current.turn_revision
+        if watch.turn ~= turn then
+            local last = watch.actor and kinds[tostring(watch.actor)]
+            if last and last.player_id then
+                watch.dealt[tostring(last.id)] = watch.gain or 0
+                watch.acted[tostring(last.id)] = true
+            end
+            watch.turn, watch.actor, watch.gain = turn, current.turn.actor_id, 0
+            local now_actor = kinds[tostring(current.turn.actor_id)]
+            if not now_actor or not now_actor.player_id then watch.acted = {} end
+        end
+    end
+
+    -- Regra do usuário: os dois morrem na mesma rodada das 4 contas (se um sobra, o outro volta com pouca vida). Só mata
+    -- um quando as contas que ainda jogam nesta rodada dão conta do outro; senão, bate no de mais vida.
+    function pick_brother(self, fight_state, a, b, rules)
+        local watch = state.damage_watch or {dealt = {}, acted = {}}
+        local hp = {}
+        local rest, known = 0, true
+        for _, actor in ipairs(fight_state.actors) do
+            local value = actor.pending_hp
+            if value == nil then value = actor.hp end
+            if actor.id == a.id then hp.a = value or 0 elseif actor.id == b.id then hp.b = value or 0 end
+            if actor.player_id and actor.team == self.team and actor.id ~= self.id and actor.alive ~= false
+                and (value or 0) > 0 and not watch.acted[tostring(actor.id)] then
+                rest = rest + (watch.dealt[tostring(actor.id)] or 0)
+            end
+        end
+        local mine = watch.dealt[tostring(self.id)] or 0
+        local low, high = a, b
+        local low_hp, high_hp = hp.a, hp.b
+        if hp.b < hp.a then low, high, low_hp, high_hp = b, a, hp.b, hp.a end
+        local chosen, why
+        if mine > 0 and low_hp <= mine and high_hp <= rest * rules.sure then
+            -- Dá para acabar os dois nesta rodada: mata o que ESTA conta consegue, deixando o resto para as outras.
+            chosen, why = low, "finish"
+            if high_hp <= mine and low_hp <= rest * rules.sure then chosen, why = high, "finish the bigger one" end
+        else
+            chosen, why = high, "bring the bigger one down"
+        end
+        state.brother_note = string.format("%s: %s (hp %d/%d, mine %d, rest %d)", why, tostring(chosen.id), low_hp, high_hp, mine, rest)
+        return chosen
+    end
+
+    local function target_candidates(self, fight_state, ignore_only)
+''')
+troca('''    local function enemy_named(pattern)''', '''    local pick_brother
+
+    local function enemy_named(pattern)''')
+troca('''            if state.phase ~= "paused" then advance() end''', '''            pcall(observe_damage)
+            if state.phase ~= "paused" then advance() end''')
+
+# ---------------------------------------------------------------- estágio 2: Dom de anjo, voo e passar a vez
+troca('''        if state.align_key == key and state.walk_sent''', '''        local plant_rules = config.plant_maps[tostring(fight_state.map_id)]
+        if plant_rules and plant_turn(self, fight_state, key, plant_rules) then return end
+        if state.align_key == key and state.walk_sent''')
+troca('''    local function attack(fight_state)
+''', '''    local function pass_turn(key, reason)
+        if state.passed_turn ~= key then
+            send(fight.pass, {argument = 0})
+            state.passed_turn = key
+        end
+        state.reason = reason
+        return true
+    end
+
+    local function fire(key, solution, mode)
+        local elapsed = math.min(127, math.floor(now() - state.turn_started))
+        send(fight.face, {direction = solution.direction})
+        send(fight.shoot_tag, {started = true, shot_type = elapsed})
+        send(fight.shoot, solution.shot)
+        state.shot_action = state.last_action
+        state.shot_followup = false
+        state.fired_turn = key
+        state.followup_sent = true
+        state.shot = solution.shot
+        state.attack_mode = mode
+        return true
+    end
+
+    -- Mira com a outra conta fora do caminho; sem trajetória limpa, aceita o risco (nada aqui machuca aliado).
+    local function heal_aim(self, spot, fight_state, projectile)
+        local found, result = pcall(aim, self, spot, fight_state, projectile, false)
+        if found then return result end
+        if type(result) == "table" and result.code == "formigueiro_aim_pending" then error(result, 0) end
+        found, result = pcall(aim, self, spot, fight_state, projectile, false, true)
+        if found and result.direct then return result end
+        if type(result) == "table" and result.code == "formigueiro_aim_pending" then error(result, 0) end
+        return nil
+    end
+
+    -- Estágio 2 (usuário, 01/12): com o Airam roxo vivo, bate nele (devolve false: segue o ataque comum). Morto: Dom de anjo
+    -- na Ervilha sempre que recarregar; recarregando, voa uma vez para a frente dela e depois só passa a vez.
+    function plant_turn(self, fight_state, key, rules)
+        local map = tostring(fight_state.map_id)
+        local turn = state.my_turns[map] or 0
+        if state.deputy_sent ~= key and state.plant_fly ~= key and enemy_named(rules.enemy) then return false end
+        if state.fired_turn == key or state.passed_turn == key then return true end
+        local plant, plant_x = nil, nil
+        local mobs, mob_x = 0, 0
+        for _, actor in ipairs(fight_state.actors) do
+            local hp = actor.pending_hp
+            if hp == nil then hp = actor.hp end
+            local p = actor.destination or actor.position
+            if p and actor.alive ~= false and hp and hp > 0 and not actor.player_id then
+                if name_rank(actor.name, {rules.plant}) then plant, plant_x = actor, p
+                else mobs, mob_x = mobs + 1, mob_x + p.x end
+            end
+        end
+        if not plant then return pass_turn(key, "Waiting for the plant") end
+        local energy = self.energy or self.max_energy or 0
+        local ready = not state.deputy_turn or turn - state.deputy_turn >= rules.cooldown
+        if state.deputy_sent == key or (ready and energy >= rules.energy and state.deputy_failed ~= key) then
+            if state.deputy_sent ~= key then
+                -- Só usa com trajetória calculada: sem ela, guarda o Dom para o próximo turno.
+                local spot = {id = plant.id, position = {x = plant_x.x, y = plant_x.y}}
+                if not heal_aim(self, spot, fight_state, rules.projectile) then
+                    state.deputy_failed = key
+                    return pass_turn(key, "No trajectory for the angel weapon")
+                end
+                send(fight.use_deputy_weapon)
+                state.deputy_action = state.last_action
+                state.deputy_sent, state.deputy_at, state.deputy_ok = key, now(), nil
+                state.reason = "Waiting for the angel weapon confirmation"
+                return true
+            end
+            -- Sem confirmação do servidor não atira: um tiro comum na planta tiraria vida dela.
+            if state.deputy_ok ~= key and self.ball_id ~= rules.projectile then
+                if now() - state.deputy_at < rules.confirm then
+                    state.reason = "Waiting for the angel weapon confirmation"
+                    return true
+                end
+                state.deputy_note = "angel weapon unconfirmed at turn " .. turn
+                return pass_turn(key, "Angel weapon was not confirmed")
+            end
+            local spot = {id = plant.id, position = {x = plant_x.x, y = plant_x.y}}
+            local solution = heal_aim(self, spot, fight_state, rules.projectile)
+            if not solution then return pass_turn(key, "No trajectory for the angel weapon") end
+            state.deputy_turn = turn
+            state.reason = "Healing the plant"
+            return fire(key, solution, "angel")
+        end
+        -- Recarregando: voa para a frente da planta (do lado dos mobs), uma vez no estágio.
+        local side = -1
+        if mobs > 0 and mob_x / mobs > plant_x.x then side = 1 end
+        local protecting = (self.position.x - plant_x.x) * side > 0
+        local controls = self.controls or {}
+        if state.plant_flown ~= fight_state.generation .. ":" .. map and not protecting and mobs > 0
+            and (state.plant_fly == key or energy >= rules.fly_energy) and controls.known and controls.right_prop_enabled
+            and not controls.lock_right_prop and not controls.lock_state and not controls.frozen then
+            if state.fly_prop_sent == "failed" then return pass_turn(key, "Fly prop was refused") end
+            if not state.fly_prop_sent then
+                send(fight.use_prop, {bag_type = 1, place = -1, template_id = config.fly_prop})
+                state.fly_prop_sent = key
+                state.fly_action = state.last_action
+                state.plant_fly = key
+                state.reason = "Flying: fly prop requested"
+                return true
+            end
+            local land_x = math.max(40, math.min(catalog.map({id = fight_state.map_id}).width - 40, plant_x.x + side * rules.fly_ahead))
+            local hit = terrain.trace({map_id = fight_state.map_id, x = land_x, y = 0, to_x = land_x, to_y = 2000})
+            state.plant_flown = fight_state.generation .. ":" .. map
+            local solution = hit.hit and heal_aim(self, {id = -1, position = {x = land_x, y = math.floor(hit.y)}}, fight_state, config.fly_projectile)
+            if not solution then return pass_turn(key, "No fly trajectory") end
+            state.fly_note = string.format("plant fly from x=%d to x=%d (plant %d)", self.position.x, land_x, plant_x.x)
+            state.reason = "Flying in front of the plant"
+            return fire(key, solution, "plant_fly")
+        end
+        return pass_turn(key, "Angel weapon is recharging")
+    end
+
+    local function attack(fight_state)
+''')
+troca('''    local pick_brother
+
+''', '''    local pick_brother, plant_turn
+
+''')
+# Recusa do comando da arma secundária (estado desatualizado): tenta de novo no mesmo turno.
+troca('''            -- Andar recusado (normalmente stale_state''', '''            if #state.pending == 1 and state.deputy_action and id == state.deputy_action
+                and (result.status == "rejected" or result.status == "cancelled") then
+                state.deputy_retries = (state.deputy_retries or 0) + 1
+                state.deputy_sent = nil
+                if state.deputy_retries > 3 then state.deputy_failed = state.turn_key end
+                state.deputy_action = nil
+                state.pending = {}
+                state.retry_at = now() + config.retry_delay
+                state.reason = "Angel weapon was not written; retrying"
+                return false
+            end
+
+            -- Andar recusado (normalmente stale_state''')
+troca('''            state.walk_retries = 0
+            state.aim_cache = {}''', '''            state.walk_retries = 0
+            state.deputy_retries = 0
+            state.aim_cache = {}''')
+
 # ---------------------------------------------------------------- medir o alcance do golpe do chefe
 troca('''    local function on_packet(packet)
         if state.phase == "incomplete"''', '''    -- Distância de cada conta ao chefe quando ele fala (a "fúria de Piatan" é a candidata ao hit kill) e quem estava vivo
@@ -307,8 +558,21 @@ troca('''    local function on_packet(packet)
         end
     end
 
+    local function observe_deputy(packet)
+        if packet.code ~= 91 or type(packet.fields) ~= "table" or not state.deputy_sent then return end
+        local rules = config.plant_maps[tostring(fight.state().map_id)]
+        local me = fight.self()
+        if not rules or not me then return end
+        local sub, living = packet.fields.subcommand, packet.fields.living_id
+        if (sub == 84 and (living == nil or living == me.id))
+            or (sub == 20 and living == me.id and packet.fields.ball_id == rules.projectile) then
+            state.deputy_ok = state.deputy_sent
+        end
+    end
+
     local function on_packet(packet)
         pcall(observe_boss, packet)
+        pcall(observe_deputy, packet)
         if state.phase == "incomplete"''')
 troca("    function tribo_status()\n", "    function tribo_medidas()\n        return table.concat(measures, \"\\n\")\n    end\n\n    function tribo_status()\n")
 
