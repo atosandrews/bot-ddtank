@@ -41,7 +41,7 @@ REGRAS = {
                    r"bau de cartao do (bogu espectador|bugou boxeador|bugou esportista|bugou juiz|treinador bugou)",
                    r"bugou azul-agua", r"bugou mistico", r"bugou das profundezas do mar", r"dom de anjo", r"escudo de bugou",
                    r"jardim dos bugous", r"leitao rosa", r"linda plebeia", r"lolita", r"majestade", r"mascote fofinho",
-                   r"memorias da infancia", r"nv2 porcao de pratica", r"pocao de exp nivel 2", r"principe nobre",
+                   r"memorias da infancia", r"nv2 porcao de pratica", r"pocao de exp nivel 2", r"principe nobre", r"verdadeiro rei",
                    PEDRAS, r"(super )?perola de atributo - dano( nivel \d+)?"],
         "mandar_ids": {*BAU_NACOES},
         "nomes_ids": BAU_NACOES,

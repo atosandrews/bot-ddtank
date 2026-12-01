@@ -1173,6 +1173,7 @@ return {
       ["13174"] = "Mascote Fofinho",
       ["13175"] = "Linda Plebéia",
       ["13176"] = "Príncipe Nobre",
+      ["13181"] = "Verdadeiro Rei",
       ["13182"] = "Majestade",
       ["13301"] = "Bugou Azul-Água",
       ["13302"] = "Jardim dos Bugous",
