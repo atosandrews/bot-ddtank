@@ -19,7 +19,7 @@ congelada nos turnos das outras; termina com o Soolan em 6%) e o cliente/cache l
   conta cria a sala, até as 4 terminarem. Então segue as lutas normais (4 estágios) com dono fixo.
 - Técnico: RoomSetup com flag2 = true; contador `free_boss_count` (pacote 67), conferido antes de cada ida.
   Com 0 ou sem leitura do contador, NUNCA marcar (pode cobrar). Depois de cada ida, exigir que o contador tenha baixado.
-- Repetir todo dia quando o contador voltar a ter vezes: conferir no login e entre as partidas.
+- As vezes voltam à meia-noite (Brasília, usuário 01/12): depois dela, conferir entre as partidas; conferir também no login.
 
 ## Estágio 1 (mapa 1122): matar 20
 - +1 + tridente + Max. Escolher o tiro que pega mais mobs.
