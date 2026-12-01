@@ -12,6 +12,15 @@ congelada nos turnos das outras; termina com o Soolan em 6%) e o cliente/cache l
   "Danos" = +1 e Max, como no Pintinho.
 - Cartas: a mesma quantidade de sempre, escolha aleatória.
 
+## PACTO: direto ao último estágio (01/12)
+- Só estas 4 contas (guguboy, billygirl, CLTCasado, destruidorOO); nenhum outro bot faz isso.
+- Cada conta tem 2 vezes grátis por dia, e só vale para o dono da sala: 8 idas diretas ao estágio 4 por dia no grupo.
+- Ordem: a conta que tem vezes cria a sala (dona), as outras 3 entram, vai 2 vezes ao último estágio; depois a próxima
+  conta cria a sala, até as 4 terminarem. Então segue as lutas normais (4 estágios) com dono fixo.
+- Técnico: RoomSetup com flag2 = true; contador `free_boss_count` (pacote 67), conferido antes de cada ida.
+  Com 0 ou sem leitura do contador, NUNCA marcar (pode cobrar). Depois de cada ida, exigir que o contador tenha baixado.
+- Repetir todo dia quando o contador voltar a ter vezes: conferir no login e entre as partidas.
+
 ## Estágio 1 (mapa 1122): matar 20
 - +1 + tridente + Max. Escolher o tiro que pega mais mobs.
 
