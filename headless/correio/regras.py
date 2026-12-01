@@ -18,7 +18,7 @@ REGRAS = {
         "vender": [PEROLAS],
         "mandar": [r"bau de cartao d[oa] (galinha gorda|galo de pescoco fino|ovos podres burrinhos|pintinho com casca)",
                    r"brocos elementares", r"cabelo de jarro", r"galinha cavaleira", r"galo cavaleiro", r"nv2 porcao de pratica",
-                   PEDRAS, r"perola de atributo - dano( nivel \d+)?", r"ventos do sudeste da asia", r"pilula do espirito de luta"],
+                   r"pequena bola amarela", PEDRAS, r"perola de atributo - dano( nivel \d+)?", r"ventos do sudeste da asia", r"pilula do espirito de luta"],
         "mandar_ids": {1067154, *BAU_NACOES},
         "nomes_ids": {1067154: "Selo de caixão", **BAU_NACOES},
         "proibido_vender": ["atributo - dano"],

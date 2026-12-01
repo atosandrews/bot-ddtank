@@ -344,8 +344,10 @@ return {
     },
     mandar = {
       ["1324"] = "Cabelo de Jarro",
+      ["1325"] = "Pequena Bola Amarela",
       ["1326"] = "Ventos do Sudeste da Ásia",
       ["1424"] = "Cabelo de Jarro",
+      ["1425"] = "Pequena Bola Amarela",
       ["1426"] = "Ventos do Sudeste da Ásia",
       ["5317"] = "Galo Cavaleiro",
       ["5422"] = "Galinha Cavaleira",
