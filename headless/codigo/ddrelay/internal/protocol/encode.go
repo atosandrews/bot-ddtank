@@ -124,6 +124,8 @@ func Encode(command *pb.Command) (framing.Frame, error) {
 		return commands.Encode(commands.SkipTurn{Argument: v.SkipTurn.Argument})
 	case *pb.Command_Pow:
 		return commands.Encode(commands.Pow{})
+	case *pb.Command_UseDeputyWeapon:
+		return commands.Encode(commands.UseDeputyWeapon{})
 	case *pb.Command_UseProp:
 		return commands.Encode(commands.UseProp{BagType: v.UseProp.BagType, Place: v.UseProp.Place, TemplateID: v.UseProp.TemplateId})
 	default:

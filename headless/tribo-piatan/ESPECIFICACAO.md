@@ -1,11 +1,12 @@
 # Bot Tribo Piatan (Difícil) — regras para aprovação
 
-Situação em 01/12/2026: só especificação e dados. Nada programado, nada no Fly.
+Situação em 01/12/2026: especificação, dados e o comando do Dom de anjo (testado só offline). Estágios não programados, nada no Fly.
 
 Fontes: explicação do usuário (30/11 e 01/12), vídeo `DDClássico 2026-11-30 22-53-37.mp4` (só a tela da CLTCasado,
 congelada nos turnos das outras; termina com o Soolan em 6%) e o cliente/cache local lidos offline.
 
 ## Geral
+- Contas: CLTCasado (dona da sala), destruidorOO, billygirl e guguboy; todas com Dom de anjo.
 - 4 contas, todas atacam; 4 estágios; repete do começo. Se uma morre, o grupo continua.
 - Teclas: 2 = tridente (x3), 3 = +1, 4 a 8 = dano 50/40/30/20/10%, 9 = Max (preenche a energia que sobrou).
   "Danos" = +1 e Max, como no Pintinho.
@@ -15,10 +16,12 @@ congelada nos turnos das outras; termina com o Soolan em 6%) e o cliente/cache l
 - +1 + tridente + Max. Escolher o tiro que pega mais mobs.
 
 ## Estágio 2 (mapa 1123): Ervilha Mágica até 100%
-- Rodada 1: quem joga primeiro mata o Airam roxo; os outros três jogam o Dom de anjo na planta.
+- Rodada 1: quem joga primeiro mata o Airam roxo (+1 + Max, mirando exatamente nele); os outros três jogam
+  o Dom de anjo na planta. Se ele não morrer, o próximo também bate (e o seguinte, até morrer).
 - Rodada 2: quem matou o Airam joga o Dom de anjo; quem já jogou voa para a frente da planta (entre ela e os mobs),
   qualquer conta serve, para os mobs não baterem nela.
-- Depois: Dom de anjo sempre que recarregar (2 turnos); recarregando, passa a vez.
+- Depois: Dom de anjo sempre que recarregar (2 turnos); recarregando, passa a vez. Quem está na frente da planta
+  fica parado ali até o fim: a conta aguenta os mobs.
 - Vídeo: cura de 1.426 (de 58% para 70%) por Dom de anjo; gasta 110 de energia.
 
 ## Estágio 3 (mapa 1124): 2 irmãos
@@ -32,6 +35,7 @@ congelada nos turnos das outras; termina com o Soolan em 6%) e o cliente/cache l
 - +1 + tridente + Max; com POW: +1 + Max + POW. Sempre no Soolan; ignorar mobs, totens e a Ervilha.
 - Habilidade que espalha as contas: colado no chefe é morte direta (hit kill). Perto dele, gastar a energia andando
   para o lado (esquerda ou direita) que afasta mais; longe, atacar.
+  Só anda quem está colado; depois de andar, atira com o que sobrou de energia.
 - Alcance do hit kill: DESCONHECIDO (é regra do servidor; não está no cliente e não achei na internet). Medir gravando a
   posição de cada conta e do chefe antes do ataque e quem morreu. Até lá, distância de segurança larga.
 
@@ -40,9 +44,10 @@ congelada nos turnos das outras; termina com o Soolan em 6%) e o cliente/cache l
   O catálogo `maps.lua` diz 1620x810 para o 1122, e o terreno tem 1600x800: conferir antes de usar.
 - Dom de anjo (item 17001): energia 110, recarga 2 turnos. Comando da arma secundária no cliente:
   pacote de luta (GAME_CMD) com o byte 84 (USE_DEPUTY_WEAPON), sem argumentos. Depois dele atira-se normalmente.
-  O relay ainda não tem esse comando; falta adicionar e testar.
+  `fight.use_deputy_weapon()` criado no bot e no relay, com testes offline (não testado no jogo).
+
+- Projétil do Dom de anjo: 64 (massa 10, peso 70, vento 240), já no catálogo. Voar: item 10016, já usado no Pintinho.
 
 ## Falta
-- 4 contas do bot, códigos dos mobs, chefes e totens e a ordem dos turnos (gravação de uma partida).
-- Comando de voar e o ponto em frente da planta.
-- Projétil (bola) do Dom de anjo, para calcular o tiro.
+- Códigos dos mobs, chefes e totens e a ordem dos turnos (gravação de uma partida).
+- O ponto em frente da planta onde pousar (o voo do Pintinho cai 120 a 250 px antes do alvo).

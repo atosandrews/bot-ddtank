@@ -609,6 +609,42 @@ func (*Pow) Descriptor() ([]byte, []int) {
 	return file_proto_ddbot_v1_fight_proto_rawDescGZIP(), []int{10}
 }
 
+type UseDeputyWeapon struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UseDeputyWeapon) Reset() {
+	*x = UseDeputyWeapon{}
+	mi := &file_proto_ddbot_v1_fight_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UseDeputyWeapon) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UseDeputyWeapon) ProtoMessage() {}
+
+func (x *UseDeputyWeapon) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_ddbot_v1_fight_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UseDeputyWeapon.ProtoReflect.Descriptor instead.
+func (*UseDeputyWeapon) Descriptor() ([]byte, []int) {
+	return file_proto_ddbot_v1_fight_proto_rawDescGZIP(), []int{11}
+}
+
 var File_proto_ddbot_v1_fight_proto protoreflect.FileDescriptor
 
 const file_proto_ddbot_v1_fight_proto_rawDesc = "" +
@@ -650,7 +686,8 @@ const file_proto_ddbot_v1_fight_proto_rawDesc = "" +
 	"\x05place\x18\x02 \x01(\x05R\x05place\x12\x1f\n" +
 	"\vtemplate_id\x18\x03 \x01(\x05R\n" +
 	"templateId\"\x05\n" +
-	"\x03PowB#Z!ddbot/api/gen/go/ddbot/v1;ddbotv1b\x06proto3"
+	"\x03Pow\"\x11\n" +
+	"\x0fUseDeputyWeaponB#Z!ddbot/api/gen/go/ddbot/v1;ddbotv1b\x06proto3"
 
 var (
 	file_proto_ddbot_v1_fight_proto_rawDescOnce sync.Once
@@ -664,19 +701,20 @@ func file_proto_ddbot_v1_fight_proto_rawDescGZIP() []byte {
 	return file_proto_ddbot_v1_fight_proto_rawDescData
 }
 
-var file_proto_ddbot_v1_fight_proto_msgTypes = make([]protoimpl.MessageInfo, 11)
+var file_proto_ddbot_v1_fight_proto_msgTypes = make([]protoimpl.MessageInfo, 12)
 var file_proto_ddbot_v1_fight_proto_goTypes = []any{
-	(*Direction)(nil),    // 0: ddbot.v1.Direction
-	(*LoadProgress)(nil), // 1: ddbot.v1.LoadProgress
-	(*MissionReady)(nil), // 2: ddbot.v1.MissionReady
-	(*MissionStart)(nil), // 3: ddbot.v1.MissionStart
-	(*MoveStart)(nil),    // 4: ddbot.v1.MoveStart
-	(*MoveStop)(nil),     // 5: ddbot.v1.MoveStop
-	(*Shoot)(nil),        // 6: ddbot.v1.Shoot
-	(*ShootTag)(nil),     // 7: ddbot.v1.ShootTag
-	(*SkipTurn)(nil),     // 8: ddbot.v1.SkipTurn
-	(*UseProp)(nil),      // 9: ddbot.v1.UseProp
-	(*Pow)(nil),          // 10: ddbot.v1.Pow
+	(*Direction)(nil),       // 0: ddbot.v1.Direction
+	(*LoadProgress)(nil),    // 1: ddbot.v1.LoadProgress
+	(*MissionReady)(nil),    // 2: ddbot.v1.MissionReady
+	(*MissionStart)(nil),    // 3: ddbot.v1.MissionStart
+	(*MoveStart)(nil),       // 4: ddbot.v1.MoveStart
+	(*MoveStop)(nil),        // 5: ddbot.v1.MoveStop
+	(*Shoot)(nil),           // 6: ddbot.v1.Shoot
+	(*ShootTag)(nil),        // 7: ddbot.v1.ShootTag
+	(*SkipTurn)(nil),        // 8: ddbot.v1.SkipTurn
+	(*UseProp)(nil),         // 9: ddbot.v1.UseProp
+	(*Pow)(nil),             // 10: ddbot.v1.Pow
+	(*UseDeputyWeapon)(nil), // 11: ddbot.v1.UseDeputyWeapon
 }
 var file_proto_ddbot_v1_fight_proto_depIdxs = []int32{
 	0, // [0:0] is the sub-list for method output_type
@@ -697,7 +735,7 @@ func file_proto_ddbot_v1_fight_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proto_ddbot_v1_fight_proto_rawDesc), len(file_proto_ddbot_v1_fight_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   11,
+			NumMessages:   12,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

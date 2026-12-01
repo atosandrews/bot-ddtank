@@ -59,6 +59,7 @@ message Command {
     CauldronWithdraw cauldron_withdraw = 35;
     MoveGoods move_goods = 36;
     ItemFusion item_fusion = 37;
+    UseDeputyWeapon use_deputy_weapon = 38;
 
   }
 }

@@ -108,8 +108,9 @@ func (r *Runtime) fightBindings() map[string]lua.LGFunction {
 		"move_stop": r.command(func(a *arguments) action.Command {
 			return action.MoveStop{X: a.i32("x"), Y: a.i32("y"), MoveFlag: a.flag("move_flag")}
 		}),
-		"pass": r.command(func(a *arguments) action.Command { return action.SkipTurn{Argument: a.i8("argument")} }),
-		"pow":  r.noArguments(action.Pow{}),
+		"pass":              r.command(func(a *arguments) action.Command { return action.SkipTurn{Argument: a.i8("argument")} }),
+		"pow":               r.noArguments(action.Pow{}),
+		"use_deputy_weapon": r.noArguments(action.UseDeputyWeapon{}),
 		"use_prop": r.command(func(a *arguments) action.Command {
 			return action.UseProp{BagType: a.i8("bag_type"), Place: a.i32("place"), TemplateID: a.i32("template_id")}
 		}),

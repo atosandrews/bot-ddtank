@@ -123,6 +123,8 @@ func Encode(id uint64, command action.Command) (*pb.Command, error) {
 		result.Payload = &pb.Command_SkipTurn{SkipTurn: &pb.SkipTurn{Argument: int32(c.Argument)}}
 	case action.Pow:
 		result.Payload = &pb.Command_Pow{Pow: &pb.Pow{}}
+	case action.UseDeputyWeapon:
+		result.Payload = &pb.Command_UseDeputyWeapon{UseDeputyWeapon: &pb.UseDeputyWeapon{}}
 	case action.UseProp:
 		result.Payload = &pb.Command_UseProp{UseProp: &pb.UseProp{BagType: int32(c.BagType), Place: c.Place, TemplateId: c.TemplateID}}
 	default:

@@ -149,6 +149,10 @@ func ValidateCommand(command *pb.Command) error {
 		if v.Pow == nil {
 			return &Error{Field: "pow", Reason: "payload required"}
 		}
+	case *pb.Command_UseDeputyWeapon:
+		if v.UseDeputyWeapon == nil {
+			return &Error{Field: "use_deputy_weapon", Reason: "payload required"}
+		}
 	case *pb.Command_UseProp:
 		if v.UseProp == nil {
 			return &Error{Field: "use_prop", Reason: "payload required"}

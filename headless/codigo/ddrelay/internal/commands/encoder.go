@@ -156,6 +156,8 @@ func Encode(command Command) (framing.Frame, error) {
 	case Pow:
 		w.byte(15)
 		w.byte(0)
+	case UseDeputyWeapon:
+		w.byte(84)
 	case UseProp:
 		w.byte(32)
 		w.int8("bag_type", c.BagType)

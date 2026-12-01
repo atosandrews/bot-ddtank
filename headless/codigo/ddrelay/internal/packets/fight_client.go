@@ -36,7 +36,7 @@ func fightClient(r *reader, f map[string]any) error {
 		f["stunt_type"] = r.i8("stunt_type")
 	case 16:
 		f["progress"] = r.i32("progress")
-	case 40:
+	case 40, 84: // sem argumentos (84: arma secundária)
 		return r.err
 	case 96:
 		started := r.boolean("started")

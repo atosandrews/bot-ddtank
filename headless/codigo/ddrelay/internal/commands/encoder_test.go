@@ -27,6 +27,7 @@ func TestCommandWireLayouts(t *testing.T) {
 		{"move stop", MoveStop{X: 1, Y: 2, MoveFlag: true}, 91, "0a000000010000000201"},
 		{"skip", SkipTurn{Argument: 0}, 91, "0c00"},
 		{"pow", Pow{}, 91, "0f00"},
+		{"use_deputy_weapon", UseDeputyWeapon{}, 91, "54"},
 		{"prop", UseProp{BagType: 1, Place: 2, TemplateID: 3}, 91, "20010000000200000003"},
 		{"load", LoadProgress{Progress: 100}, 91, "1000000064"},
 		{"shoot start", ShootTag{Started: true, ShotType: 1}, 91, "600101"},

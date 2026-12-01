@@ -138,6 +138,7 @@ type Command struct {
 	//	*Command_CauldronWithdraw
 	//	*Command_MoveGoods
 	//	*Command_ItemFusion
+	//	*Command_UseDeputyWeapon
 	Payload       isCommand_Payload `protobuf_oneof:"payload"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -511,6 +512,15 @@ func (x *Command) GetItemFusion() *ItemFusion {
 	return nil
 }
 
+func (x *Command) GetUseDeputyWeapon() *UseDeputyWeapon {
+	if x != nil {
+		if x, ok := x.Payload.(*Command_UseDeputyWeapon); ok {
+			return x.UseDeputyWeapon
+		}
+	}
+	return nil
+}
+
 type isCommand_Payload interface {
 	isCommand_Payload()
 }
@@ -659,6 +669,10 @@ type Command_ItemFusion struct {
 	ItemFusion *ItemFusion `protobuf:"bytes,37,opt,name=item_fusion,json=itemFusion,proto3,oneof"`
 }
 
+type Command_UseDeputyWeapon struct {
+	UseDeputyWeapon *UseDeputyWeapon `protobuf:"bytes,38,opt,name=use_deputy_weapon,json=useDeputyWeapon,proto3,oneof"`
+}
+
 func (*Command_Direction) isCommand_Payload() {}
 
 func (*Command_LoadProgress) isCommand_Payload() {}
@@ -731,6 +745,8 @@ func (*Command_MoveGoods) isCommand_Payload() {}
 
 func (*Command_ItemFusion) isCommand_Payload() {}
 
+func (*Command_UseDeputyWeapon) isCommand_Payload() {}
+
 var File_proto_ddbot_v1_command_proto protoreflect.FileDescriptor
 
 const file_proto_ddbot_v1_command_proto_rawDesc = "" +
@@ -743,7 +759,7 @@ const file_proto_ddbot_v1_command_proto_rawDesc = "" +
 	"generation\x18\x03 \x01(\x04R\n" +
 	"generation\x12-\n" +
 	"\bcommands\x18\x04 \x03(\v2\x11.ddbot.v1.CommandR\bcommands\x12+\n" +
-	"\x11script_generation\x18\x05 \x01(\x04R\x10scriptGeneration\"\xd1\x10\n" +
+	"\x11script_generation\x18\x05 \x01(\x04R\x10scriptGeneration\"\x9a\x11\n" +
 	"\aCommand\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x04R\x02id\x123\n" +
 	"\tdirection\x18\x02 \x01(\v2\x13.ddbot.v1.DirectionH\x00R\tdirection\x12=\n" +
@@ -796,7 +812,8 @@ const file_proto_ddbot_v1_command_proto_rawDesc = "" +
 	"\n" +
 	"move_goods\x18$ \x01(\v2\x13.ddbot.v1.MoveGoodsH\x00R\tmoveGoods\x127\n" +
 	"\vitem_fusion\x18% \x01(\v2\x14.ddbot.v1.ItemFusionH\x00R\n" +
-	"itemFusionB\t\n" +
+	"itemFusion\x12G\n" +
+	"\x11use_deputy_weapon\x18& \x01(\v2\x19.ddbot.v1.UseDeputyWeaponH\x00R\x0fuseDeputyWeaponB\t\n" +
 	"\apayloadB#Z!ddbot/api/gen/go/ddbot/v1;ddbotv1b\x06proto3"
 
 var (
@@ -851,6 +868,7 @@ var file_proto_ddbot_v1_command_proto_goTypes = []any{
 	(*CauldronWithdraw)(nil),        // 35: ddbot.v1.CauldronWithdraw
 	(*MoveGoods)(nil),               // 36: ddbot.v1.MoveGoods
 	(*ItemFusion)(nil),              // 37: ddbot.v1.ItemFusion
+	(*UseDeputyWeapon)(nil),         // 38: ddbot.v1.UseDeputyWeapon
 }
 var file_proto_ddbot_v1_command_proto_depIdxs = []int32{
 	1,  // 0: ddbot.v1.CommandBatch.commands:type_name -> ddbot.v1.Command
@@ -890,11 +908,12 @@ var file_proto_ddbot_v1_command_proto_depIdxs = []int32{
 	35, // 34: ddbot.v1.Command.cauldron_withdraw:type_name -> ddbot.v1.CauldronWithdraw
 	36, // 35: ddbot.v1.Command.move_goods:type_name -> ddbot.v1.MoveGoods
 	37, // 36: ddbot.v1.Command.item_fusion:type_name -> ddbot.v1.ItemFusion
-	37, // [37:37] is the sub-list for method output_type
-	37, // [37:37] is the sub-list for method input_type
-	37, // [37:37] is the sub-list for extension type_name
-	37, // [37:37] is the sub-list for extension extendee
-	0,  // [0:37] is the sub-list for field type_name
+	38, // 37: ddbot.v1.Command.use_deputy_weapon:type_name -> ddbot.v1.UseDeputyWeapon
+	38, // [38:38] is the sub-list for method output_type
+	38, // [38:38] is the sub-list for method input_type
+	38, // [38:38] is the sub-list for extension type_name
+	38, // [38:38] is the sub-list for extension extendee
+	0,  // [0:38] is the sub-list for field type_name
 }
 
 func init() { file_proto_ddbot_v1_command_proto_init() }
@@ -946,6 +965,7 @@ func file_proto_ddbot_v1_command_proto_init() {
 		(*Command_CauldronWithdraw)(nil),
 		(*Command_MoveGoods)(nil),
 		(*Command_ItemFusion)(nil),
+		(*Command_UseDeputyWeapon)(nil),
 	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{

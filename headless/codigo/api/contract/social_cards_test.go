@@ -14,6 +14,8 @@ func TestSocialAndCardCommands(t *testing.T) {
 		valid   bool
 	}{
 		{"pow", &pb.Command{Payload: &pb.Command_Pow{Pow: &pb.Pow{}}}, true},
+		{"deputy weapon", &pb.Command{Payload: &pb.Command_UseDeputyWeapon{UseDeputyWeapon: &pb.UseDeputyWeapon{}}}, true},
+		{"missing deputy weapon", &pb.Command{Payload: &pb.Command_UseDeputyWeapon{}}, false},
 		{"missing pow", &pb.Command{Payload: &pb.Command_Pow{}}, false},
 		{"friend", &pb.Command{Payload: &pb.Command_FriendAdd{FriendAdd: &pb.FriendAdd{Name: "Friend"}}}, true},
 		{"empty friend", &pb.Command{Payload: &pb.Command_FriendAdd{FriendAdd: &pb.FriendAdd{}}}, false},

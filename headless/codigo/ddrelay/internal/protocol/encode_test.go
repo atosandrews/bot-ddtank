@@ -41,6 +41,7 @@ func TestCommandWireLayouts(t *testing.T) {
 		{"move stop", &pb.Command{Id: 1, Payload: &pb.Command_MoveStop{MoveStop: &pb.MoveStop{X: 1, Y: 2, MoveFlag: true}}}, 91, "0a000000010000000201"},
 		{"skip", &pb.Command{Id: 1, Payload: &pb.Command_SkipTurn{SkipTurn: &pb.SkipTurn{Argument: 0}}}, 91, "0c00"},
 		{"pow", &pb.Command{Id: 1, Payload: &pb.Command_Pow{Pow: &pb.Pow{}}}, 91, "0f00"},
+		{"use_deputy_weapon", &pb.Command{Id: 1, Payload: &pb.Command_UseDeputyWeapon{UseDeputyWeapon: &pb.UseDeputyWeapon{}}}, 91, "54"},
 		{"prop", &pb.Command{Id: 1, Payload: &pb.Command_UseProp{UseProp: &pb.UseProp{BagType: 1, Place: 2, TemplateId: 3}}}, 91, "20010000000200000003"},
 		{"load", &pb.Command{Id: 1, Payload: &pb.Command_LoadProgress{LoadProgress: &pb.LoadProgress{Progress: 100}}}, 91, "1000000064"},
 		{"shoot start", &pb.Command{Id: 1, Payload: &pb.Command_ShootTag{ShootTag: &pb.ShootTag{Started: true, ShotType: 1}}}, 91, "600101"},
