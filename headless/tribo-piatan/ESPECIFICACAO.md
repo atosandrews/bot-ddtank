@@ -1,6 +1,6 @@
 # Bot Tribo Piatan (Difícil) — regras para aprovação
 
-Situação em 01/12/2026: especificação, dados e o comando do Dom de anjo (testado só offline). Estágios não programados, nada no Fly.
+Situação em 01/12/2026: estágio 4 programado e testado só offline (fazer_tribo.py gera lua/instances/tribo.lua); estágios 1 a 3 e PACTO pendentes; nada no Fly.
 
 Fontes: explicação do usuário (30/11 e 01/12), vídeo `DDClássico 2026-11-30 22-53-37.mp4` (só a tela da CLTCasado,
 congelada nos turnos das outras; termina com o Soolan em 6%) e o cliente/cache local lidos offline.
@@ -73,3 +73,4 @@ congelada nos turnos das outras; termina com o Soolan em 6%) e o cliente/cache l
 ## Falta
 - Códigos dos mobs, chefes e totens e a ordem dos turnos (gravação de uma partida).
 - O ponto em frente da planta onde pousar (o voo do Pintinho cai 120 a 250 px antes do alvo).
+- Número da instância (map_id da sala): descobrir com a sonda no primeiro login.
