@@ -6,8 +6,8 @@ local AQUECIMENTO_LIDER = 20
 -- IDs no jogo (lidos em 01/12 do cache do jogo no PC: lista de login e contatos), com a dona fixa primeiro:
 -- guguboy, billygirl, CLTCasado, destruidorOO.
 local CONTAS = {82688, 82614, 5882, 1733}
--- Número da instância Tribo Piatan na configuração da sala (descobrir com a sonda).
-local MAPA = 0
+-- Instância 3: a imagem de seleção image/map/portugal/3/ do jogo traz "Tribo Piatan" (2, 6 e 7 batem com os outros bots).
+local MAPA = 3
 assert(#CONTAS == 4 and MAPA > 0, "Tribo Piatan: preencher CONTAS e MAPA")
 local party = {leader_id = CONTAS[1], members = CONTAS}
 

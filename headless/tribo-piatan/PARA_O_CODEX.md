@@ -25,10 +25,10 @@ Modelo: `fly-olimpiadas/` (Dockerfile, preparar.sh, iniciar.sh), sem `bot.yaml` 
 `headless/codigo` com o `codigo` que está publicado e liste as diferenças; a Tribo não usa o patch dos balões.
 
 Hashes sha256 (16 primeiros; LF):
-- `lua/instances/tribo.lua` 87c12f1ba0324f6b
+- `lua/instances/tribo.lua` ae4b2b7315f1cf76
 - `lua/data/maps.lua` 4113f06c81d769e3
 - `lua/data/terrain/1122.lua` 7328ed3b5ddfc9ac, `1123.lua` cda9318c043f94f6, `1124.lua` c46d88b42c283b00, `1126.lua` 2eebf87d9c08d6a3
-- `tribo-grupo.lua` 910072ecb369fedf (muda depois de preencher a instância)
+- `tribo-grupo.lua` be1102dcb6cf94fc
 - `pacto.py` 737061f14d4d2f62, `painel_tribo.py` f77f53b633b034e1, `coletor_fly.py` 7302f2879a3aa537
 
 Hash diferente por fim de linha: confira com `git show HEAD:headless/tribo-piatan/<arquivo>`.
@@ -43,12 +43,10 @@ Hash diferente por fim de linha: confira com `git show HEAD:headless/tribo-piata
 - `SENHA_MOCHILA_<id do jogo>`: secret do Fly, digitado pelo usuário, só das contas com senha.
 - `COM_SENHA=<id,id>`: IDs do jogo das contas que têm senha. Conta em `COM_SENHA` sem o secret tem as idas puladas.
 
-## 3. Falta preencher antes de rodar
-Os IDs do jogo já estão no `tribo-grupo.lua`: guguboy 82688, billygirl 82614, CLTCasado 5882, destruidorOO 1733 (os do bloco
-de notas são os números do link do site). `tribo-grupo.lua` para com erro enquanto `MAPA` não for preenchido; não contorne o
-assert. O Claude preenche e testa depois que o usuário passar:
-- o **número da instância**, achado com uma sonda como `olimpiadas/sonda.lua`: líder guguboy, sem usar o PACTO
-  (`flag_2 = false`) e sem marcar nada pago. Só registrar o número e os mapas (esperados: 1122, 1123, 1124, 1126).
+## 3. IDs e instância já preenchidos
+`CONTAS = {82688, 82614, 5882, 1733}` (guguboy, billygirl, CLTCasado, destruidorOO) e `MAPA = 3`. A instância veio da imagem
+de seleção do próprio jogo (`image/map/portugal/3/` = Tribo Piatan); não precisa de sonda. `COM_SENHA=82688,5882,1733`.
+Os mapas 1122, 1123, 1124 e 1126 são conferidos na partida de teste acompanhada; até lá, não ligar.
 
 ## 4. Regras que não podem mudar
 - PACTO: nunca marcar com contador 0 ou desconhecido; nunca comprar cartas nem gastar cupons.

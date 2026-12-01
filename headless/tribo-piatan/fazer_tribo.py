@@ -36,7 +36,7 @@ troca("Unknown Pintinho option", "Unknown Tribo option")
 troca("Pintinho / Difícil", "Tribo Piatan / Difícil", 2)
 bloco('        room_name = "Pintinho",', "        fly_projectile = 3,", '''        room_name = "Tribo",
         password = "tribo",
-        -- Número da instância: ainda não confirmado (descobrir com a sonda); vem sempre das opções.
+        -- Número da instância: vem sempre das opções (3, no script do grupo).
         map_id = 0,
         difficulty = 2,
         stage_maps = {1122, 1123, 1124, 1126},
@@ -605,8 +605,8 @@ local AQUECIMENTO_LIDER = 20
 -- IDs no jogo (lidos em 01/12 do cache do jogo no PC: lista de login e contatos), com a dona fixa primeiro:
 -- guguboy, billygirl, CLTCasado, destruidorOO.
 local CONTAS = {82688, 82614, 5882, 1733}
--- Número da instância Tribo Piatan na configuração da sala (descobrir com a sonda).
-local MAPA = 0
+-- Instância 3: a imagem de seleção image/map/portugal/3/ do jogo traz "Tribo Piatan" (2, 6 e 7 batem com os outros bots).
+local MAPA = 3
 assert(#CONTAS == 4 and MAPA > 0, "Tribo Piatan: preencher CONTAS e MAPA")
 local party = {leader_id = CONTAS[1], members = CONTAS}
 

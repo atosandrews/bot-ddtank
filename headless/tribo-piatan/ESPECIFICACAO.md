@@ -20,8 +20,8 @@ congelada nos turnos das outras; termina com o Soolan em 6%) e o cliente/cache l
 - Cada conta tem 2 vezes grátis por dia, e só vale para o dono da sala: 8 idas diretas ao estágio 4 por dia no grupo.
 - Ordem: a conta que tem vezes cria a sala (dona), as outras 3 entram, vai 2 vezes ao último estágio; depois a próxima
   conta cria a sala, até as 4 terminarem. Então segue as lutas normais (4 estágios) com dono fixo.
-  IDs no jogo (cache do jogo no PC): guguboy 82688, billygirl 82614, CLTCasado 5882, destruidorOO 1733. O número da
-  instância não está confirmado: a lista do jogo (loadpveitems.xml) vem cifrada; achar com a sonda.
+  IDs no jogo (cache do jogo no PC): guguboy 82688, billygirl 82614, CLTCasado 5882, destruidorOO 1733. Instância
+  3 (imagem de seleção do jogo no cache do PC: image/map/portugal/3/ = "Tribo Piatan", estágios 1 a 4).
   Dona fixa das lutas normais: guguboy (usuário, 01/12). Nos vídeos quem criava a sala era a CLTCasado.
 - Senhas da mochila das 4 contas: o usuário resolve com o Codex, direto no Fly.
   Com senha (usuário, 01/12): guguboy, CLTCasado e destruidorOO -> COM_SENHA=82688,5882,1733. billygirl não tem.
@@ -80,4 +80,4 @@ congelada nos turnos das outras; termina com o Soolan em 6%) e o cliente/cache l
 ## Falta
 - Códigos dos mobs, chefes e totens e a ordem dos turnos (gravação de uma partida).
 - O ponto em frente da planta onde pousar (o voo do Pintinho cai 120 a 250 px antes do alvo).
-- Número da instância (map_id da sala): descobrir com a sonda no primeiro login.
+- Instância (map_id da sala): 3; falta ver na partida de teste os mapas 1122, 1123, 1124 e 1126.

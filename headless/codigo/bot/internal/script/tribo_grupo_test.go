@@ -16,7 +16,7 @@ func grupoTribo(t *testing.T, eu string) *lua.LState {
 		t.Fatal(err)
 	}
 	texto := strings.Replace(string(fonte), "local CONTAS = {82688, 82614, 5882, 1733}", "local CONTAS = {1, 2, 3, 4}", 1)
-	texto = strings.Replace(texto, "local MAPA = 0", "local MAPA = 9", 1)
+	texto = strings.Replace(texto, "local MAPA = 3", "local MAPA = 9", 1)
 	L := lua.NewState()
 	t.Cleanup(L.Close)
 	err = L.DoString(`
@@ -64,7 +64,11 @@ func TestTriboGrupoSemIDsNaoRoda(t *testing.T) {
 	}
 	L := lua.NewState()
 	defer L.Close()
-	if err := L.DoString(string(fonte)); err == nil || !strings.Contains(err.Error(), "preencher CONTAS") {
+	sem := strings.Replace(string(fonte), "local CONTAS = {82688, 82614, 5882, 1733}", "local CONTAS = {}", 1)
+	if sem == string(fonte) || !strings.Contains(sem, "local MAPA = 3") {
+		t.Fatal("IDs ou instância diferentes do combinado")
+	}
+	if err := L.DoString(sem); err == nil || !strings.Contains(err.Error(), "preencher CONTAS") {
 		t.Fatal(err)
 	}
 }

@@ -26,7 +26,7 @@ function M.new(options)
     local config = {
         room_name = "Tribo",
         password = "tribo",
-        -- Número da instância: ainda não confirmado (descobrir com a sonda); vem sempre das opções.
+        -- Número da instância: vem sempre das opções (3, no script do grupo).
         map_id = 0,
         difficulty = 2,
         stage_maps = {1122, 1123, 1124, 1126},
