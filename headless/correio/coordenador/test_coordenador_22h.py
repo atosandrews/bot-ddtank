@@ -108,7 +108,7 @@ class TesteRodada(unittest.TestCase):
         # Uma conta só manda depois da anterior concluir.
         for a, b in zip(mandar, mandar[1:]):
             self.assertGreaterEqual(b[0] - a[0], fly.duracao)
-        # 2 min entre os bots.
+        # Espera entre os bots.
         self.assertGreaterEqual(mandar[N0][0], mandar[N0 - 1][0] + fly.duracao + c.PAUSA_ENTRE_BOTS)
         self.assertGreaterEqual(mandar[N1][0], mandar[N1 - 1][0] + fly.duracao + c.PAUSA_ENTRE_BOTS)
         # Cada bot volta a farmar logo depois da sua vez, antes do próximo começar.

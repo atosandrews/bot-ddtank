@@ -2,7 +2,7 @@
 
 1. Pintinho (24/11: primeiro): pausa o farm (cada conta termina a luta atual), as contas vendem e
    arrumam juntas, uma por vez manda as cartas (1 por segundo) e o bot volta a farmar;
-2. 2 minutos; Formigueiro do mesmo jeito; 2 minutos; Olimpíadas; 2 minutos; Olimpíadas 2.
+2. 30 s; Formigueiro do mesmo jeito; 30 s; Olimpíadas; 30 s; Olimpíadas 2.
    30/11: cada bot só pausa quando a ÚLTIMA conta do bot anterior começa a mandar; até lá segue
    farmando (antes os últimos bots ficavam mais de 1 h parados esperando a vez);
 3. no fim escreve no log um RELATÓRIO por conta (vendido, enviado, retirado do Caldeirão, avisos).
@@ -27,7 +27,7 @@ from pathlib import Path
 FLYCTL = os.environ.get("FLYCTL", "flyctl")
 HORARIO = os.environ.get("HORARIO", "22:00")          # hora local da rodada
 FUSO_HORAS = int(os.environ.get("FUSO_HORAS", "-3"))  # Brasília (sem horário de verão)
-PAUSA_ENTRE_BOTS = int(os.environ.get("PAUSA_ENTRE_BOTS_S", "120"))
+PAUSA_ENTRE_BOTS = int(os.environ.get("PAUSA_ENTRE_BOTS_S", "30"))    # 30/11: 30 s (antes 2 min)
 PAUSA_FARM = 15 * 60          # cada pedido de pausa vale 15 min; o coordenador renova
 RENOVAR_PAUSA = 5 * 60
 ESPERA_PRONTO = 15 * 60       # no máximo isto esperando as contas de um bot ficarem prontas
