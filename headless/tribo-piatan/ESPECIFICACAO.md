@@ -20,6 +20,10 @@ congelada nos turnos das outras; termina com o Soolan em 6%) e o cliente/cache l
 - Cada conta tem 2 vezes grátis por dia, e só vale para o dono da sala: 8 idas diretas ao estágio 4 por dia no grupo.
 - Ordem: a conta que tem vezes cria a sala (dona), as outras 3 entram, vai 2 vezes ao último estágio; depois a próxima
   conta cria a sala, até as 4 terminarem. Então segue as lutas normais (4 estágios) com dono fixo.
+  Dona fixa das lutas normais: guguboy (usuário, 01/12). Nos vídeos quem criava a sala era a CLTCasado.
+- Senhas da mochila das 4 contas: o usuário resolve com o Codex, direto no Fly.
+- Correio: primeiro rodar e ver os itens no painel; o usuário escolhe depois. Até lá não enviar nem vender nada, e a Tribo
+  fica fora do coordenador do correio.
 - Técnico: RoomSetup com flag2 = true; contador `free_boss_count` (pacote 67), conferido antes de cada ida.
   Com 0 ou sem leitura do contador, NUNCA marcar (pode cobrar). Depois de cada ida, exigir que o contador tenha baixado.
 - No vídeo de 01/12 a conta dona tinha a mochila travada e o jogo pediu a senha da mochila ao marcar o último estágio.
