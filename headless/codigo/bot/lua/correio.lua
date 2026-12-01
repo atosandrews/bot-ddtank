@@ -49,6 +49,7 @@ local RESERVA = 4            -- posições livres que sempre sobram ao receber a
 local TITULO_COLETA = "mochila cheia"
 local MAX_CARTAS = 2000      -- cartas recebidas por rodada, no máximo
 local LISTA_INTERVALO = 35   -- s entre leituras da lista de cartas (a do site fica 30 s em cache)
+local TENTATIVAS_LISTA = 3   -- 30/11: lista indisponível (request_failed): pede de novo antes de desistir
 local ANEXOS_POR_CARTA = 5   -- posições de anexo de uma carta (tipo 1..5 do pacote 113)
 -- Fusão no Ferreiro (26/11, pedido do usuário): antes de mandar, junta 4 itens iguais e funde
 -- (4 Anel de Chamas+1 = 1 +2; 4 +2 = 1 +3...), como ele faz à mão. Mesmo caminho do cliente
@@ -192,6 +193,7 @@ function Correio:iniciar(o)
     self.coletadas, self.cartas_ok, self.recebidos, self.cartas_recebidas = {}, {}, {}, 0
     self.livres_antes, self.coleta_ciclos = nil, 0
     self.fila_cartas, self.lista_lida_em = nil, nil
+    self.lista_falhas, self.lista_desistiu = 0, false
     self.fz, self.fundidos, self.fusao_final, self.fusao_planejada = nil, {}, false, false
     self.fusoes_falhas = {}
     self.fusao_pular, self.fusao_desistiu = {}, false
@@ -662,16 +664,22 @@ end
 -- Pedir a lista a cada tick, com centenas de cartas, enchia a memória da máquina (21/11).
 function Correio:lerLista()
     if self.lista_lida_em and agora() - self.lista_lida_em < LISTA_INTERVALO then return "espera" end
+    if self.lista_desistiu then return "erro" end
     local ok, cartas, motivo = pcall(mail.list)
-    if not ok then
-        table.insert(self.historico, "lista de cartas falhou")
+    if ok and motivo == "pending" then return "espera" end
+    if not ok or (motivo and motivo ~= "") then
+        -- Falha passageira (fakeddt1 e Santorini, 30/11): tenta de novo daqui a LISTA_INTERVALO. Na
+        -- última, desiste de vez (a passada da fusão não pede de novo).
+        self.lista_falhas = (self.lista_falhas or 0) + 1
+        if self.lista_falhas < TENTATIVAS_LISTA then
+            self.lista_lida_em = agora()
+            return "espera"
+        end
+        self.lista_desistiu = true
+        table.insert(self.historico, ok and ("lista de cartas indisponível: " .. tostring(motivo)) or "lista de cartas falhou")
         return "erro"
     end
-    if motivo == "pending" then return "espera" end
-    if motivo and motivo ~= "" then
-        table.insert(self.historico, "lista de cartas indisponível: " .. tostring(motivo))
-        return "erro"
-    end
+    self.lista_falhas = 0
     local fila = {}
     for _, c in ipairs(cartas or {}) do
         if string.find(minusculo(c.title), TITULO_COLETA, 1, true) and c.attachments and #c.attachments > 0

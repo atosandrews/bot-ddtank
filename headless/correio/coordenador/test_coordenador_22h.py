@@ -14,7 +14,7 @@ c.log = lambda texto: None  # silencia o log nos testes
 TOTAL = sum(len(ps) for _, ps in c.BOTS)
 N0 = len(c.BOTS[0][1])              # contas do 1º bot (Pintinho)
 N1 = N0 + len(c.BOTS[1][1])         # até o fim do 2º bot (Formigueiro)
-PINTINHO, FORMIGUEIRO, OLIMPIADAS = (ps for _, ps in c.BOTS)
+PINTINHO, FORMIGUEIRO, OLIMPIADAS, OLIMPIADAS2 = (ps for _, ps in c.BOTS)
 
 
 class Relogio:
@@ -34,7 +34,8 @@ class FlyFalso:
 
     def __init__(self, relogio, lutas_ate=None, preparo=60, duracao=60, offline=()):
         self.r = relogio
-        self.lutas_ate = lutas_ate or {"ddbot-formigueiro": 120, "ddbot-pintinho": 400, "ddbot-olimpiadas": 200}
+        self.lutas_ate = lutas_ate or {"ddbot-formigueiro": 120, "ddbot-pintinho": 400, "ddbot-olimpiadas": 200,
+                                        "ddbot-olimpiadas2": 200}
         self.preparo, self.duracao = preparo, duracao
         self.chamadas = []
         self.iniciado, self.mandou = {}, {}
@@ -92,12 +93,18 @@ class TesteRodada(unittest.TestCase):
         fly = FlyFalso(r)
         rodar(fly, r)
         inicios = [ch for ch in fly.chamadas if ch[2] == "iniciar"]
-        # Todas as contas se preparam de uma vez, no começo.
         self.assertEqual(len(inicios), TOTAL)
-        self.assertTrue(all(ch[0] == 0 for ch in inicios))
+        self.assertTrue(all(ch[0] == 0 for ch in inicios if ch[1] == c.BOTS[0][0]))
         self.assertTrue(all(ch[4] == "0" for ch in inicios), "valendo deve passar simular=0")
         mandar = [(ch[0], ch[1], int(ch[3])) for ch in fly.chamadas if ch[2] == "mandar"]
         self.assertEqual([m[2] for m in mandar], [p for _, ps in c.BOTS for p in ps])
+        # Cada bot só para de farmar e se prepara quando a última conta do anterior começa a mandar.
+        n = 0
+        for (ant, ps), (app, _) in zip(c.BOTS, c.BOTS[1:]):
+            n += len(ps)
+            t = mandar[n - 1][0]
+            self.assertTrue(all(ch[0] == t for ch in inicios if ch[1] == app))
+            self.assertEqual(min(ch[0] for ch in fly.chamadas if ch[1] == app and ch[2] == "pausar"), t)
         # Uma conta só manda depois da anterior concluir.
         for a, b in zip(mandar, mandar[1:]):
             self.assertGreaterEqual(b[0] - a[0], fly.duracao)
@@ -125,7 +132,26 @@ class TesteRodada(unittest.TestCase):
         lib = {ch[1]: ch[0] for ch in fly.chamadas if ch[2] == "liberar"}
         # 24/11: o Pintinho (lutas mais longas) vai primeiro, então a fila toda leva uns minutos a mais.
         self.assertLessEqual(lib[c.BOTS[0][0]] / 60, 13)
-        self.assertLessEqual(max(lib.values()) / 60, 26)
+        self.assertLessEqual(max(lib.values()) / 60, 40)
+        # Farm parado de cada bot depois do 1º: preparo + a vez dele, não a fila inteira.
+        for app, _ in c.BOTS[1:]:
+            parou = min(ch[0] for ch in fly.chamadas if ch[1] == app and ch[2] == "pausar")
+            self.assertLessEqual((lib[app] - parou) / 60, 13)
+
+    def test_bot_sem_nenhuma_conta_nao_trava_os_seguintes(self):
+        r = Relogio()
+        fly = FlyFalso(r, offline=FORMIGUEIRO)
+        rodar(fly, r)
+        self.assertEqual(len(fly.mandou), TOTAL - len(FORMIGUEIRO))
+        self.assertEqual({ch[1] for ch in fly.chamadas if ch[2] == "liberar"}, {a for a, _ in c.BOTS})
+
+    def test_ultima_conta_que_nao_manda_ainda_prepara_o_proximo(self):
+        r = Relogio()
+        fly = FlyFalso(r)
+        original = fly.remoto
+        fly.remoto = lambda app, op, *a: {} if op == "mandar" and a[0] == PINTINHO[-1] else original(app, op, *a)
+        rodar(fly, r)
+        self.assertEqual(len(fly.mandou), TOTAL - 1)
 
     def test_relatorio(self):
         r = Relogio()
@@ -147,7 +173,7 @@ class TesteRodada(unittest.TestCase):
         fly = FlyFalso(r, duracao=10 ** 9)
         rodar(fly, r)
         self.assertEqual(sum(1 for ch in fly.chamadas if ch[2] == "parar"), TOTAL)
-        self.assertEqual(len({ch[1] for ch in fly.chamadas if ch[2] == "liberar"}), 3)
+        self.assertEqual(len({ch[1] for ch in fly.chamadas if ch[2] == "liberar"}), len(c.BOTS))
 
     def test_erro_no_meio_libera_o_farm(self):
         r = Relogio()
@@ -161,7 +187,9 @@ class TesteRodada(unittest.TestCase):
         fly.remoto = quebra
         with self.assertRaises(RuntimeError):
             c.Rodada(fly, dormir=r.dormir, relogio=r).executar()
-        self.assertEqual({ch[1] for ch in fly.chamadas if ch[2] == "liberar"}, {a for a, _ in c.BOTS})
+        # Os outros bots nem chegaram a ser pausados; todo bot pausado volta.
+        pausados = {ch[1] for ch in fly.chamadas if ch[2] == "pausar"}
+        self.assertEqual({ch[1] for ch in fly.chamadas if ch[2] == "liberar"}, pausados)
 
     def test_sem_voltar_deixa_farm_parado(self):
         r = Relogio()
@@ -169,7 +197,7 @@ class TesteRodada(unittest.TestCase):
         rodar(fly, r, voltar=False)
         self.assertNotIn("liberar", {ch[2] for ch in fly.chamadas})
         self.assertEqual(len(fly.mandou), TOTAL)
-        self.assertEqual(len([ch for ch in fly.chamadas if ch[2:] == ("pausar", "5400")]), 3)
+        self.assertEqual(len([ch for ch in fly.chamadas if ch[2:] == ("pausar", "5400")]), len(c.BOTS))
 
     def test_simulacao_nao_pausa(self):
         r = Relogio()

@@ -1,10 +1,11 @@
 """Coordenador do correio (app ddbot-correio no Fly). Todo dia às 22h (Brasília):
 
-1. pausa o farm de todas as contas (cada uma termina a luta atual e não começa outra);
-2. todas as contas vendem as pérolas e arrumam a mochila ao mesmo tempo (sem cartas);
-3. Pintinho (24/11: primeiro): uma conta por vez manda as cartas (1 por segundo) e volta a farmar;
-4. 2 minutos; Formigueiro do mesmo jeito e volta a farmar; 2 minutos; Olimpíadas e volta a farmar;
-5. no fim escreve no log um RELATÓRIO por conta (vendido, enviado, retirado do Caldeirão, avisos).
+1. Pintinho (24/11: primeiro): pausa o farm (cada conta termina a luta atual), as contas vendem e
+   arrumam juntas, uma por vez manda as cartas (1 por segundo) e o bot volta a farmar;
+2. 2 minutos; Formigueiro do mesmo jeito; 2 minutos; Olimpíadas; 2 minutos; Olimpíadas 2.
+   30/11: cada bot só pausa quando a ÚLTIMA conta do bot anterior começa a mandar; até lá segue
+   farmando (antes os últimos bots ficavam mais de 1 h parados esperando a vez);
+3. no fim escreve no log um RELATÓRIO por conta (vendido, enviado, retirado do Caldeirão, avisos).
 
 Comanda os bots por `fly ssh console` (token FLY_API_TOKEN, secret deste app). O script
 remoto.py vai pelo stdin e fala com o relay de cada bot. A senha da mochila nunca sai das
@@ -48,6 +49,7 @@ BOTS = [
     ("ddbot-pintinho", [14065, 116432, 116433, 30025]),
     ("ddbot-formigueiro", [80728, 109945, 13719, 80711]),
     ("ddbot-olimpiadas", [38878, 6203, 25910, 127760]),
+    ("ddbot-olimpiadas2", [9572, 103558, 103559, 103647]),
 ]
 FIM = {"concluido", "erro", "parado"}
 
@@ -98,9 +100,9 @@ def campos(estado):
 
 
 class Rodada:
-    """Rodada rápida: todas as contas vendem e arrumam juntas (cada uma depois da sua luta);
-    as cartas saem em fila (Formigueiro, 2 min, Pintinho, 2 min, Olimpíadas), uma conta por vez;
-    cada bot volta a farmar assim que termina a vez dele."""
+    """Um bot por vez, na ordem de BOTS: pausa, as contas dele vendem e arrumam juntas (cada uma depois
+    da sua luta) e mandam as cartas uma por vez; cada bot volta a farmar assim que termina a vez dele.
+    O próximo bot só é pausado e preparado quando a última conta do atual começa a mandar."""
 
     def __init__(self, fly, simular=False, dormir=time.sleep, relogio=time.monotonic, voltar=True):
         self.fly, self.simular, self.dormir, self.relogio = fly, simular, dormir, relogio
@@ -152,19 +154,19 @@ class Rodada:
             # O pedido pode ter chegado e só a resposta se perdeu: não deixa a conta presa no preparo.
             self.fly.remoto(app, "parar", pid)
 
-    def preparar_todos(self):
-        """Dispara vender + arrumar em todas as contas (cada uma espera a sua luta acabar)."""
-        iniciadas = {}
-        for app, contas in BOTS:
-            iniciadas[app] = []
-            for pid in contas:
-                r = self.fly.remoto(app, "iniciar", pid, 1 if self.simular else 0, 1)
-                resposta = str(r.get(str(pid), "sem resposta"))
-                if resposta.startswith("iniciado"):
-                    iniciadas[app].append(pid)
-                else:
-                    log(f"{app} {pid}: não preparou ({resposta})")
-                    self.nao_iniciou(app, pid, resposta)
+    def preparar(self, app, contas):
+        """Pausa o bot e dispara vender + arrumar nas contas dele (cada uma espera a sua luta acabar)."""
+        self.pausados.append(app)
+        self.pausar(forcar=True)
+        iniciadas = []
+        for pid in contas:
+            r = self.fly.remoto(app, "iniciar", pid, 1 if self.simular else 0, 1)
+            resposta = str(r.get(str(pid), "sem resposta"))
+            if resposta.startswith("iniciado"):
+                iniciadas.append(pid)
+            else:
+                log(f"{app} {pid}: não preparou ({resposta})")
+                self.nao_iniciou(app, pid, resposta)
         return iniciadas
 
     def esperar_prontas(self, app, contas):
@@ -178,8 +180,11 @@ class Rodada:
             self.pausar()
         log(f"{app}: {len(faltam)} conta(s) não ficaram prontas a tempo")
 
-    def mandar(self, app, pid):
+    def mandar(self, app, pid, ao_mandar=None):
+        """ao_mandar: chamado uma vez, logo depois do pedido (prepara o próximo bot enquanto esta manda)."""
         r = str(self.fly.remoto(app, "mandar", pid).get(str(pid), "sem resposta"))
+        if ao_mandar:
+            ao_mandar()
         if r != "mandando":
             log(f"{app} {pid}: não mandou ({r})")
             return
@@ -205,18 +210,26 @@ class Rodada:
     def executar(self):
         log("rodada do correio começou" + (" (simulação)" if self.simular else ""))
         inicio = self.relogio()
-        self.pausados = [app for app, _ in BOTS]
+        self.pausados = []
         try:
-            self.pausar(forcar=True)
-            iniciadas = self.preparar_todos()
+            iniciadas = {BOTS[0][0]: self.preparar(*BOTS[0])}
             for i, (app, contas) in enumerate(BOTS):
                 if i > 0:
                     log(f"pausa de {PAUSA_ENTRE_BOTS} s antes de {app}")
                     self.esperar(PAUSA_ENTRE_BOTS)
+                proximo = BOTS[i + 1] if i + 1 < len(BOTS) else None
+
+                def preparar_proximo():
+                    if proximo and proximo[0] not in iniciadas:
+                        iniciadas[proximo[0]] = []   # nunca prepara duas vezes
+                        iniciadas[proximo[0]] = self.preparar(*proximo)
+
                 prontas = iniciadas.get(app, [])
+                if not prontas:
+                    preparar_proximo()
                 self.esperar_prontas(app, prontas)
                 for pid in prontas:
-                    self.mandar(app, pid)
+                    self.mandar(app, pid, preparar_proximo if pid == prontas[-1] else None)
                     self.anotar(app, pid)
                     # Erro, item da lista na mochila ou não terminou: entra nas novas tentativas.
                     estado = self.estados(app).get(str(pid), {})
