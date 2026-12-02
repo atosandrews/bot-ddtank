@@ -53,8 +53,10 @@ function M.new(options)
         -- Estágio 2: "plant" não pode ser atingida pelo tiro comum; o Dom de anjo (arma secundária, projétil 64, 110 de
         -- energia, volta depois de 2 turnos) a cura. Voo: pousa na frente dela, do lado dos mobs. O voo cai 120-250 px antes
         -- do ponto mirado (Pintinho), por isso mira "fly_ahead" px adiante: calibrar no jogo.
+        -- 02/12 (usuário): mob entre a conta e a planta pega o Dom. O pouso fica antes do mob mais perto da planta
+        -- ("mob_gap" px dele) e nunca colado nela ("plant_gap" px ou mais); sem espaço, pousa do outro lado da planta.
         plant_maps = {["1123"] = {plant = "Ervilha", enemy = "Airan", projectile = 64, energy = 110, cooldown = 2,
-            confirm = 2.5, fly_ahead = 240, fly_energy = 150}},
+            confirm = 2.5, fly_ahead = 240, fly_energy = 150, plant_gap = 100, mob_gap = 80}},
         -- Estágio 3: os dois irmãos têm de morrer na mesma rodada das 4 contas.
         brother_maps = {["1124"] = {pattern = "Xam", sure = 0.8}},
         fly_maps = {},
@@ -1214,27 +1216,91 @@ function M.new(options)
         return nil
     end
 
-    -- Estágio 2 (usuário, 01/12): com o Airam roxo vivo, bate nele (devolve false: segue o ataque comum). Morto: Dom de anjo
-    -- na Ervilha sempre que recarregar; recarregando, voa uma vez para a frente dela e depois só passa a vez.
+    -- Pouso do voo do estágio 2: do lado do mob mais perto da planta, antes dele ("mob_gap" px) e a "plant_gap" px ou
+    -- mais da planta; sem esse espaço, do outro lado da planta, com a mesma regra. Sem lugar: nil.
+    local function plant_landing(plant_x, mob_xs, width, rules)
+        local near = {}
+        for _, x in ipairs(mob_xs) do
+            local side = x > plant_x and 1 or -1
+            local d = math.abs(x - plant_x)
+            if not near[side] or d < near[side] then near[side] = d end
+        end
+        local front = nil
+        for _, side in ipairs({-1, 1}) do
+            if near[side] and (not front or near[side] < near[front]) then front = side end
+        end
+        if not front then return nil end
+        for _, side in ipairs({front, -front}) do
+            local d = rules.fly_ahead
+            if near[side] then d = math.min(d, near[side] - rules.mob_gap) end
+            local x = math.max(40, math.min(width - 40, plant_x + side * d))
+            if math.abs(x - plant_x) >= rules.plant_gap then return x, front end
+        end
+        return nil
+    end
+
+    -- Estágio 2 (usuário, 01/12 e 02/12): com o Airam roxo vivo, bate nele (devolve false: segue o ataque comum). Morto:
+    -- só Dom de anjo na Ervilha, sempre que recarregar; nunca ataca os mobs. Recarregando, voa uma vez para a frente dela.
+    -- Mob entre a conta e a planta pega o Dom: aí voa de novo para antes do mob, mesmo com o Dom pronto.
     function plant_turn(self, fight_state, key, rules)
         local map = tostring(fight_state.map_id)
         local turn = state.my_turns[map] or 0
         if state.deputy_sent ~= key and state.plant_fly ~= key and enemy_named(rules.enemy) then return false end
         if state.fired_turn == key or state.passed_turn == key then return true end
         local plant, plant_x = nil, nil
-        local mobs, mob_x = 0, 0
+        local mob_xs = {}
         for _, actor in ipairs(fight_state.actors) do
             local hp = actor.pending_hp
             if hp == nil then hp = actor.hp end
             local p = actor.destination or actor.position
             if p and actor.alive ~= false and hp and hp > 0 and not actor.player_id then
                 if name_rank(actor.name, {rules.plant}) then plant, plant_x = actor, p
-                else mobs, mob_x = mobs + 1, mob_x + p.x end
+                else mob_xs[#mob_xs + 1] = p.x end
             end
         end
         if not plant then return pass_turn(key, "Waiting for the plant") end
         local energy = self.energy or self.max_energy or 0
         local ready = not state.deputy_turn or turn - state.deputy_turn >= rules.cooldown
+        local stage = fight_state.generation .. ":" .. map
+        local blocked = false
+        for _, x in ipairs(mob_xs) do
+            if (x - self.position.x) * (x - plant_x.x) < 0 then blocked = true end
+        end
+        local controls = self.controls or {}
+        local can_fly = (state.plant_fly == key or energy >= rules.fly_energy) and controls.known and controls.right_prop_enabled
+            and not controls.lock_right_prop and not controls.lock_state and not controls.frozen
+        local land = state.plant_land and state.plant_land.key == key and state.plant_land.x or nil
+        local front = nil
+        if not land and state.plant_fly ~= key then
+            land, front = plant_landing(plant_x.x, mob_xs, catalog.map({id = fight_state.map_id}).width, rules)
+        end
+        local protecting = front and (self.position.x - plant_x.x) * front > 0
+        local fly_now = state.plant_fly == key
+        if not fly_now and land and can_fly and state.deputy_sent ~= key then
+            fly_now = blocked or (state.plant_flown ~= stage and not protecting and not (ready and energy >= rules.energy))
+        end
+        if blocked and not fly_now then state.deputy_note = "mob between me and the plant at turn " .. turn end
+        if fly_now then
+            if state.fly_prop_sent == "failed" then return pass_turn(key, "Fly prop was refused") end
+            if not state.fly_prop_sent then
+                send(fight.use_prop, {bag_type = 1, place = -1, template_id = config.fly_prop})
+                state.fly_prop_sent = key
+                state.fly_action = state.last_action
+                state.plant_fly = key
+                state.plant_land = {key = key, x = land}
+                state.reason = "Flying: fly prop requested"
+                return true
+            end
+            local land_x = state.plant_land and state.plant_land.x or land
+            local hit = terrain.trace({map_id = fight_state.map_id, x = land_x, y = 0, to_x = land_x, to_y = 2000})
+            state.plant_flown = stage
+            local solution = hit.hit and heal_aim(self, {id = -1, position = {x = land_x, y = math.floor(hit.y)}}, fight_state, config.fly_projectile)
+            if not solution then return pass_turn(key, "No fly trajectory") end
+            state.fly_note = string.format("plant fly from x=%d to x=%d (plant %d)%s", self.position.x, land_x, plant_x.x,
+                blocked and " blocked" or "")
+            state.reason = "Flying in front of the plant"
+            return fire(key, solution, "plant_fly")
+        end
         if state.deputy_sent == key or (ready and energy >= rules.energy and state.deputy_failed ~= key) then
             if state.deputy_sent ~= key then
                 -- Só usa com trajetória calculada: sem ela, guarda o Dom para o próximo turno.
@@ -1264,32 +1330,6 @@ function M.new(options)
             state.deputy_turn = turn
             state.reason = "Healing the plant"
             return fire(key, solution, "angel")
-        end
-        -- Recarregando: voa para a frente da planta (do lado dos mobs), uma vez no estágio.
-        local side = -1
-        if mobs > 0 and mob_x / mobs > plant_x.x then side = 1 end
-        local protecting = (self.position.x - plant_x.x) * side > 0
-        local controls = self.controls or {}
-        if state.plant_flown ~= fight_state.generation .. ":" .. map and not protecting and mobs > 0
-            and (state.plant_fly == key or energy >= rules.fly_energy) and controls.known and controls.right_prop_enabled
-            and not controls.lock_right_prop and not controls.lock_state and not controls.frozen then
-            if state.fly_prop_sent == "failed" then return pass_turn(key, "Fly prop was refused") end
-            if not state.fly_prop_sent then
-                send(fight.use_prop, {bag_type = 1, place = -1, template_id = config.fly_prop})
-                state.fly_prop_sent = key
-                state.fly_action = state.last_action
-                state.plant_fly = key
-                state.reason = "Flying: fly prop requested"
-                return true
-            end
-            local land_x = math.max(40, math.min(catalog.map({id = fight_state.map_id}).width - 40, plant_x.x + side * rules.fly_ahead))
-            local hit = terrain.trace({map_id = fight_state.map_id, x = land_x, y = 0, to_x = land_x, to_y = 2000})
-            state.plant_flown = fight_state.generation .. ":" .. map
-            local solution = hit.hit and heal_aim(self, {id = -1, position = {x = land_x, y = math.floor(hit.y)}}, fight_state, config.fly_projectile)
-            if not solution then return pass_turn(key, "No fly trajectory") end
-            state.fly_note = string.format("plant fly from x=%d to x=%d (plant %d)", self.position.x, land_x, plant_x.x)
-            state.reason = "Flying in front of the plant"
-            return fire(key, solution, "plant_fly")
         end
         return pass_turn(key, "Angel weapon is recharging")
     end

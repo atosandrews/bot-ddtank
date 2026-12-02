@@ -19,7 +19,8 @@ const luaTribo = `
 		return {["7000"] = {id = 7000, min_angle = 10, max_angle = 70, common = 1, special = 3, added_damage = 1, multi = 1}}
 	end
 	package.preload["rewards"] = function()
-		return {new = function() return {complete = true, observe = function() end, step = function() return true end} end}
+		return {new = function() return {complete = true, observe = function() end, step = function() return true end,
+			status = function() return {} end} end}
 	end
 	RELOGIO, CMD, ULTIMO = 100, {}, 0
 	local function comando(nome, depois)
@@ -359,6 +360,53 @@ func TestTriboErvilhaDomDepoisVoaDepoisPassaDepoisDom(t *testing.T) {
 	}
 	if s := turno(); s != "passa" {
 		t.Fatal("4º turno devia passar: " + s)
+	}
+}
+
+func notaDoVoo(t *testing.T, L *lua.LState) string {
+	t.Helper()
+	if err := L.DoString(`NOTA = tostring(tribo_status().fly_note)`); err != nil {
+		t.Fatal(err)
+	}
+	return L.GetGlobal("NOTA").String()
+}
+
+// 02/12 (usuário): mob entre a conta e a planta pega o Dom. Com o Dom pronto, voa antes; o mob está colado na planta
+// (100 px), então pousa do outro lado dela, a 240 px.
+func TestTriboErvilhaMobNaFrenteVoaAntesDoDom(t *testing.T) {
+	saida, L := jogarTribo(t, ervilha+`MORTO(); POR(MOB, 1100)`)
+	if strings.Contains(saida, "dom") || !strings.HasPrefix(saida, "item10016") || !strings.Contains(saida, "tiro") {
+		t.Fatal(saida)
+	}
+	if nota := notaDoVoo(t, L); !strings.Contains(nota, "to x=760 ") || !strings.Contains(nota, "blocked") {
+		t.Fatal(nota)
+	}
+}
+
+// Pouso antes do mob mais perto da planta (80 px dele), nunca colado nela.
+func TestTriboErvilhaPousoAntesDoMob(t *testing.T) {
+	saida, L := jogarTribo(t, ervilha+`MORTO(); POR(EU, 300); POR(MOB, 1300)`)
+	if !strings.HasPrefix(saida, "dom") {
+		t.Fatal("1º turno devia ser Dom: " + saida)
+	}
+	if err := L.DoString(`OUTRO_TURNO(); SAIDA = JOGAR()`); err != nil {
+		t.Fatal(err)
+	}
+	if s := L.GetGlobal("SAIDA").String(); !strings.HasPrefix(s, "item10016") {
+		t.Fatal("2º turno devia voar: " + s)
+	}
+	if nota := notaDoVoo(t, L); !strings.Contains(nota, "to x=1220 ") {
+		t.Fatal(nota)
+	}
+}
+
+// Mobs colados dos dois lados: não há onde pousar sem ficar colado na planta, então não voa.
+func TestTriboErvilhaSemLugarNaoVoa(t *testing.T) {
+	saida, _ := jogarTribo(t, ervilha+`MORTO(); POR(MOB, 1050)
+		OUTRO_MOB = {id = 44, name = "Arauna", team = 2, hp = 3000, max_hp = 3000, alive = true}
+		POR(OUTRO_MOB, 950); ATORES[6] = OUTRO_MOB`)
+	if strings.Contains(saida, "item10016") {
+		t.Fatal(saida)
 	}
 }
 
