@@ -616,7 +616,9 @@ troca('''    local function on_packet(packet)
     end
 
     local function observe_deputy(packet)
-        if packet.code ~= 91 or type(packet.fields) ~= "table" or not state.deputy_sent then return end
+        -- Só o servidor confirma o Dom (o pacote 91 que o próprio cliente manda não vale; achado do Codex, 02/12).
+        if packet.direction ~= "ServerToClient" or packet.code ~= 91
+            or type(packet.fields) ~= "table" or not state.deputy_sent then return end
         local rules = config.plant_maps[tostring(fight.state().map_id)]
         local me = fight.self()
         if not rules or not me then return end
