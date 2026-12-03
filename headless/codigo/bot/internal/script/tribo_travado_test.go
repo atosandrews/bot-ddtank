@@ -12,7 +12,12 @@ const travados = `MAPA = 1122; CHEFE.hp = 0; CHEFE.alive = false; POR(EU, 250)
 	PERTO = {id = 21, name = "Aruan", team = 2, hp = 3464, max_hp = 20000, alive = true}
 	LONGE = {id = 22, name = "Airan", team = 2, hp = 15000, max_hp = 15000, alive = true}
 	POR(PERTO, 700); POR(LONGE, 1300); ATORES[#ATORES + 1] = PERTO; ATORES[#ATORES + 1] = LONGE
-	function TURNO() REVISAO = REVISAO + 1; CMD = {}; JOGAR(); return tribo_status().target_id end`
+	function TURNO()
+		REVISAO = REVISAO + 1; CMD = {}; JOGAR()
+		local alvo = tribo_status().target_id
+		if alvo == 22 then LONGE.hp = LONGE.hp - 1000 end   -- o vivo perde vida quando leva tiro
+		return alvo
+	end`
 
 func alvosTribo(t *testing.T, L *lua.LState, codigo string) []int {
 	t.Helper()
@@ -30,8 +35,8 @@ func TestTriboEstagio1PulaInimigoQueNaoPerdeVida(t *testing.T) {
 		t.Fatal(saida)
 	}
 	alvos := alvosTribo(t, L, `ALVOS[1] = tribo_status().target_id; for i = 2, 4 do ALVOS[i] = TURNO() end`)
-	// 2 tiros no mais perto sem a vida mudar; depois vai no outro.
-	if alvos[0] != 21 || alvos[1] != 21 || alvos[2] != 22 || alvos[3] != 22 {
+	// 1 tiro no mais perto sem a vida mudar; depois vai no outro.
+	if alvos[0] != 21 || alvos[1] != 22 || alvos[2] != 22 || alvos[3] != 22 {
 		t.Fatalf("alvos %v", alvos)
 	}
 	if note := L.GetGlobal("tribo_status"); note == lua.LNil {
@@ -53,9 +58,9 @@ func TestTriboEstagio1InimigoQuePerdeVidaNaoEPulado(t *testing.T) {
 // Um que nasce no lugar (vida cheia, mesmo id) conta do zero.
 func TestTriboEstagio1NasceuOutroContaDoZero(t *testing.T) {
 	_, L := jogarTribo(t, travados)
-	alvos := alvosTribo(t, L, `ALVOS[1] = tribo_status().target_id; ALVOS[2] = TURNO()
-		PERTO.hp = 20000; ALVOS[3] = TURNO(); ALVOS[4] = TURNO(); ALVOS[5] = TURNO()`)
-	if alvos[2] != 21 || alvos[3] != 21 || alvos[4] != 22 {
+	alvos := alvosTribo(t, L, `ALVOS[1] = tribo_status().target_id
+		PERTO.hp = 20000; ALVOS[2] = TURNO(); ALVOS[3] = TURNO()`)
+	if alvos[0] != 21 || alvos[1] != 21 || alvos[2] != 22 {
 		t.Fatalf("alvos %v", alvos)
 	}
 }
@@ -94,6 +99,18 @@ func TestTriboTiroForaDeOrdemVidaNovaValeOServidor(t *testing.T) {
 	_, L := jogarTribo(t, travados)
 	alvos := alvosTribo(t, L, tiroForaDeOrdem+`; PERTO.pending_hp = 4000; ALVOS[1] = TURNO()`)
 	if alvos[0] != 21 {
+		t.Fatalf("alvos %v", alvos)
+	}
+}
+
+// Errou o vivo uma vez e o morto-vivo também não perde vida: empate (1 tiro sem efeito cada) vai no mais perto, e logo
+// depois o morto-vivo tem mais tiros sem efeito e a conta volta no vivo; nunca fica presa no morto.
+func TestTriboEstagio1ErrouOVivoNaoFicaNoMorto(t *testing.T) {
+	_, L := jogarTribo(t, travados)
+	alvos := alvosTribo(t, L, `ALVOS[1] = tribo_status().target_id
+		REVISAO = REVISAO + 1; CMD = {}; JOGAR(); ALVOS[2] = tribo_status().target_id  -- errou o 22 (vida igual)
+		ALVOS[3] = TURNO(); ALVOS[4] = TURNO()`)
+	if alvos[0] != 21 || alvos[1] != 22 || alvos[2] != 21 || alvos[3] != 22 {
 		t.Fatalf("alvos %v", alvos)
 	}
 }

@@ -116,7 +116,9 @@ function M.new(options)
         -- 03/12: no estágio 1 sobravam inimigos que não perdiam mais vida (mesmo id, mesma vida, parados) e as contas
         -- gastavam ~20 turnos neles. Depois de "unhurt_skip" tiros mirados neles sem a vida mudar, saem da lista
         -- (se não sobrar outro, continuam). Um que nasce tem id novo ou vida diferente e conta do zero.
-        unhurt_skip = {["1122"] = 2},
+        -- 03/12 (medido): com 2 o estágio 1 caiu para ~3,5 min; 1 basta, porque um vivo pulado por engano só fica para
+        -- depois dos outros (sozinho, volta a ser alvo).
+        unhurt_skip = {["1122"] = 1},
         close_kill = {},
         -- Aliado até "ally_overlap" px: mesmo ponto, o tiro não o acerta (usuário). Mais longe: a trajetória não pode passar
         -- a menos de "ally_radius" px dele antes do alvo.
@@ -1033,11 +1035,20 @@ function M.new(options)
 
         local unhurt = config.unhurt_skip[tostring(fight_state.map_id)]
         if unhurt and state.unhurt and state.unhurt.map == tostring(fight_state.map_id) then
-            local rest, stuck = {}, {}
+            -- Tiros desta conta sem a vida mudar. Fica com quem tem menos: um vivo que errei uma vez não perde para o
+            -- morto-vivo mais perto (os dois "sem dano" → vai no que tem menos tiros sem efeito).
+            local least = nil
             for _, c in ipairs(candidates) do
                 local w = state.unhurt.ids[tostring(c.id)]
-                if w and w.hp == c.hp and w.misses + 1 >= unhurt then stuck[#stuck + 1] = c else rest[#rest + 1] = c end
+                c.unhurt = (w and w.hp == c.hp) and (w.misses + 1) or 0
+                if c.unhurt < unhurt then c.unhurt = 0 end
+                if not least or c.unhurt < least then least = c.unhurt end
             end
+            local rest, stuck = {}, {}
+            for _, c in ipairs(candidates) do
+                if c.unhurt > least then stuck[#stuck + 1] = c else rest[#rest + 1] = c end
+            end
+            state.unhurt_note = nil
             if #stuck > 0 and #rest > 0 then
                 local ids = {}
                 for _, c in ipairs(stuck) do ids[#ids + 1] = string.format("%s(%s)", tostring(c.id), tostring(c.hp)) end
