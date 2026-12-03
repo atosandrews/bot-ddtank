@@ -369,22 +369,28 @@ func projectShot(state *fight.State, f *fields) {
 			f.err = p.err
 		}
 	}
+	// Ataque do pet no mesmo tiro também é dano: antes era aplicado por último, por cima do projétil que matou
+	// (03/12, Tribo: pet deixou o inimigo em 2044 e o projétil em -3374; ele ficou "vivo" com 2044).
+	for _, row := range f.list("pet_targets") {
+		target := &fields{data: row}
+		id, hp := target.integer("target_id"), target.integer("hp")
+		if target.err != nil {
+			f.err = target.err
+			continue
+		}
+		r, seen := results[id]
+		if !seen {
+			results[id] = &result{hp: hp}
+			order = append(order, id)
+		} else if !r.cured && hp < r.hp {
+			r.hp = hp
+		}
+	}
+
 	for _, id := range order {
 		actor := state.Actors[id]
 		actor.ID = id
 		actor.PendingHP = value.Of(results[id].hp)
 		state.Actors[id] = actor
-	}
-
-	for _, row := range f.list("pet_targets") {
-		target := &fields{data: row}
-		id := target.integer("target_id")
-		actor := state.Actors[id]
-		actor.ID = id
-		actor.PendingHP = value.Of(target.integer("hp"))
-		state.Actors[id] = actor
-		if target.err != nil {
-			f.err = target.err
-		}
 	}
 }

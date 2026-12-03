@@ -128,8 +128,22 @@ func TestTriboGravadorDePacotes(t *testing.T) {
 		t.Fatal(err)
 	}
 	a, b, c := L.GetGlobal("A").String(), L.GetGlobal("B").String(), L.GetGlobal("C").String()
-	if !strings.Contains(a, "sub=2") || !strings.Contains(a, "target_id=21") || !strings.Contains(a, "st=unsupported") ||
+	if !strings.Contains(a, "sub=2") || !strings.Contains(a, "/21/") || !strings.Contains(a, "| VISTO ") || !strings.Contains(a, " 21:") || !strings.Contains(a, "st=unsupported") ||
 		strings.HasPrefix(b, "1 ") || !strings.HasPrefix(a, "1 ") || c != "" {
 		t.Fatalf("A=%q\nB=%q\nC=%q", a, b, c)
+	}
+}
+
+// 03/12, igual ao tiro gravado: o projétil mata o PERTO (21) e o pet deixa 3464 nele. O ddbot antigo fica com a do pet
+// (aplicada por último); o motor tem de ver o morto e mirar no LONGE.
+func TestTriboPetNaoRessuscitaOMorto(t *testing.T) {
+	_, L := jogarTribo(t, travados)
+	alvos := alvosTribo(t, L, `
+	MOTOR.on_packet({direction = "ServerToClient", status = "decoded", code = 91, fields = {subcommand = 2, projectiles = {
+		{actions = {{type = 5, target_id = 21, hp = -3374, time = 960}}},
+	}, pet_targets = {{target_id = 21, hp = 3464, damage = 3159}}}})
+	PERTO.pending_hp = 3464; ALVOS[1] = TURNO(); ALVOS[2] = TURNO()`)
+	if alvos[0] != 22 || alvos[1] != 22 {
+		t.Fatalf("alvos %v", alvos)
 	}
 }

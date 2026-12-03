@@ -754,8 +754,19 @@ troca('''    require("data.projectiles")
                 end
             end
         end
+        -- Ataque do pet no mesmo tiro (03/12, gravado no estágio 1): o ddbot antigo aplica a vida do pet POR ÚLTIMO, por
+        -- cima do projétil que matou (pet deixou 7 em 2044 e o projétil em -3374). Pet também é dano: entra na menor vida.
         for _, t in ipairs(type(f.pet_targets) == "table" and f.pet_targets or {}) do
-            if type(t) == "table" and t.target_id then found[t.target_id] = nil; shot_hp.ids[t.target_id] = nil end
+            local id, hp = type(t) == "table" and t.target_id, type(t) == "table" and t.hp
+            if type(id) == "number" and type(hp) == "number" then
+                local r = found[id]
+                if not r then
+                    found[id] = {hp = hp, time = 0, cured = false, seen = hp}
+                else
+                    r.seen = hp
+                    if not r.cured and hp < r.hp then r.hp = hp end
+                end
+            end
         end
         for id, r in pairs(found) do shot_hp.ids[id] = {hp = r.hp, seen = r.seen} end
     end
@@ -794,9 +805,31 @@ troca("    local function on_packet(packet)\n", '''    local gravados, grav_seq 
         if sub == 241 then return end
         grav_seq = grav_seq + 1
         local corpo = packet.status == "decoded" and ser(f, 0) or ser(packet, 0)
+        if (sub == 2 or sub == 6) and packet.status == "decoded" then
+            -- tiro inteiro, compacto (o tridente passa de 2500 caracteres): tipo/alvo/vida de cada ação,
+            -- e depois a vida que o motor enxerga em cada inimigo (vida/pendente).
+            local ps = {}
+            for _, p in ipairs(f.projectiles or {}) do
+                local as = {}
+                for _, a in ipairs(p.actions or {}) do
+                    if a.target_id ~= nil then
+                        as[#as + 1] = tostring(a.type) .. "/" .. tostring(a.target_id) .. "/" .. tostring(a.hp)
+                    end
+                end
+                ps[#ps + 1] = "P" .. tostring(p.template_id) .. "[" .. table.concat(as, " ") .. "]"
+            end
+            local vis = {}
+            for _, a in ipairs(fight.state().actors or {}) do
+                if not a.player_id then
+                    vis[#vis + 1] = tostring(a.id) .. ":" .. tostring(a.hp) .. "/" .. tostring(a.pending_hp)
+                end
+            end
+            corpo = "living=" .. tostring(f.living_id) .. " pets=" .. ser(f.pet_targets, 0) .. " "
+                .. table.concat(ps, " ") .. " | VISTO " .. table.concat(vis, " ")
+        end
         gravados[#gravados + 1] = {grav_seq, string.format("%d %.2f g%s r%s st=%s sub=%s %s", grav_seq, session.now(),
-            tostring(s.generation), tostring(s.turn_revision), tostring(packet.status), tostring(sub), corpo):sub(1, 2500)}
-        if #gravados > 500 then table.remove(gravados, 1) end
+            tostring(s.generation), tostring(s.turn_revision), tostring(packet.status), tostring(sub), corpo):sub(1, 6000)}
+        if #gravados > 300 then table.remove(gravados, 1) end
     end
     function tribo_pacotes(desde)
         local out = {}

@@ -12,6 +12,11 @@ func acao(kind, alvo, hp, tempo int32) map[string]any {
 
 func aplicarTiro(t *testing.T, projeteis ...[]map[string]any) *game.Session {
 	t.Helper()
+	return aplicarTiroComPet(t, []map[string]any{}, projeteis...)
+}
+
+func aplicarTiroComPet(t *testing.T, pet []map[string]any, projeteis ...[]map[string]any) *game.Session {
+	t.Helper()
 	session := game.NewSession(1, false)
 	lista := []map[string]any{}
 	for _, acoes := range projeteis {
@@ -19,7 +24,7 @@ func aplicarTiro(t *testing.T, projeteis ...[]map[string]any) *game.Session {
 	}
 	fields := map[string]any{"subcommand": uint8(2), "wind_tenths": int32(0), "projectiles": lista,
 		"wind_display_flag": true, "wind_display_bytes": []int8{0, 0, 0},
-		"pet_targets": []map[string]any{}}
+		"pet_targets": pet}
 	if _, err := NewProjector(session).Apply("ServerToClient", Header{Code: 91}, Decoded{Status: "decoded", Fields: fields}); err != nil {
 		t.Fatal(err)
 	}
@@ -58,5 +63,22 @@ func TestTiroUmProjetil(t *testing.T) {
 	s := aplicarTiro(t, []map[string]any{acao(5, 3, 1500, 300), acao(5, 3, 700, 400), acao(2, 0, 0, 100)})
 	if got := *s.Snapshot().Fight.Actors[3].PendingHP; got != 700 {
 		t.Fatalf("vida = %d", got)
+	}
+}
+
+// 03/12, tiro gravado no estágio 1 da Tribo: o pet acertou 7 (2044) e 8 (3090) e os projéteis mataram os dois. O pet era
+// aplicado por último e os dois ficavam "vivos". Pet também é dano: vale a menor vida; alvo só do pet fica com a do pet.
+func TestTiroComPetNaoRessuscitaOMorto(t *testing.T) {
+	pet := []map[string]any{{"target_id": int32(4), "hp": int32(12406)}, {"target_id": int32(7), "hp": int32(2044)},
+		{"target_id": int32(8), "hp": int32(3090)}, {"target_id": int32(30), "hp": int32(800)}}
+	s := aplicarTiroComPet(t, pet,
+		[]map[string]any{acao(5, 4, 15565, 960), acao(5, 8, 4624, 960), acao(5, 9, -4813, 960)},
+		[]map[string]any{acao(5, 7, -3374, 960)},
+		[]map[string]any{acao(5, 4, 3271, 840), acao(5, 8, -2407, 840)})
+	a := s.Snapshot().Fight.Actors
+	for id, want := range map[int32]int32{4: 3271, 7: -3374, 8: -2407, 9: -4813, 30: 800} {
+		if a[id].PendingHP == nil || *a[id].PendingHP != want {
+			t.Fatalf("%d = %v, queria %d", id, a[id].PendingHP, want)
+		}
 	}
 }
