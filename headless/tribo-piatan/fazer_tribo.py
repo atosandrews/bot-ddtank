@@ -442,22 +442,23 @@ troca('''    local function attack(fight_state)
         return nil
     end
 
-    -- Estágio 2 (usuário, 01/12 e 02/12): com o Airam roxo vivo, bate nele (devolve false: segue o ataque comum). Morto:
-    -- só Dom de anjo na Ervilha, sempre que recarregar; nunca ataca os mobs. Recarregando, voa uma vez para a frente dela.
-    -- Mob entre a conta e a planta pega o Dom: aí voa de novo para antes do mob, mesmo com o Dom pronto.
+    -- Estágio 2 (usuário, 02/12): com o Airam roxo vivo, bate nele (devolve false: segue o ataque comum). Morto, a
+    -- primeira conta a jogar voa para a frente da planta (só ela); depois todas só jogam o Dom de anjo na Ervilha sempre
+    -- que recarregar, até o fim; nunca atacam os mobs.
     function plant_turn(self, fight_state, key, rules)
         local map = tostring(fight_state.map_id)
         local turn = state.my_turns[map] or 0
         if state.deputy_sent ~= key and state.plant_fly ~= key and enemy_named(rules.enemy) then return false end
         if state.fired_turn == key or state.passed_turn == key then return true end
         local plant, plant_x = nil, nil
-        local mob_xs = {}
+        local mob_xs, player_xs = {}, {}
         for _, actor in ipairs(fight_state.actors) do
             local hp = actor.pending_hp
             if hp == nil then hp = actor.hp end
             local p = actor.destination or actor.position
-            if p and actor.alive ~= false and hp and hp > 0 and not actor.player_id then
-                if name_rank(actor.name, {rules.plant}) then plant, plant_x = actor, p
+            if p and actor.alive ~= false and hp and hp > 0 then
+                if actor.player_id then player_xs[#player_xs + 1] = p.x
+                elseif name_rank(actor.name, {rules.plant}) then plant, plant_x = actor, p
                 else mob_xs[#mob_xs + 1] = p.x end
             end
         end
@@ -477,10 +478,22 @@ troca('''    local function attack(fight_state)
         if not land and state.plant_fly ~= key then
             land, front = plant_landing(plant_x.x, mob_xs, catalog.map({id = fight_state.map_id}).width, rules)
         end
-        local protecting = front and (self.position.x - plant_x.x) * front > 0
+        -- Só uma conta voa (usuário, 02/12): a primeira a jogar depois que o Airan morre. Já há alguém na frente da
+        -- planta (do lado do mob mais perto, antes dele), então ninguém mais voa: todas só jogam o Dom.
+        local guarded = false
+        if front then
+            local near = nil
+            for _, x in ipairs(mob_xs) do
+                if (x - plant_x.x) * front > 0 and (not near or math.abs(x - plant_x.x) < near) then near = math.abs(x - plant_x.x) end
+            end
+            for _, x in ipairs(player_xs) do
+                local d = (x - plant_x.x) * front
+                if d > 0 and (not near or d < near) then guarded = true end
+            end
+        end
         local fly_now = state.plant_fly == key
-        if not fly_now and land and can_fly and state.deputy_sent ~= key then
-            fly_now = blocked or (state.plant_flown ~= stage and not protecting and not (ready and energy >= rules.energy))
+        if not fly_now and land and can_fly and state.deputy_sent ~= key and state.plant_flown ~= stage then
+            fly_now = not guarded
         end
         if blocked and not fly_now then state.deputy_note = "mob between me and the plant at turn " .. turn end
         if fly_now then

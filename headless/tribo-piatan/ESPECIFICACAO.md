@@ -46,11 +46,14 @@ congelada nos turnos das outras; termina com o Soolan em 6%) e o cliente/cache l
 - 01/12: o Airam morreu no 1º tiro, não bateu na planta, e os 4 Dons de anjo (o 4º, da guguboy, na rodada 9) bastaram;
   não precisou voar. Se a planta chegar a 100%, acaba.
 - Vídeo: cura de 1.426 (de 58% para 70%) por Dom de anjo; gasta 110 de energia.
-- 02/12 (usuário, depois da derrota das 17:42 com as 4 contas vivas): nunca atacar os mobs, só o Airan no começo; esperar
-  o Dom recarregar e jogar na planta. Mob entre a conta e a planta pega o Dom, então o voo tem de pousar **antes do mob**
-  mais perto da planta, mas **não colado nela**. No bot: pouso a 240 px da planta, no máximo a 80 px antes desse mob e
-  nunca a menos de 100 px da planta; sem esse espaço, pousa do outro lado da planta. Se um mob ficar entre a conta e a
-  planta, voa de novo, mesmo com o Dom pronto (Dom no turno seguinte). Valores a calibrar no jogo.
+- 02/12 (usuário, depois da derrota das 17:42 com as 4 contas vivas): nunca atacar os mobs, só o Airan no começo.
+  Mob entre a conta e a planta pega o Dom, então o voo pousa **antes do mob** mais perto da planta, mas **não colado
+  nela** (bot: 240 px da planta, no máximo a 80 px antes desse mob, nunca a menos de 100 px da planta; sem espaço, do
+  outro lado). Valores a calibrar no jogo.
+- 02/12, regra final do usuário: a 1ª conta acerta o Airan (até ele morrer); a conta seguinte voa para a frente da
+  planta (**só ela**); depois todas só jogam o Dom de anjo até acabar a partida (recarregando, passa a vez). No bot:
+  voa a primeira conta a jogar com o Airan morto e sem nenhuma conta já na frente da planta; cada conta voa no máximo
+  uma vez por estágio 2.
 
 ## Estágio 3 (mapa 1124): 2 irmãos
 - +1 + Max, sem tridente.

@@ -326,6 +326,9 @@ const ervilha = `
 	POR(EU, 1250); POR(PLANTA, 1000); POR(AIRAN, 200); POR(MOB, 500)
 	ATORES[3] = PLANTA; ATORES[4] = AIRAN; ATORES[5] = MOB
 	function MORTO() AIRAN.hp = 0; AIRAN.alive = false end
+	-- Outra conta já voou: está na frente da planta, do lado dos mobs e antes deles.
+	function GUARDA() AMIGA = {id = 2, player_id = 12, name = "amiga", team = 1, hp = 20000, max_hp = 20000, alive = true}
+		POR(AMIGA, 800); ATORES[#ATORES + 1] = AMIGA end
 	function OUTRO_TURNO() REVISAO = REVISAO + 1; CMD = {}; EU.energy = 365; EU.destination = nil; EU.ball_id = nil end
 `
 
@@ -337,10 +340,11 @@ func TestTriboErvilhaAiranVivoBateNele(t *testing.T) {
 	}
 }
 
-func TestTriboErvilhaDomDepoisVoaDepoisPassaDepoisDom(t *testing.T) {
+// 02/12 (usuário): a primeira conta a jogar depois do Airan voa para a frente da planta; depois, só Dom de anjo.
+func TestTriboErvilhaPrimeiroVoaDepoisSoDom(t *testing.T) {
 	saida, L := jogarTribo(t, ervilha+`MORTO()`)
-	if !strings.HasPrefix(saida, "dom vira-1 tiro") {
-		t.Fatal(saida)
+	if !strings.HasPrefix(saida, "item10016 vira-1 tiro") {
+		t.Fatal("1º turno devia voar: " + saida)
 	}
 	turno := func() string {
 		t.Helper()
@@ -349,17 +353,39 @@ func TestTriboErvilhaDomDepoisVoaDepoisPassaDepoisDom(t *testing.T) {
 		}
 		return L.GetGlobal("SAIDA").String()
 	}
-	if s := turno(); s != "item10016 vira-1 tiro" {
-		t.Fatal("2º turno devia voar: " + s)
-	}
-	if err := L.DoString(`POR(EU, 940)`); err != nil { // pousou na frente da planta
+	if err := L.DoString(`POR(EU, 760)`); err != nil { // pousou na frente da planta
 		t.Fatal(err)
 	}
 	if s := turno(); !strings.HasPrefix(s, "dom vira1 tiro") {
-		t.Fatal("3º turno devia ser Dom de novo, de frente para a planta: " + s)
+		t.Fatal("2º turno devia ser Dom, de frente para a planta: " + s)
 	}
 	if s := turno(); s != "passa" {
-		t.Fatal("4º turno devia passar: " + s)
+		t.Fatal("3º turno devia passar (Dom recarregando): " + s)
+	}
+	if s := turno(); !strings.HasPrefix(s, "dom vira1 tiro") {
+		t.Fatal("4º turno devia ser Dom: " + s)
+	}
+}
+
+// Outra conta já está na frente da planta: esta não voa, só joga o Dom.
+func TestTriboErvilhaOutraJaVoouSoDom(t *testing.T) {
+	saida, _ := jogarTribo(t, ervilha+`MORTO(); GUARDA()`)
+	if !strings.HasPrefix(saida, "dom vira-1 tiro") || strings.Contains(saida, "item10016") {
+		t.Fatal(saida)
+	}
+}
+
+// Depois de voar, não voa de novo, nem com mob entre ela e a planta.
+func TestTriboErvilhaSoVoaUmaVez(t *testing.T) {
+	saida, L := jogarTribo(t, ervilha+`MORTO()`)
+	if !strings.HasPrefix(saida, "item10016") {
+		t.Fatal(saida)
+	}
+	if err := L.DoString(`OUTRO_TURNO(); POR(EU, 1250); POR(MOB, 1100); SAIDA = JOGAR()`); err != nil {
+		t.Fatal(err)
+	}
+	if s := L.GetGlobal("SAIDA").String(); strings.Contains(s, "item10016") || !strings.HasPrefix(s, "dom") {
+		t.Fatal("2º turno devia ser Dom: " + s)
 	}
 }
 
@@ -371,8 +397,7 @@ func notaDoVoo(t *testing.T, L *lua.LState) string {
 	return L.GetGlobal("NOTA").String()
 }
 
-// 02/12 (usuário): mob entre a conta e a planta pega o Dom. Com o Dom pronto, voa antes; o mob está colado na planta
-// (100 px), então pousa do outro lado dela, a 240 px.
+// Mob colado na planta (100 px) e entre ela e a conta: o voo pousa do outro lado dela, a 240 px.
 func TestTriboErvilhaMobNaFrenteVoaAntesDoDom(t *testing.T) {
 	saida, L := jogarTribo(t, ervilha+`MORTO(); POR(MOB, 1100)`)
 	if strings.Contains(saida, "dom") || !strings.HasPrefix(saida, "item10016") || !strings.Contains(saida, "tiro") {
@@ -386,14 +411,8 @@ func TestTriboErvilhaMobNaFrenteVoaAntesDoDom(t *testing.T) {
 // Pouso antes do mob mais perto da planta (80 px dele), nunca colado nela.
 func TestTriboErvilhaPousoAntesDoMob(t *testing.T) {
 	saida, L := jogarTribo(t, ervilha+`MORTO(); POR(EU, 300); POR(MOB, 1300)`)
-	if !strings.HasPrefix(saida, "dom") {
-		t.Fatal("1º turno devia ser Dom: " + saida)
-	}
-	if err := L.DoString(`OUTRO_TURNO(); SAIDA = JOGAR()`); err != nil {
-		t.Fatal(err)
-	}
-	if s := L.GetGlobal("SAIDA").String(); !strings.HasPrefix(s, "item10016") {
-		t.Fatal("2º turno devia voar: " + s)
+	if !strings.HasPrefix(saida, "item10016") {
+		t.Fatal("devia voar: " + saida)
 	}
 	if nota := notaDoVoo(t, L); !strings.Contains(nota, "to x=1220 ") {
 		t.Fatal(nota)
@@ -412,7 +431,7 @@ func TestTriboErvilhaSemLugarNaoVoa(t *testing.T) {
 
 // Sem confirmação do jogo, passa a vez: um tiro comum na planta tiraria vida dela.
 func TestTriboErvilhaDomSemConfirmacaoNaoAtira(t *testing.T) {
-	saida, _ := jogarTribo(t, ervilha+`MORTO(); DOM = false`)
+	saida, _ := jogarTribo(t, ervilha+`MORTO(); GUARDA(); DOM = false`)
 	if !strings.HasPrefix(saida, "dom passa") || strings.Contains(saida, "tiro") {
 		t.Fatal(saida)
 	}
