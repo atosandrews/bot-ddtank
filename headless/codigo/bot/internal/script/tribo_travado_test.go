@@ -114,3 +114,22 @@ func TestTriboEstagio1ErrouOVivoNaoFicaNoMorto(t *testing.T) {
 		t.Fatalf("alvos %v", alvos)
 	}
 }
+
+// Gravador do estágio 1: guarda os pacotes de luta e devolve só os novos; fora do 1122 não grava.
+func TestTriboGravadorDePacotes(t *testing.T) {
+	_, L := jogarTribo(t, travados)
+	if err := L.DoString(tiroForaDeOrdem + `
+		MOTOR.on_packet({direction = "ServerToClient", status = "unsupported", code = 91, fields = {subcommand = 77}})
+		A = tribo_pacotes(0); B = tribo_pacotes(1)
+		local n = 0; for _ in A:gmatch("[^\n]+") do n = n + 1 end
+		MAPA = 1123
+		MOTOR.on_packet({direction = "ServerToClient", status = "decoded", code = 91, fields = {subcommand = 2, projectiles = {}}})
+		C = tribo_pacotes(n)`); err != nil {
+		t.Fatal(err)
+	}
+	a, b, c := L.GetGlobal("A").String(), L.GetGlobal("B").String(), L.GetGlobal("C").String()
+	if !strings.Contains(a, "sub=2") || !strings.Contains(a, "target_id=21") || !strings.Contains(a, "st=unsupported") ||
+		strings.HasPrefix(b, "1 ") || !strings.HasPrefix(a, "1 ") || c != "" {
+		t.Fatalf("A=%q\nB=%q\nC=%q", a, b, c)
+	}
+}

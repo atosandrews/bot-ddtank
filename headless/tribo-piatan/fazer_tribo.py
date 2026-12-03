@@ -760,7 +760,54 @@ troca('''    require("data.projectiles")
         for id, r in pairs(found) do shot_hp.ids[id] = {hp = r.hp, seen = r.seen} end
     end
 ''')
-troca("        pcall(observe_boss, packet)\n", "        pcall(observe_shot_hp, packet)\n        pcall(observe_boss, packet)\n")
+troca("        pcall(observe_boss, packet)\n", "        pcall(observe_shot_hp, packet)\n        pcall(gravar_pacote, packet)\n        pcall(observe_boss, packet)\n")
+
+# ---------------------------------------------------------------- gravador do estágio 1 (diagnóstico, 03/12)
+# Mortos-vivos continuam aparecendo mesmo com a vida refeita depois do tiro: guarda os pacotes de luta (código 91) do
+# estágio 1, só na conta dona da sala (todas recebem os mesmos), para achar o que mata o inimigo sem o bot ver.
+# tribo_pacotes(n) devolve os gravados depois do número n. Só leitura: não muda nenhuma jogada.
+troca("    local function on_packet(packet)\n", '''    local gravados, grav_seq = {}, 0
+    local function ser(v, depth)
+        local t = type(v)
+        if t == "table" then
+            if depth > 5 then return "{...}" end
+            local parts, n = {}, 0
+            for k, x in pairs(v) do
+                n = n + 1
+                if n > 60 then parts[#parts + 1] = "..."; break end
+                parts[#parts + 1] = tostring(k) .. "=" .. ser(x, depth + 1)
+            end
+            table.sort(parts)
+            return "{" .. table.concat(parts, ",") .. "}"
+        elseif t == "string" then
+            return string.format("%q", v:sub(1, 80))
+        end
+        return tostring(v)
+    end
+    function gravar_pacote(packet)
+        if packet.direction ~= "ServerToClient" or packet.code ~= 91 then return end
+        if party and not party:is_leader() then return end
+        local s = real_fight.state()
+        if s.map_id ~= 1122 then return end
+        local f = packet.fields
+        local sub = type(f) == "table" and f.subcommand or nil
+        if sub == 241 then return end
+        grav_seq = grav_seq + 1
+        local corpo = packet.status == "decoded" and ser(f, 0) or ser(packet, 0)
+        gravados[#gravados + 1] = {grav_seq, string.format("%d %.2f g%s r%s st=%s sub=%s %s", grav_seq, session.now(),
+            tostring(s.generation), tostring(s.turn_revision), tostring(packet.status), tostring(sub), corpo):sub(1, 2500)}
+        if #gravados > 500 then table.remove(gravados, 1) end
+    end
+    function tribo_pacotes(desde)
+        local out = {}
+        for _, g in ipairs(gravados) do
+            if g[1] > (desde or 0) then out[#out + 1] = g[2] end
+        end
+        return table.concat(out, "\\n")
+    end
+
+    local function on_packet(packet)
+''')
 
 troca("    function tribo_status()\n", "    function tribo_medidas()\n        return table.concat(measures, \"\\n\")\n    end\n\n    function tribo_status()\n")
 
