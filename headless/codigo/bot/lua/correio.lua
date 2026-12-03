@@ -197,6 +197,7 @@ function Correio:iniciar(o)
     self.fz, self.fundidos, self.fusao_final, self.fusao_planejada = nil, {}, false, false
     self.fusoes_falhas = {}
     self.fusao_pular, self.fusao_desistiu = {}, false
+    self.captchas_respondidos, self.captchas_resolvidos, self.jogo_pediu_captcha = 0, 0, nil
     return "iniciado (" .. (self.simular and "simulação" or "valendo") .. ")"
 end
 
@@ -297,6 +298,8 @@ function Correio:observar(packet)
         if #p.mensagens < MAX_MENSAGENS then
             p.mensagens[#p.mensagens + 1] = tostring(campos.kind) .. ":" .. string.sub(campos.message, 1, 160)
         end
+        -- 02/12: se o jogo disser que há captcha e o bot não tiver a imagem, o relatório mostra.
+        if string.find(string.lower(campos.message), "captcha", 1, true) then self.jogo_pediu_captcha = true end
     end
 end
 
@@ -509,7 +512,89 @@ function Correio:estado()
         #(self.vendidos or {}), #(self.enviados or {}), self.sobra_total or 0, self.motivo and (" motivo=" .. self.motivo) or "")
 end
 
+-- 02/12: com o farm parado pelo correio ninguém resolvia o captcha do jogo (o farm só resolve quando
+-- roda), e toda carta voltava com "Você tem um captcha pendente." (6 contas sem mandar nada). Agora o
+-- correio resolve enquanto o farm está parado, com o mesmo leitor e as mesmas regras do farm: uma
+-- resposta por imagem; depois de errar, o jogo manda imagem nova (revisão nova) e só então responde de novo.
+local CAPTCHA_INTERVALO = 0.5   -- s entre consultas ao leitor enquanto ele não resolve
+
+-- Comando que o jogo ignorou por causa do captcha: solta sem contar falha (volta a tentar depois).
+function Correio:soltarPendentePeloCaptcha()
+    local p = self.pendente
+    if not p then return end
+    if p.tipo == "mandar" or p.tipo == "vender" then
+        local atual = acharNaPosicao(p.bag, p.place)
+        if atual and atual.template_id == p.template_id and atual.count == p.count then
+            self.pendente = nil
+            table.insert(self.historico, "captcha pendente: " .. p.tipo .. " " .. p.nome .. " de novo depois")
+        end
+    else
+        p.em = agora()
+    end
+end
+
+-- true enquanto há captcha pendente com o farm parado: o correio não manda nada até resolver.
+function Correio:captchaPendente()
+    if type(captcha) ~= "table" or type(captcha.state) ~= "function" then return false end
+    if not self:farmPausado() then self.cap = nil; return false end
+    local ok, v = pcall(captcha.state)
+    if not ok or type(v) ~= "table" or not v.required then
+        if self.cap then
+            self.cap = nil
+            self.captchas_resolvidos = (self.captchas_resolvidos or 0) + 1
+            if self:ativo() then self:progresso(); self.proximo = 0 end
+        end
+        return false
+    end
+    local c = self.cap
+    if not c or c.revisao ~= v.revision then
+        c = {revisao = v.revision, desde = (c and c.desde) or agora()}
+        self.cap = c
+    end
+    self:soltarPendentePeloCaptcha()
+    if self:ativo() and agora() - c.desde >= MAX_SEM_PROGRESSO then
+        self.fase = "erro"
+        self.motivo = "captcha pendente por " .. math.floor(MAX_SEM_PROGRESSO / 60) .. " min ("
+            .. (c.problema or (v.known and "leitor sem resposta aceita" or "imagem do captcha não lida")) .. ")"
+        self:anotarSobra()
+        return true
+    end
+    if not v.known or c.problema then return true end
+    if c.acao then
+        local okr, r = pcall(actions.get, c.acao)
+        if okr and type(r) == "table" then
+            -- Os dois motivos querem dizer que a resposta não foi escrita: reenviar a mesma é seguro.
+            local nao_escrita = r.reason == "stale_state" or r.reason == "packet_boundary_unavailable"
+            if r.status == "rejected" and nao_escrita and (c.reenvios or 0) < 30 then
+                c.reenvios = (c.reenvios or 0) + 1
+                c.acao = nil
+                c.tentar_em = agora() + CAPTCHA_INTERVALO
+            elseif r.status == "uncertain" or r.status == "rejected" or r.status == "cancelled" then
+                c.problema = "resposta do captcha " .. tostring(r.status) .. "/" .. tostring(r.reason)
+                table.insert(self.historico, c.problema)
+            end
+        end
+        return true -- respondida: espera o jogo tirar o captcha ou mandar outra imagem
+    end
+    if c.tentar_em and agora() < c.tentar_em then return true end
+    local oks, s = pcall(captcha.solve)
+    if not oks or type(s) ~= "table" or s.status ~= "solved" then
+        c.tentar_em = agora() + CAPTCHA_INTERVALO
+        return true
+    end
+    if s.revision ~= v.revision then return true end
+    local oka, acao = pcall(captcha.answer, {revision = s.revision, text = s.text})
+    if oka then
+        c.acao = acao
+        self.captchas_respondidos = (self.captchas_respondidos or 0) + 1
+    else
+        c.tentar_em = agora() + 2
+    end
+    return true
+end
+
 function Correio:tick()
+    if self:captchaPendente() then return end
     if self.fase == "parado" or self.fase == "concluido" or self.fase == "erro" or self.fase == "pronto" then return end
     if agora() < self.proximo then return end
     self.proximo = agora() + INTERVALO
@@ -964,6 +1049,10 @@ function Correio:status()
     if (self.cartas_recebidas or 0) > 0 then linhas[#linhas + 1] = "cartas do correio recebidas: " .. self.cartas_recebidas end
     for nome, n in pairs(self.recebidos or {}) do linhas[#linhas + 1] = "recebido do correio: " .. nome .. " x" .. n end
     for nome, n in pairs(self.sobra or {}) do linhas[#linhas + 1] = "ficou na mochila: " .. nome .. " x" .. n end
+    if (self.captchas_respondidos or 0) > 0 or self.jogo_pediu_captcha then
+        linhas[#linhas + 1] = string.format("captcha: %d resposta(s), %d resolvido(s)%s", self.captchas_respondidos or 0,
+            self.captchas_resolvidos or 0, self.jogo_pediu_captcha and "; o jogo avisou captcha pendente" or "")
+    end
     for _, l in ipairs(self.historico or {}) do linhas[#linhas + 1] = "aviso: " .. l end
     for _, l in ipairs(self.diag or {}) do linhas[#linhas + 1] = "diag: " .. l end
     return table.concat(linhas, "\n")
