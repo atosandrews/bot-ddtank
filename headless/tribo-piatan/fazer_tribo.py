@@ -55,7 +55,8 @@ bloco('        room_name = "Pintinho",', "        fly_projectile = 3,", '''     
         pow_maps = {["1126"] = true},
         -- Estágio 4: colado no chefe é morte na "fúria de Piatan". Fica a "radius" px ou mais (345-355 px sobreviveram
         -- no vídeo de 01/12; menos que isso não está provado). Anda antes dos itens; sem energia, anda o que der.
-        keep_away = {["1126"] = {target = "Solaan", radius = 350, min_step = 10, edge = 40, settle = 2.5}},
+        keep_away = {["1126"] = {target = "Solaan", radius = 350, min_step = 10, edge = 40, settle = 2.5,
+            after_scatter = true, jump = 150}},
         target_first = {},
         target_last = {},
         -- Estágio 4: só o Soolan (a missão diz "Sohnlein"): mobs, totens e Ervilha não contam.
@@ -843,6 +844,64 @@ troca("    local function on_packet(packet)\n", '''    local gravados, grav_seq 
 ''')
 
 troca("    function tribo_status()\n", "    function tribo_medidas()\n        return table.concat(measures, \"\\n\")\n    end\n\n    function tribo_status()\n")
+
+# ---------------------------------------------------------------- estágio 4: andar só depois da skill que espalha (03/12)
+# Regra do usuário: no Soolan é só bater com tudo; andar só quando ele usa a skill que muda as contas de lugar ("Onde
+# poderá se esconder? Fique do meu lado!"). Antes o bot andava em TODO turno a menos de 350 px, perdendo tempo e energia.
+# Janela: da fala "esconder" até a "fúria de Piatan". Reserva: se a conta aparece longe de onde atirou (>150 px) sem ter
+# andado, foi espalhada e a fala não foi reconhecida: abre a janela também.
+troca("        pcall(gravar_pacote, packet)\n", "        pcall(gravar_pacote, packet)\n        pcall(observe_scatter, packet)\n")
+troca("    local function on_packet(packet)\n", '''    local function observe_scatter(packet)
+        local f = packet.fields
+        if packet.direction ~= "ServerToClient" or packet.code ~= 91 or packet.status ~= "decoded"
+            or type(f) ~= "table" or f.subcommand ~= 59 or type(f.text) ~= "string" then return end
+        local s = real_fight.state()
+        local away = config.keep_away[tostring(s.map_id)]
+        if not away or not away.after_scatter then return end
+        -- Só o chefe (mob no estágio 1 também fala em "esconder").
+        local _, boss = enemy_named(away.target)
+        if not boss or boss.id ~= f.living_id then return end
+        if string.find(f.text, "Fique do meu lado", 1, true) or string.find(f.text, "esconder", 1, true) then
+            state.scatter = {map = s.map_id, generation = s.generation, by = "say"}
+        elseif string.find(f.text, "ria de Piatan", 1, true) then
+            state.scatter = nil
+        end
+    end
+
+    local function on_packet(packet)
+''')
+troca('''        state.shot_followup = false
+        state.fired_turn = key
+        state.followup_sent = true
+        state.shot = solution.shot
+''', '''        state.shot_followup = false
+        state.fired_turn = key
+        state.followup_sent = true
+        state.shot = solution.shot
+        do
+            local s = real_fight.state()
+            state.fire_pos = {map = s.map_id, generation = s.generation, x = solution.shot.x}
+        end
+''')
+troca('''        local boss = away and enemy_named(away.target)
+        if boss and not (state.walk_sent and state.walk_sent.key == key) and state.away_done ~= key then''', '''        local scatter_on = away and away.after_scatter and state.scatter and state.scatter.map == fight_state.map_id
+            and state.scatter.generation == fight_state.generation
+        if away and away.after_scatter and not scatter_on and state.fired_turn ~= key then
+            local last = state.fire_pos
+            if last and last.map == fight_state.map_id and last.generation == fight_state.generation
+                and math.abs(self.position.x - last.x) > away.jump then
+                state.scatter = {map = fight_state.map_id, generation = fight_state.generation, by = "jump"}
+                scatter_on = true
+            end
+        end
+        state.scatter_note = away and away.after_scatter and (scatter_on and ("scatter by " .. state.scatter.by) or "no scatter: just hit") or nil
+        local boss = away and (not away.after_scatter or scatter_on) and enemy_named(away.target)
+        if boss and not (state.walk_sent and state.walk_sent.key == key) and state.away_done ~= key then''')
+troca('''        state.shot_sent_at = now()
+        cronometrar(''', '''        state.shot_sent_at = now()
+        state.fire_pos = {map = fight_state.map_id, generation = fight_state.generation, x = self.position.x}
+        cronometrar(''')
+troca("away_note = state.away_note, unhurt_note", "away_note = state.away_note, scatter_note = state.scatter_note, unhurt_note")
 
 assert not re.search(r"[Pp]intinho(?!s)", re.sub(r"--.*", "", src)), re.findall(r".*[Pp]intinho.*", re.sub(r"--.*", "", src))
 # ================================================================ script do grupo, a partir do da Olimpíadas

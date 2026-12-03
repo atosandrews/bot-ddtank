@@ -124,7 +124,7 @@ func TestTriboSoolanDireitaSemTridente(t *testing.T) {
 
 func TestTriboSoolanPertoAndaAntesDeTudo(t *testing.T) {
 	for _, dx := range []int{-200, -40, 0, 40, 200} {
-		saida, L := jogarTribo(t, fmt.Sprintf(`POR(CHEFE, 750); POR(EU, %d)`, 750+dx))
+		saida, L := jogarTribo(t, fmt.Sprintf(`POR(CHEFE, 750); POR(EU, %d); `+espalha, 750+dx))
 		if !strings.HasPrefix(saida, "anda") || !strings.Contains(saida, "tiro") {
 			t.Fatalf("dx=%d: %s", dx, saida)
 		}
@@ -144,7 +144,7 @@ func TestTriboSoolanPertoAndaAntesDeTudo(t *testing.T) {
 
 // Perto da borda, foge para o lado que termina mais longe do chefe.
 func TestTriboSoolanPertoDaBorda(t *testing.T) {
-	saida, L := jogarTribo(t, `POR(CHEFE, 150); POR(EU, 100)`)
+	saida, L := jogarTribo(t, `POR(CHEFE, 150); POR(EU, 100); `+espalha)
 	if err := L.DoString(`X = EU.destination and EU.destination.x or -1`); err != nil {
 		t.Fatal(err)
 	}
@@ -162,7 +162,7 @@ func TestTriboSoolanSemEnergiaAtiraDeOndeEsta(t *testing.T) {
 
 // Servidor não aceita andar: segue e atira, sem travar o turno.
 func TestTriboSoolanAndarIgnorado(t *testing.T) {
-	saida, _ := jogarTribo(t, `ANDA = false; POR(CHEFE, 750); POR(EU, 500)`)
+	saida, _ := jogarTribo(t, `ANDA = false; POR(CHEFE, 750); POR(EU, 500); `+espalha)
 	if !strings.HasPrefix(saida, "anda") || !strings.Contains(saida, "tiro") {
 		t.Fatal(saida)
 	}

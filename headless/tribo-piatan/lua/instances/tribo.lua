@@ -105,7 +105,8 @@ function M.new(options)
         pow_maps = {["1126"] = true},
         -- Estágio 4: colado no chefe é morte na "fúria de Piatan". Fica a "radius" px ou mais (345-355 px sobreviveram
         -- no vídeo de 01/12; menos que isso não está provado). Anda antes dos itens; sem energia, anda o que der.
-        keep_away = {["1126"] = {target = "Solaan", radius = 350, min_step = 10, edge = 40, settle = 2.5}},
+        keep_away = {["1126"] = {target = "Solaan", radius = 350, min_step = 10, edge = 40, settle = 2.5,
+            after_scatter = true, jump = 150}},
         target_first = {},
         target_last = {},
         -- Estágio 4: só o Soolan (a missão diz "Sohnlein"): mobs, totens e Ervilha não contam.
@@ -1291,6 +1292,10 @@ function M.new(options)
         state.fired_turn = key
         state.followup_sent = true
         state.shot = solution.shot
+        do
+            local s = real_fight.state()
+            state.fire_pos = {map = s.map_id, generation = s.generation, x = solution.shot.x}
+        end
         state.attack_mode = mode
         return true
     end
@@ -1715,7 +1720,18 @@ function M.new(options)
             return
         end
         local away = config.keep_away[tostring(fight_state.map_id)]
-        local boss = away and enemy_named(away.target)
+        local scatter_on = away and away.after_scatter and state.scatter and state.scatter.map == fight_state.map_id
+            and state.scatter.generation == fight_state.generation
+        if away and away.after_scatter and not scatter_on and state.fired_turn ~= key then
+            local last = state.fire_pos
+            if last and last.map == fight_state.map_id and last.generation == fight_state.generation
+                and math.abs(self.position.x - last.x) > away.jump then
+                state.scatter = {map = fight_state.map_id, generation = fight_state.generation, by = "jump"}
+                scatter_on = true
+            end
+        end
+        state.scatter_note = away and away.after_scatter and (scatter_on and ("scatter by " .. state.scatter.by) or "no scatter: just hit") or nil
+        local boss = away and (not away.after_scatter or scatter_on) and enemy_named(away.target)
         if boss and not (state.walk_sent and state.walk_sent.key == key) and state.away_done ~= key then
             local distance = math.abs(boss.x - self.position.x)
             local width = catalog.map({id = fight_state.map_id}).width
@@ -1920,6 +1936,7 @@ function M.new(options)
         state.shot_action = state.last_action
         state.shot_followup = false
         state.shot_sent_at = now()
+        state.fire_pos = {map = fight_state.map_id, generation = fight_state.generation, x = self.position.x}
         cronometrar(string.format("%s tiro %.2fs itens=%d", tostring(fight_state.map_id),
             now() - state.turn_started, #(state.confirmed_props or {})))
         -- 11/11: só diagnóstico (não muda a jogada). Derrota por tempo no estágio 1 mesmo com a mira alternada:
@@ -2428,7 +2445,7 @@ function M.new(options)
             party = party and party:status(),
             attack_mode = state.attack_mode,
             pact_run = state.pact_run, fight_phase = fight.state().phase,
-            deputy_note = state.deputy_note, brother_note = state.brother_note, away_note = state.away_note, unhurt_note = state.unhurt_note, align_note = state.align_note,
+            deputy_note = state.deputy_note, brother_note = state.brother_note, away_note = state.away_note, scatter_note = state.scatter_note, unhurt_note = state.unhurt_note, align_note = state.align_note,
             my_turns = state.my_turns, fly_note = state.fly_note, walk_note = state.walk_note, close_note = state.close_note, full_note = state.full_note, flown = state.flown, stage_count = state.stage_count, blocked_note = state.blocked_note,
             attack_policy = config.attack_policy,
             setup_wait_seconds = state.setup_requested_at and now() - state.setup_requested_at,
@@ -2575,9 +2592,27 @@ function M.new(options)
         return table.concat(out, "\n")
     end
 
+    local function observe_scatter(packet)
+        local f = packet.fields
+        if packet.direction ~= "ServerToClient" or packet.code ~= 91 or packet.status ~= "decoded"
+            or type(f) ~= "table" or f.subcommand ~= 59 or type(f.text) ~= "string" then return end
+        local s = real_fight.state()
+        local away = config.keep_away[tostring(s.map_id)]
+        if not away or not away.after_scatter then return end
+        -- Só o chefe (mob no estágio 1 também fala em "esconder").
+        local _, boss = enemy_named(away.target)
+        if not boss or boss.id ~= f.living_id then return end
+        if string.find(f.text, "Fique do meu lado", 1, true) or string.find(f.text, "esconder", 1, true) then
+            state.scatter = {map = s.map_id, generation = s.generation, by = "say"}
+        elseif string.find(f.text, "ria de Piatan", 1, true) then
+            state.scatter = nil
+        end
+    end
+
     local function on_packet(packet)
         pcall(observe_shot_hp, packet)
         pcall(gravar_pacote, packet)
+        pcall(observe_scatter, packet)
         pcall(observe_boss, packet)
         pcall(observe_deputy, packet)
         if state.phase == "incomplete" or state.phase == "paused" then return end
