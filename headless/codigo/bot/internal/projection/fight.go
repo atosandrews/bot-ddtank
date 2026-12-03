@@ -316,7 +316,18 @@ func projectWindDisplay(state *fight.State, f *fields) {
 	state.Wind.Display = &[3]int8{display[0], display[1], display[2]}
 }
 
+// projectShot: vida de cada alvo depois do tiro. Com tridente ou vários projéteis o pacote lista cada projétil com as
+// próprias ações, e a ordem da lista não é a ordem em que acertaram: aplicar uma por uma deixava o último da lista
+// (às vezes o primeiro golpe, com mais vida) por cima do que matou. Em 03/12 isso deixou inimigos mortos com
+// pending_hp > 0, e as contas atiravam neles por minutos no estágio 1 da Tribo. Agora: só dano no pacote → fica a
+// menor vida (dano nunca sobe a vida); com cura (CURE) no mesmo alvo → vale a ação mais tardia ("time").
 func projectShot(state *fight.State, f *fields) {
+	type result struct {
+		hp, time int32
+		cured    bool
+	}
+	results := make(map[int32]*result)
+	var order []int32
 	for _, projectile := range f.list("projectiles") {
 		p := &fields{data: projectile}
 
@@ -333,19 +344,36 @@ func projectShot(state *fight.State, f *fields) {
 				continue
 			}
 
-			id := a.integer("target_id")
-			actor := state.Actors[id]
-			actor.ID = id
-			actor.PendingHP = value.Of(a.integer("hp"))
-			state.Actors[id] = actor
+			id, hp, at := a.integer("target_id"), a.integer("hp"), a.integer("time")
 			if a.err != nil {
 				f.err = a.err
+				continue
+			}
+			r, seen := results[id]
+			if !seen {
+				results[id] = &result{hp: hp, time: at, cured: kind == 11}
+				order = append(order, id)
+				continue
+			}
+			r.cured = r.cured || kind == 11
+			if r.cured {
+				if at >= r.time {
+					r.hp, r.time = hp, at
+				}
+			} else if hp < r.hp {
+				r.hp, r.time = hp, at
 			}
 		}
 
 		if p.err != nil {
 			f.err = p.err
 		}
+	}
+	for _, id := range order {
+		actor := state.Actors[id]
+		actor.ID = id
+		actor.PendingHP = value.Of(results[id].hp)
+		state.Actors[id] = actor
 	}
 
 	for _, row := range f.list("pet_targets") {
