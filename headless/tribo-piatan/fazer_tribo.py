@@ -74,6 +74,10 @@ bloco('        room_name = "Pintinho",', "        fly_projectile = 3,", '''     
         walk_back = {},
         full_maps = {["1122"] = 1, ["1123"] = 1, ["1124"] = 1, ["1126"] = 1},
         stuck_turns = {["1122"] = 20},
+        -- 03/12: no estágio 1 sobravam inimigos que não perdiam mais vida (mesmo id, mesma vida, parados) e as contas
+        -- gastavam ~20 turnos neles. Depois de "unhurt_skip" tiros mirados neles sem a vida mudar, saem da lista
+        -- (se não sobrar outro, continuam). Um que nasce tem id novo ou vida diferente e conta do zero.
+        unhurt_skip = {["1122"] = 2},
         close_kill = {},
         -- Aliado até "ally_overlap" px: mesmo ponto, o tiro não o acerta (usuário). Mais longe: a trajetória não pode passar
         -- a menos de "ally_radius" px dele antes do alvo.
@@ -591,7 +595,7 @@ troca('''            state.phase = "fighting"
                 config.pact.started(fight_state.map_id)
             end
             if state.collection_map''')
-troca("            my_turns = state.my_turns, fly_note", "            pact_run = state.pact_run, fight_phase = fight.state().phase,\n            deputy_note = state.deputy_note, brother_note = state.brother_note, away_note = state.away_note, align_note = state.align_note,\n            my_turns = state.my_turns, fly_note")
+troca("            my_turns = state.my_turns, fly_note", "            pact_run = state.pact_run, fight_phase = fight.state().phase,\n            deputy_note = state.deputy_note, brother_note = state.brother_note, away_note = state.away_note, unhurt_note = state.unhurt_note, align_note = state.align_note,\n            my_turns = state.my_turns, fly_note")
 
 # ---------------------------------------------------------------- medir o alcance do golpe do chefe
 troca('''    local function on_packet(packet)
@@ -646,6 +650,46 @@ troca('''    local function on_packet(packet)
         pcall(observe_boss, packet)
         pcall(observe_deputy, packet)
         if state.phase == "incomplete"''')
+
+# ---------------------------------------------------------------- estágio 1: inimigo que não perde vida (03/12)
+troca("                    id = actor.id, max_hp = actor.max_hp, position = {x = position.x, y = position.y},",
+      "                    id = actor.id, hp = hp, max_hp = actor.max_hp, position = {x = position.x, y = position.y},")
+troca('''        local brothers = config.brother_maps[tostring(fight_state.map_id)]
+        if brothers and #candidates == 2 then''', '''        local unhurt = config.unhurt_skip[tostring(fight_state.map_id)]
+        if unhurt and state.unhurt and state.unhurt.map == tostring(fight_state.map_id) then
+            local rest, stuck = {}, {}
+            for _, c in ipairs(candidates) do
+                local w = state.unhurt.ids[tostring(c.id)]
+                if w and w.hp == c.hp and w.misses + 1 >= unhurt then stuck[#stuck + 1] = c else rest[#rest + 1] = c end
+            end
+            if #stuck > 0 and #rest > 0 then
+                local ids = {}
+                for _, c in ipairs(stuck) do ids[#ids + 1] = string.format("%s(%s)", tostring(c.id), tostring(c.hp)) end
+                state.unhurt_note = "skipping unhurt " .. table.concat(ids, " ")
+                candidates = rest
+            end
+        end
+
+        local brothers = config.brother_maps[tostring(fight_state.map_id)]
+        if brothers and #candidates == 2 then''')
+troca('''        state.fired_turn = key
+        state.target_id = target.id
+''', '''        if config.unhurt_skip[tostring(fight_state.map_id)] then
+            -- Mesmo alvo com a mesma vida do tiro anterior: aquele tiro não tirou nada.
+            local map = tostring(fight_state.map_id)
+            if not state.unhurt or state.unhurt.map ~= map or state.unhurt.generation ~= fight_state.generation then
+                state.unhurt = {map = map, generation = fight_state.generation, ids = {}}
+            end
+            local w = state.unhurt.ids[tostring(target.id)]
+            if w and w.hp == target.hp then
+                w.misses = w.misses + 1
+            else
+                state.unhurt.ids[tostring(target.id)] = {hp = target.hp, misses = 0}
+            end
+        end
+        state.fired_turn = key
+        state.target_id = target.id
+''')
 troca("    function tribo_status()\n", "    function tribo_medidas()\n        return table.concat(measures, \"\\n\")\n    end\n\n    function tribo_status()\n")
 
 assert not re.search(r"[Pp]intinho(?!s)", re.sub(r"--.*", "", src)), re.findall(r".*[Pp]intinho.*", re.sub(r"--.*", "", src))

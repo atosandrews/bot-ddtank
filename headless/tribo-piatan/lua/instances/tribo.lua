@@ -64,6 +64,10 @@ function M.new(options)
         walk_back = {},
         full_maps = {["1122"] = 1, ["1123"] = 1, ["1124"] = 1, ["1126"] = 1},
         stuck_turns = {["1122"] = 20},
+        -- 03/12: no estágio 1 sobravam inimigos que não perdiam mais vida (mesmo id, mesma vida, parados) e as contas
+        -- gastavam ~20 turnos neles. Depois de "unhurt_skip" tiros mirados neles sem a vida mudar, saem da lista
+        -- (se não sobrar outro, continuam). Um que nasce tem id novo ou vida diferente e conta do zero.
+        unhurt_skip = {["1122"] = 2},
         close_kill = {},
         -- Aliado até "ally_overlap" px: mesmo ponto, o tiro não o acerta (usuário). Mais longe: a trajetória não pode passar
         -- a menos de "ally_radius" px dele antes do alvo.
@@ -946,7 +950,7 @@ function M.new(options)
             if actor.team and actor.team ~= self.team and position and not is_plant
                 and actor.alive ~= false and hp and hp > 0 then
                 candidates[#candidates + 1] = {
-                    id = actor.id, max_hp = actor.max_hp, position = {x = position.x, y = position.y},
+                    id = actor.id, hp = hp, max_hp = actor.max_hp, position = {x = position.x, y = position.y},
                     position_source = source, name = actor.name,
                     first = name_rank(actor.name, config.target_first) or 1000,
                     last = name_rank(actor.name, config.target_last) and 1 or 0,
@@ -975,6 +979,21 @@ function M.new(options)
                         a.neighbors = a.neighbors + 1
                     end
                 end
+            end
+        end
+
+        local unhurt = config.unhurt_skip[tostring(fight_state.map_id)]
+        if unhurt and state.unhurt and state.unhurt.map == tostring(fight_state.map_id) then
+            local rest, stuck = {}, {}
+            for _, c in ipairs(candidates) do
+                local w = state.unhurt.ids[tostring(c.id)]
+                if w and w.hp == c.hp and w.misses + 1 >= unhurt then stuck[#stuck + 1] = c else rest[#rest + 1] = c end
+            end
+            if #stuck > 0 and #rest > 0 then
+                local ids = {}
+                for _, c in ipairs(stuck) do ids[#ids + 1] = string.format("%s(%s)", tostring(c.id), tostring(c.hp)) end
+                state.unhurt_note = "skipping unhurt " .. table.concat(ids, " ")
+                candidates = rest
             end
         end
 
@@ -1853,6 +1872,19 @@ function M.new(options)
                 tostring(solution.trident), tostring(solution.direct), table.concat(inimigos, " ")))
             state.shot_log[13] = nil
         end
+        if config.unhurt_skip[tostring(fight_state.map_id)] then
+            -- Mesmo alvo com a mesma vida do tiro anterior: aquele tiro não tirou nada.
+            local map = tostring(fight_state.map_id)
+            if not state.unhurt or state.unhurt.map ~= map or state.unhurt.generation ~= fight_state.generation then
+                state.unhurt = {map = map, generation = fight_state.generation, ids = {}}
+            end
+            local w = state.unhurt.ids[tostring(target.id)]
+            if w and w.hp == target.hp then
+                w.misses = w.misses + 1
+            else
+                state.unhurt.ids[tostring(target.id)] = {hp = target.hp, misses = 0}
+            end
+        end
         state.fired_turn = key
         state.target_id = target.id
         state.target_position_source = target.position_source
@@ -2325,7 +2357,7 @@ function M.new(options)
             party = party and party:status(),
             attack_mode = state.attack_mode,
             pact_run = state.pact_run, fight_phase = fight.state().phase,
-            deputy_note = state.deputy_note, brother_note = state.brother_note, away_note = state.away_note, align_note = state.align_note,
+            deputy_note = state.deputy_note, brother_note = state.brother_note, away_note = state.away_note, unhurt_note = state.unhurt_note, align_note = state.align_note,
             my_turns = state.my_turns, fly_note = state.fly_note, walk_note = state.walk_note, close_note = state.close_note, full_note = state.full_note, flown = state.flown, stage_count = state.stage_count, blocked_note = state.blocked_note,
             attack_policy = config.attack_policy,
             setup_wait_seconds = state.setup_requested_at and now() - state.setup_requested_at,
