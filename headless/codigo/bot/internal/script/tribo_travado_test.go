@@ -71,3 +71,29 @@ func TestTriboEstagio1TravadoSozinhoContinuaAlvo(t *testing.T) {
 		}
 	}
 }
+
+// 03/12: o tiro com tridente vem com os projéteis fora de ordem; o ddbot antigo deixa pending_hp = 5526 (o último da
+// lista), mas o golpe que matou deixou 0. O motor refaz a conta e não mira no morto.
+const tiroForaDeOrdem = `
+	MOTOR.on_packet({direction = "ServerToClient", status = "decoded", code = 91, fields = {subcommand = 2, projectiles = {
+		{actions = {{type = 5, target_id = 21, hp = 0, time = 900}}},
+		{actions = {{type = 5, target_id = 21, hp = 5526, time = 600}, {type = 5, target_id = 22, hp = 9000, time = 650}}},
+	}, pet_targets = {}}})
+	PERTO.pending_hp = 5526; LONGE.pending_hp = 9000`
+
+func TestTriboTiroForaDeOrdemNaoMiraNoMorto(t *testing.T) {
+	_, L := jogarTribo(t, travados)
+	alvos := alvosTribo(t, L, tiroForaDeOrdem+`; ALVOS[1] = TURNO(); ALVOS[2] = TURNO()`)
+	if alvos[0] != 22 || alvos[1] != 22 {
+		t.Fatalf("alvos %v", alvos)
+	}
+}
+
+// Se depois o servidor manda outra vida (pending_hp mudou), vale o que o ddbot mostra.
+func TestTriboTiroForaDeOrdemVidaNovaValeOServidor(t *testing.T) {
+	_, L := jogarTribo(t, travados)
+	alvos := alvosTribo(t, L, tiroForaDeOrdem+`; PERTO.pending_hp = 4000; ALVOS[1] = TURNO()`)
+	if alvos[0] != 21 {
+		t.Fatalf("alvos %v", alvos)
+	}
+}

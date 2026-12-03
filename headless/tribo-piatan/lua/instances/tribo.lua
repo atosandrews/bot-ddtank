@@ -23,6 +23,55 @@ function M.new(options)
     require("data.projectiles")
     require("data.weapons")
 
+    local real_fight = fight
+    local shot_hp = {ids = {}}
+    local function fix_hp(s)
+        if type(s) ~= "table" or type(s.actors) ~= "table" then return s end
+        if shot_hp.map ~= s.map_id or shot_hp.generation ~= s.generation then return s end
+        for _, actor in ipairs(s.actors) do
+            local o = shot_hp.ids[actor.id]
+            if o and actor.pending_hp ~= nil and actor.pending_hp == o.seen then actor.pending_hp = o.hp end
+        end
+        return s
+    end
+    local fight = setmetatable({
+        state = function() return fix_hp(real_fight.state()) end,
+    }, {__index = function(_, key) return real_fight[key] end})
+
+    local function observe_shot_hp(packet)
+        local f = packet.fields
+        if packet.direction ~= "ServerToClient" or packet.code ~= 91 or packet.status ~= "decoded"
+            or type(f) ~= "table" or f.subcommand ~= 2 or type(f.projectiles) ~= "table" then return end
+        local s = real_fight.state()
+        if shot_hp.map ~= s.map_id or shot_hp.generation ~= s.generation then
+            shot_hp = {map = s.map_id, generation = s.generation, ids = {}}
+        end
+        local found = {}
+        for _, p in ipairs(f.projectiles) do
+            for _, a in ipairs(type(p) == "table" and p.actions or {}) do
+                local id, hp, at = a.target_id, a.hp, a.time or 0
+                if (a.type == 5 or a.type == 11) and type(id) == "number" and type(hp) == "number" then
+                    local r = found[id]
+                    if not r then
+                        found[id] = {hp = hp, time = at, cured = a.type == 11, seen = hp}
+                    else
+                        r.seen = hp     -- o ddbot antigo fica com o último da lista
+                        r.cured = r.cured or a.type == 11
+                        if r.cured then
+                            if at >= r.time then r.hp, r.time = hp, at end
+                        elseif hp < r.hp then
+                            r.hp, r.time = hp, at
+                        end
+                    end
+                end
+            end
+        end
+        for _, t in ipairs(type(f.pet_targets) == "table" and f.pet_targets or {}) do
+            if type(t) == "table" and t.target_id then found[t.target_id] = nil; shot_hp.ids[t.target_id] = nil end
+        end
+        for id, r in pairs(found) do shot_hp.ids[id] = {hp = r.hp, seen = r.seen} end
+    end
+
     local config = {
         room_name = "Tribo",
         password = "tribo",
@@ -2443,6 +2492,7 @@ function M.new(options)
     end
 
     local function on_packet(packet)
+        pcall(observe_shot_hp, packet)
         pcall(observe_boss, packet)
         pcall(observe_deputy, packet)
         if state.phase == "incomplete" or state.phase == "paused" then return end
