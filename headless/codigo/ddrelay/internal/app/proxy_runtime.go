@@ -186,6 +186,10 @@ func (r *proxyRuntime) run(ctx context.Context) {
 	defer connections.Wait()
 	slots := make(chan struct{}, r.config.MaxSessions)
 	var stream uint64
+	var channels *channels
+	if len(r.config.Upstreams) > 1 {
+		channels = newChannels(ctx, r.config.Upstreams, r.config.SwitchAfter, r.config.StableAfter, 30*time.Minute, r.logger)
+	}
 
 	for {
 		client, err := r.listener.Accept()
@@ -213,7 +217,15 @@ func (r *proxyRuntime) run(ctx context.Context) {
 		go func() {
 			defer connections.Done()
 			defer func() { <-slots }()
-			upstream, err := r.dial(ctx, client)
+			started := time.Now()
+			address, gen, sessionCtx := r.config.Upstream, uint64(0), ctx
+			if channels != nil {
+				address, gen, sessionCtx = channels.current()
+				defer channels.ended(gen, started)
+				stable := time.AfterFunc(channels.window, func() { channels.stable(gen) })
+				defer stable.Stop()
+			}
+			upstream, err := r.dial(ctx, client, address)
 			if err != nil {
 				closeErr := client.Close()
 				if ctx.Err() == nil {
@@ -237,7 +249,7 @@ func (r *proxyRuntime) run(ctx context.Context) {
 			})
 			r.registry.Add(id, connection)
 			defer r.registry.Remove(id)
-			if err := connection.Run(ctx); err != nil {
+			if err := connection.Run(sessionCtx); err != nil {
 				var transportErr *transport.Error
 				if errors.As(err, &transportErr) && strings.HasPrefix(transportErr.Operation, "record") {
 					r.fail(err)
@@ -254,8 +266,7 @@ func (r *proxyRuntime) run(ctx context.Context) {
 	}
 }
 
-func (r *proxyRuntime) dial(ctx context.Context, client net.Conn) (net.Conn, error) {
-	address := r.config.Upstream
+func (r *proxyRuntime) dial(ctx context.Context, client net.Conn, address string) (net.Conn, error) {
 	dialer := &net.Dialer{Timeout: 5 * time.Second}
 	network := "tcp"
 	if r.config.Transparent {

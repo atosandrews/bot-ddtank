@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"strconv"
+	"time"
 
 	"gopkg.in/yaml.v3"
 )
@@ -23,6 +24,9 @@ type Config struct {
 		ID             string   `yaml:"id"`
 		Listen         string   `yaml:"listen"`
 		Upstream       string   `yaml:"upstream"`
+		Upstreams      []string `yaml:"upstreams"`      // canais, na ordem de troca (03/12)
+		SwitchAfter    int      `yaml:"switch_after"`   // quedas rápidas seguidas que trocam o canal
+		StableAfterS   int      `yaml:"stable_after_s"` // s conectada para a sessão contar como estável
 		Transparent    bool     `yaml:"transparent"`
 		ManageRedirect bool     `yaml:"manage_redirect"`
 		Ports          []uint16 `yaml:"ports"`
@@ -125,9 +129,45 @@ func loadConfig(path string) (config ProxyConfig, result error) {
 			return ProxyConfig{}, &ProxyConfigError{Reason: "managed redirect requires transparent mode"}
 		}
 
+		if c.Relay.Upstream == "" && len(c.Relay.Upstreams) > 0 {
+			c.Relay.Upstream = c.Relay.Upstreams[0]
+		}
+
 		if err := validateAddress(c.Relay.Upstream); err != nil {
 			return ProxyConfig{}, err
 		}
+	}
+
+	var upstreams []string
+	if len(c.Relay.Upstreams) > 0 {
+		if c.Relay.Transparent {
+			return ProxyConfig{}, &ProxyConfigError{Reason: "upstreams require a fixed upstream (not transparent)"}
+		}
+		// O "upstream" é o primeiro canal; os outros seguem na ordem da lista, sem repetir.
+		upstreams = append(upstreams, c.Relay.Upstream)
+		seen := map[string]bool{c.Relay.Upstream: true}
+		for _, u := range c.Relay.Upstreams {
+			if err := validateAddress(u); err != nil {
+				return ProxyConfig{}, err
+			}
+			if u == c.Relay.Listen {
+				return ProxyConfig{}, &ProxyConfigError{Reason: "listener cannot be upstream"}
+			}
+			if !seen[u] {
+				seen[u] = true
+				upstreams = append(upstreams, u)
+			}
+		}
+	}
+
+	if c.Relay.SwitchAfter == 0 {
+		c.Relay.SwitchAfter = 3
+	}
+	if c.Relay.StableAfterS == 0 {
+		c.Relay.StableAfterS = 60
+	}
+	if c.Relay.SwitchAfter < 1 || c.Relay.StableAfterS < 1 {
+		return ProxyConfig{}, &ProxyConfigError{Reason: "switch_after and stable_after_s must be positive"}
 	}
 
 	if c.Relay.Listen == c.Relay.Upstream {
@@ -150,6 +190,9 @@ func loadConfig(path string) (config ProxyConfig, result error) {
 		MaxSessions:    c.Relay.MaxSessions,
 		Listen:         c.Relay.Listen,
 		Upstream:       c.Relay.Upstream,
+		Upstreams:      upstreams,
+		SwitchAfter:    c.Relay.SwitchAfter,
+		StableAfter:    time.Duration(c.Relay.StableAfterS) * time.Second,
 		Transparent:    c.Relay.Transparent,
 		ManageRedirect: c.Relay.ManageRedirect,
 		Ports:          c.Relay.Ports,
