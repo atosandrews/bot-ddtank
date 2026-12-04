@@ -12,6 +12,9 @@ PACOTES_PEROLA = r"pacotes? de perolas? (de ataque|de atributos|de defesa|exorbi
 PEDRAS = r"pedra de (dragao verde|suzaku|tartaruga negra|tigre branco|fortalecimento) nivel \d+"
 # 30/11: item de evento, dropado nos 3 bots (no painel aparecia como "item 1067212").
 BAU_NACOES = {1067212: "Baú das Nações"}
+# 04/12: itens de evento pedidos pelo usuário (IDs pelo painel: 1067226 cai nos dois bots, 1067230 só no Formigueiro).
+ORBE = {1067226: "Orbe Calavera Con Sombrero"}
+MACA = {1067230: "Maçã verde"}
 REGRAS = {
     "pintinho": {
         # 19/11: vende toda pérola menos Dano (as de Dano vão à Coppelia).
@@ -19,8 +22,8 @@ REGRAS = {
         "mandar": [r"bau de cartao d[oa] (galinha gorda|galo de pescoco fino|ovos podres burrinhos|pintinho com casca)",
                    r"brocos elementares", r"cabelo de jarro", r"galinha cavaleira", r"galo cavaleiro", r"nv2 porcao de pratica",
                    r"pequena bola amarela", PEDRAS, r"perola de atributo - dano( nivel \d+)?", r"ventos do sudeste da asia", r"pilula do espirito de luta"],
-        "mandar_ids": {1067154, *BAU_NACOES},
-        "nomes_ids": {1067154: "Selo de caixão", **BAU_NACOES},
+        "mandar_ids": {1067154, *BAU_NACOES, *ORBE},
+        "nomes_ids": {1067154: "Selo de caixão", **BAU_NACOES, **ORBE},
         "proibido_vender": ["atributo - dano"],
     },
     "formigueiro": {
@@ -30,8 +33,8 @@ REGRAS = {
                    PEDRAS, r"pocao de exp nivel 2",
                    # 19/11: Super Pérola de atributo Dano e Armadura nível 1 vão à Coppelia; os outros níveis ficam.
                    r"super perola de atributo - (dano|armadura) nivel 1"],
-        "mandar_ids": {*BAU_NACOES},
-        "nomes_ids": BAU_NACOES,
+        "mandar_ids": {*BAU_NACOES, *ORBE, *MACA},
+        "nomes_ids": {**BAU_NACOES, **ORBE, **MACA},
         "proibido_vender": ["atributo - dano", "atributo - armadura"],
     },
     "olimpiadas": {
