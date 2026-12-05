@@ -14,7 +14,7 @@ c.log = lambda texto: None  # silencia o log nos testes
 TOTAL = sum(len(ps) for _, ps in c.BOTS)
 N0 = len(c.BOTS[0][1])              # contas do 1º bot (Pintinho)
 N1 = N0 + len(c.BOTS[1][1])         # até o fim do 2º bot (Formigueiro)
-PINTINHO, FORMIGUEIRO, OLIMPIADAS = (ps for _, ps in c.BOTS)
+PINTINHO, FORMIGUEIRO, OLIMPIADAS, FORMIGUEIRO2 = (ps for _, ps in c.BOTS)
 
 
 class Relogio:
@@ -35,7 +35,7 @@ class FlyFalso:
     def __init__(self, relogio, lutas_ate=None, preparo=60, duracao=60, offline=()):
         self.r = relogio
         self.lutas_ate = lutas_ate or {"ddbot-formigueiro": 120, "ddbot-pintinho": 400, "ddbot-olimpiadas": 200,
-                                        "ddbot-olimpiadas2": 200}
+                                        "ddbot-olimpiadas2": 200, "ddbot-formigueiro2": 120}
         self.preparo, self.duracao = preparo, duracao
         self.chamadas = []
         self.iniciado, self.mandou = {}, {}

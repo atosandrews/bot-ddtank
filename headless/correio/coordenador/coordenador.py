@@ -51,6 +51,8 @@ BOTS = [
     ("ddbot-pintinho", [14065, 116432, 116433, 30025]),
     ("ddbot-formigueiro", [80728, 109945, 13719, 80711]),
     ("ddbot-olimpiadas", [38878, 6203, 25910, 9572]),
+    # 05/12: Formigueiro 2 = Keeneedy (líder), TropaDOHusky, MakotoIDK, GustavoATRIX (IDs do 1º login).
+    ("ddbot-formigueiro2", [127760, 89339, 89635, 89350]),
 ]
 FIM = {"concluido", "erro", "parado"}
 
