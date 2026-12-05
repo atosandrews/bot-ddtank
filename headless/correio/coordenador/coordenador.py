@@ -45,11 +45,12 @@ CONSULTA_CARTAS = 5           # s entre consultas enquanto uma conta manda carta
 # Ordem da rodada e das contas (líder primeiro).
 # Pintinho primeiro (24/11). 27/11: Pintinho com a MatheusBox (30025); Olimpíadas com Zeconfusso e as
 # cgzinha150 e cgzinha160 (6203, 25910), no lugar das 3 contas banidas. 28/11: Keeneedy (127760).
+# 04/12: RaaTatuador01 (9572) foi para a Olimpíadas no lugar da Keeneedy (agora no Formigueiro 2);
+# a Olimpíadas 2 está parada e saiu da rodada.
 BOTS = [
     ("ddbot-pintinho", [14065, 116432, 116433, 30025]),
     ("ddbot-formigueiro", [80728, 109945, 13719, 80711]),
-    ("ddbot-olimpiadas", [38878, 6203, 25910, 127760]),
-    ("ddbot-olimpiadas2", [9572, 103558, 103559, 103647]),
+    ("ddbot-olimpiadas", [38878, 6203, 25910, 9572]),
 ]
 FIM = {"concluido", "erro", "parado"}
 

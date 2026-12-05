@@ -14,7 +14,7 @@ c.log = lambda texto: None  # silencia o log nos testes
 TOTAL = sum(len(ps) for _, ps in c.BOTS)
 N0 = len(c.BOTS[0][1])              # contas do 1º bot (Pintinho)
 N1 = N0 + len(c.BOTS[1][1])         # até o fim do 2º bot (Formigueiro)
-PINTINHO, FORMIGUEIRO, OLIMPIADAS, OLIMPIADAS2 = (ps for _, ps in c.BOTS)
+PINTINHO, FORMIGUEIRO, OLIMPIADAS = (ps for _, ps in c.BOTS)
 
 
 class Relogio:
