@@ -15,6 +15,11 @@ BAU_NACOES = {1067212: "Baú das Nações"}
 # 04/12: itens de evento pedidos pelo usuário (IDs pelo painel: 1067226 cai nos dois bots, 1067230 só no Formigueiro).
 ORBE = {1067226: "Orbe Calavera Con Sombrero"}
 MACA = {1067230: "Maçã verde"}
+# 07/12: itens do evento da Loja do Diamante (nomes ainda fora da base; um deles deve ser o Diamante Bruto)
+# e Pepita de ouro (os dois IDs), pedidos pelo usuário no Formigueiro e no Pintinho.
+EVENTO_DIAMANTE = {1067240: "Item do evento 1067240", 1067241: "Item do evento 1067241",
+                   1067242: "Item do evento 1067242", 1067243: "Item do evento 1067243"}
+PEPITA = {332104: "Pepita de ouro", 336104: "Pepita de ouro"}
 REGRAS = {
     "pintinho": {
         # 19/11: vende toda pérola menos Dano (as de Dano vão à Coppelia).
@@ -22,8 +27,8 @@ REGRAS = {
         "mandar": [r"bau de cartao d[oa] (galinha gorda|galo de pescoco fino|ovos podres burrinhos|pintinho com casca)",
                    r"brocos elementares", r"cabelo de jarro", r"galinha cavaleira", r"galo cavaleiro", r"nv2 porcao de pratica",
                    r"pequena bola amarela", PEDRAS, r"perola de atributo - dano( nivel \d+)?", r"ventos do sudeste da asia", r"pilula do espirito de luta"],
-        "mandar_ids": {1067154, *BAU_NACOES, *ORBE},
-        "nomes_ids": {1067154: "Selo de caixão", **BAU_NACOES, **ORBE},
+        "mandar_ids": {1067154, *BAU_NACOES, *ORBE, *EVENTO_DIAMANTE, *PEPITA},
+        "nomes_ids": {1067154: "Selo de caixão", **BAU_NACOES, **ORBE, **EVENTO_DIAMANTE, **PEPITA},
         "proibido_vender": ["atributo - dano"],
     },
     "formigueiro": {
@@ -33,8 +38,8 @@ REGRAS = {
                    PEDRAS, r"pocao de exp nivel 2",
                    # 19/11: Super Pérola de atributo Dano e Armadura nível 1 vão à Coppelia; os outros níveis ficam.
                    r"super perola de atributo - (dano|armadura) nivel 1"],
-        "mandar_ids": {*BAU_NACOES, *ORBE, *MACA},
-        "nomes_ids": {**BAU_NACOES, **ORBE, **MACA},
+        "mandar_ids": {*BAU_NACOES, *ORBE, *MACA, *EVENTO_DIAMANTE, *PEPITA},
+        "nomes_ids": {**BAU_NACOES, **ORBE, **MACA, **EVENTO_DIAMANTE, **PEPITA},
         "proibido_vender": ["atributo - dano", "atributo - armadura"],
     },
     "olimpiadas": {
