@@ -1224,6 +1224,8 @@ return {
       ["313411"] = "Super Pérola de atributo - Dano nível 4",
       ["313505"] = "Pérola de atributo - Dano nível 5",
       ["313511"] = "Super Pérola de Atributo - Dano Nível 5",
+      ["332104"] = "Pepita de ouro",
+      ["336104"] = "Pepita de ouro",
       ["1067212"] = "Baú das Nações",
       ["1103101"] = "Pedra de Suzaku nível 10",
       ["1103102"] = "Pedra de Tartaruga Negra nível 10",

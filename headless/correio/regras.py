@@ -51,8 +51,9 @@ REGRAS = {
                    r"jardim dos bugous", r"leitao rosa", r"linda plebeia", r"lolita", r"majestade", r"mascote fofinho",
                    r"memorias da infancia", r"nv2 porcao de pratica", r"pocao de exp nivel 2", r"principe nobre", r"verdadeiro rei",
                    PEDRAS, r"(super )?perola de atributo - dano( nivel \d+)?"],
-        "mandar_ids": {*BAU_NACOES},
-        "nomes_ids": BAU_NACOES,
+        # 07/12: Pepita de ouro também vai à Coppelia se cair (pedido do usuário).
+        "mandar_ids": {*BAU_NACOES, *PEPITA},
+        "nomes_ids": {**BAU_NACOES, **PEPITA},
         "proibido_vender": ["atributo - dano"],
     },
 }
