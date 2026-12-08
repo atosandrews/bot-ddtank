@@ -15,7 +15,8 @@ for inst, r in cl.REGRAS.items():
     vender, mandar = {}, {}
     for tid, nome in nomes.items():
         n = cl.norm(nome)
-        if any(re.fullmatch(p, n) for p in r["vender"]) and not any(w in n for w in r["proibido_vender"]):
+        if (any(re.fullmatch(p, n) for p in r["vender"]) and not any(w in n for w in r["proibido_vender"])
+                and int(tid) not in r.get("nao_vender_ids", ())):
             vender[int(tid)] = nome
         elif any(re.fullmatch(p, n) for p in r["mandar"]):
             mandar[int(tid)] = nome
@@ -23,6 +24,10 @@ for inst, r in cl.REGRAS.items():
         mandar[tid] = nomes.get(str(tid), r.get("nomes_ids", {}).get(tid, f"Item {tid}"))
     out.append(f"  {inst} = {{")
     out.append("    proibido_vender = {" + ", ".join(lua_str(w) for w in r["proibido_vender"]) + "},")
+    if r.get("mandar_tudo"):
+        # 08/12 (Tribo): manda todo item Ilimitado que não está em vender nem em nao_mandar.
+        out.append("    mandar_tudo = true,")
+        out.append("    nao_mandar = {" + ", ".join(f'["{t}"] = true' for t in sorted(r["nao_mandar_ids"])) + "},")
     for k, d in (("vender", vender), ("mandar", mandar)):
         out.append(f"    {k} = {{")
         out += [f"      [\"{t}\"] = {lua_str(nome)}," for t, nome in sorted(d.items())]

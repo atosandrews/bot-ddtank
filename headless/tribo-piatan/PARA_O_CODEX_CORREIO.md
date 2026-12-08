@@ -1,0 +1,44 @@
+# Para o Codex: correio na Tribo Piatan (08/12/2026)
+
+O usuário quer a Tribo na rodada do correio das 22h. A parte do bot está pronta, mas a máquina
+`ddbot-tribo-piatan` (683e2d0f301128) só aceita a imagem aprovada
+`sha256:3dc4e6836af963045b1db9d0e2e72c96bea9433049cb038d9771721d059544a2`.
+
+## O que foi tentado
+
+Em 08/12, às 20:29 UTC, a máquina foi atualizada para a imagem
+`registry.fly.io/ddbot-tribo-piatan:correio-tribo-20261208`, com o digest
+`sha256:f2b64444510fa5d5021ee9357b013a4d46cc6a4431e63030837363dc35178565`.
+
+- O resultado foi `diagnostic_entry_blocked_or_stopped` e saída com código 1.
+- Às 20:34 a máquina voltou à imagem aprovada e o farm retomou normalmente.
+- Os arquivos de aprovação e o entry não foram alterados.
+
+## O que muda na imagem nova
+
+A imagem nova é `FROM` a imagem aprovada mais 2 arquivos em `/app/lua/`. Nada mais muda:
+
+| arquivo | md5 | origem |
+|---|---|---|
+| `correio.lua` | `55de43430214041f220e981c7138fdcd` | o mesmo dos outros bots (`cf53f16d…`), mais o modo `mandar_tudo` em `podeMandar` |
+| `correio_listas.lua` | `b9932d3c515d9fd219f2a1dc6953c9eb` | gerado por `headless/correio/gerar_listas.py`; ganhou a seção `tribo` (as outras seções não mudam) |
+
+Sem a seção `tribo`, `require("correio").new({instancia = "tribo"})` falha no pcall do
+`celeste20261204_group.lua` e o correio fica `nil`. É o estado atual: a Tribo farma sem correio.
+
+## Regras da Tribo (pedido do usuário)
+
+- **Vendido:** toda Pérola e Super Pérola de ataque, atributo e defesa, em qualquer nível.
+- **Vai à Coppelia:** todo o resto da bolsa 1 e da bolsa 0 a partir da posição 31.
+  - Exceções de pérola que também vão: atributo - Dano (qualquer nível) e Super Pérola de atributo - Armadura nível 4 (313412).
+  - Itens equipados (posição < 31 na bolsa 0) ficam.
+  - Itens Limitados (bound) ficam.
+  - Voar (10016) fica.
+
+## O que falta
+
+1. Codex: aprovar o digest novo, ou gerar uma imagem equivalente com os 2 arquivos e aprovar essa, e subir na máquina.
+2. Claude: pôr `("ddbot-tribo-piatan", [82688, 38268, 5882, 1733])` no fim de `BOTS` do coordenador e subir o `ddbot-correio`.
+3. Claude: o vigia do PC (`tribo_travada`) passa a ignorar a Tribo entre 21:55 e 00:30. Sem isso, a pausa do correio parece travamento: são 8 min sem `continuous_progress`.
+
+**Risco já conhecido:** o coordenador consulta o socket de controle (`ddrelay control -eval`) durante a rodada. Uma consulta assim já derrubou a Tribo uma vez com `wrapper_error` (03/12). Se ela cair, o vigia da Tribo no `ddbot-correio` religa em 5 min.

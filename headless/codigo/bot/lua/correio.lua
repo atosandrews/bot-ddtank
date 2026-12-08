@@ -220,6 +220,10 @@ function Correio:podeMandar(item, ignorar_fusao)
     if item.bag_type ~= 0 and item.bag_type ~= 1 then return false end
     local id = tostring(item.template_id)
     if self.fusao_ids[id] and not self.fusao_final and not ignorar_fusao then return false end
+    -- 08/12 (Tribo): manda tudo, menos as pérolas que são vendidas e o que o bot usa (nao_mandar).
+    if self.listas.mandar_tudo then
+        return self.listas.vender[id] == nil and not (self.listas.nao_mandar and self.listas.nao_mandar[id])
+    end
     return (self.listas.mandar[id] or self.extras_mandar[id]) ~= nil
 end
 
