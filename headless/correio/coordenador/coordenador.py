@@ -48,13 +48,14 @@ CONSULTA_CARTAS = 5           # s entre consultas enquanto uma conta manda carta
 # 04/12: RaaTatuador01 (9572) foi para a Olimpíadas no lugar da Keeneedy (agora no Formigueiro 2);
 # a Olimpíadas 2 está parada e saiu da rodada.
 BOTS = [
-    ("ddbot-pintinho", [14065, 116432, 116433, 30025]),
+    # 08/12 (pedido do usuário): ordem Tribo, Formigueiro, Formigueiro 2, Olimpíadas, Pintinho, para a
+    # Tribo voltar a jogar primeiro. Tribo = guguboy, Celeste☻, CLTCasado, destruidorOO.
+    ("ddbot-tribo-piatan", [82688, 38268, 5882, 1733]),
     ("ddbot-formigueiro", [80728, 109945, 13719, 80711]),
-    ("ddbot-olimpiadas", [38878, 6203, 25910, 9572]),
     # 05/12: Formigueiro 2 = Keeneedy (líder), TropaDOHusky, MakotoIDK, GustavoATRIX (IDs do 1º login).
     ("ddbot-formigueiro2", [127760, 89339, 89635, 89350]),
-    # 08/12: Tribo Piatan = guguboy, Celeste☻, CLTCasado, destruidorOO (manda tudo menos as pérolas vendidas).
-    ("ddbot-tribo-piatan", [82688, 38268, 5882, 1733]),
+    ("ddbot-olimpiadas", [38878, 6203, 25910, 9572]),
+    ("ddbot-pintinho", [14065, 116432, 116433, 30025]),
 ]
 FIM = {"concluido", "erro", "parado"}
 

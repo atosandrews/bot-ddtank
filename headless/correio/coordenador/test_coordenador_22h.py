@@ -14,7 +14,7 @@ c.log = lambda texto: None  # silencia o log nos testes
 TOTAL = sum(len(ps) for _, ps in c.BOTS)
 N0 = len(c.BOTS[0][1])              # contas do 1º bot (Pintinho)
 N1 = N0 + len(c.BOTS[1][1])         # até o fim do 2º bot (Formigueiro)
-PINTINHO, FORMIGUEIRO, OLIMPIADAS, FORMIGUEIRO2, TRIBO = (ps for _, ps in c.BOTS)
+TRIBO, FORMIGUEIRO, FORMIGUEIRO2, OLIMPIADAS, PINTINHO = (ps for _, ps in c.BOTS)
 
 
 class Relogio:
@@ -379,7 +379,7 @@ class TesteNovasTentativas(unittest.TestCase):
         self.assertEqual(c.retentar(rodada, dormir=r.dormir, relogio=r), [])
         novas = fly.chamadas[n:]
         ordem = [int(ch[3]) for ch in novas if ch[2] == "iniciar"]
-        self.assertEqual(ordem, [PINTINHO[1], PINTINHO[2], FORMIGUEIRO[1], OLIMPIADAS[1]])
+        self.assertEqual(ordem, [FORMIGUEIRO[1], OLIMPIADAS[1], PINTINHO[1], PINTINHO[2]])
         # Nunca dois bots pausados ao mesmo tempo: cada bot é liberado antes do próximo pausar.
         pausado = None
         for ch in novas:
@@ -418,16 +418,21 @@ class TesteNovasTentativas(unittest.TestCase):
 
 
 class TesteFilaPintinhoPrimeiro(unittest.TestCase):
-    """24/11: a rodada diária é a fila, com o Pintinho mandando antes dos outros."""
+    """24/11: a rodada diária é a fila; 08/12: a Tribo manda antes dos outros (volta a jogar primeiro)."""
+
+    def test_ordem_pedida_tribo_primeiro(self):
+        self.assertEqual([app for app, _ in c.BOTS], ["ddbot-tribo-piatan", "ddbot-formigueiro", "ddbot-formigueiro2",
+                                                      "ddbot-olimpiadas", "ddbot-pintinho"])
 
     def test_pintinho_manda_antes_de_todos(self):
+        # Nome antigo; hoje o primeiro da fila é a Tribo.
         r = Relogio()
         fly = FlyFalso(r)
         rodar(fly, r)
         mandar = [ch for ch in fly.chamadas if ch[2] == "mandar"]
-        self.assertEqual({ch[1] for ch in mandar[:N0]}, {"ddbot-pintinho"})
-        primeira_outro = min(ch[0] for ch in mandar if ch[1] != "ddbot-pintinho")
-        ultima_pintinho = max(ch[0] for ch in mandar if ch[1] == "ddbot-pintinho")
+        self.assertEqual({ch[1] for ch in mandar[:N0]}, {"ddbot-tribo-piatan"})
+        primeira_outro = min(ch[0] for ch in mandar if ch[1] != "ddbot-tribo-piatan")
+        ultima_pintinho = max(ch[0] for ch in mandar if ch[1] == "ddbot-tribo-piatan")
         self.assertGreaterEqual(primeira_outro, ultima_pintinho + fly.duracao + c.PAUSA_ENTRE_BOTS)
 
     def test_conta_com_erro_na_fila_entra_nas_novas_tentativas(self):
