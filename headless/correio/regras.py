@@ -62,14 +62,21 @@ REGRAS = {
     # existe masculino e feminino (62792, 62793): os dois vão. Ouro, equipados e Limitados ficam.
     "tribo": {
         "vender": [PEROLAS],
-        "mandar": [r"(super )?perola de atributo - dano( nivel \d+)?", r"super perola de atributo - armadura nivel 4"],
+        "mandar": [r"(super )?perola de atributo - dano( nivel \d+)?", r"super perola de atributo - armadura nivel 4",
+                   # 08/12 (pedido do usuário): itens raros que podem cair na Tribo e ainda não apareceram no painel.
+                   # Já iriam pela regra "tudo"; ficam com nome para o relatório e para não haver dúvida.
+                   r"super - fogo de zeus", r"verdadeiro - dom de anjo", r"super ?- ?dom de anjo",
+                   r"pacote do verdadeiro-dom de anjo", r"frag\. ?(elem|avanc)\.? .*dom de anjo",
+                   r"frag\.verda\. (elem|avanc)\. .*", r".*tribo (de )?piatan.*", r"pedra de potencial .*",
+                   r"pedra de fortalecimento nivel \d+", r"pocao de exp nivel \d+", r"nv\d porcao de pratica"],
         "mandar_tudo": True,
         "nao_vender_ids": {313412},          # Super Pérola de atributo - Armadura nível 4
         "nao_mandar_ids": {10016},           # Voar (o bot usa na luta, se um dia estiver na mochila)
         # Nomes para o relatório dos itens que já apareceram nas mochilas da Tribo (o resto sai como "Item <id>").
+        # 08/12: Germine verde 3 estrelas (35130301 e 35130304), pedido do usuário.
         "mandar_ids": {20108, 20109, 20110, 20111, 20112, 11035, 11036, 11037, 11041, 11042, 11024, 11629, 11630,
                        11631, 201567, 40003, 11904, 100100, 11917, 11163, 334105, 201084, 9224, 8214, 62792, 62793,
-                       35130301, 13496, 13497, 13498, 13499, 13500, 13529, 13530, *BAU_NACOES, *ORBE, *MACA,
+                       35130301, 35130304, 13496, 13497, 13498, 13499, 13500, 13529, 13530, *BAU_NACOES, *ORBE, *MACA,
                        *EVENTO_DIAMANTE, *PEPITA},
         "nomes_ids": {**BAU_NACOES, **ORBE, **MACA, **EVENTO_DIAMANTE, **PEPITA},
         "proibido_vender": ["atributo - dano"],
