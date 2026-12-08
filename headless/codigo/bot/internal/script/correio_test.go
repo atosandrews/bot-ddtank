@@ -208,8 +208,16 @@ func (m *mochilaFalsa) estado(t *testing.T) *lua.LState {
 
 func rodarCorreio(t *testing.T, m *mochilaFalsa, iniciar string) *lua.LState {
 	t.Helper()
+	return rodarCorreioCom(t, m, `{instancia = "pintinho"}`, iniciar)
+}
+
+// 08/12: o evento do Caldeirão está desligado por padrão; os testes dele ligam a Abóbora pela opção evento.
+const comAbobora = `{instancia = "pintinho", evento = {["1212140002"] = "Abóbora"}}`
+
+func rodarCorreioCom(t *testing.T, m *mochilaFalsa, opcoes, iniciar string) *lua.LState {
+	t.Helper()
 	L := m.estado(t)
-	if err := L.DoString(`C = require("correio").new({instancia = "pintinho"}); ` + iniciar); err != nil {
+	if err := L.DoString(`C = require("correio").new(` + opcoes + `); ` + iniciar); err != nil {
 		t.Fatal(err)
 	}
 	for i := 0; i < 5000; i++ {
@@ -317,7 +325,7 @@ func TestCorreioAbobora(t *testing.T) {
 	for place := 0; place < 700; place++ {
 		m.itens = append(m.itens, map[string]any{"bag_type": 52, "place": place, "template_id": 1212140002, "count": 2, "bound": false})
 	}
-	L := rodarCorreio(t, m, `correio_iniciar({simular = false})`)
+	L := rodarCorreioCom(t, m, comAbobora, `correio_iniciar({simular = false})`)
 	if fase := L.GetField(L.GetGlobal("C"), "fase").String(); fase != "concluido" {
 		t.Fatalf("fase = %s; status:\n%s", fase, statusCorreio(t, L))
 	}
@@ -344,7 +352,7 @@ func TestCorreioCaldeiraoItemDesconhecidoPara(t *testing.T) {
 	for place := 0; place < 700; place++ {
 		m.itens = append(m.itens, map[string]any{"bag_type": 52, "place": place, "template_id": 1212140002, "count": 2, "bound": false})
 	}
-	L := rodarCorreio(t, m, `correio_iniciar({simular = false})`)
+	L := rodarCorreioCom(t, m, comAbobora, `correio_iniciar({simular = false})`)
 	if fase := L.GetField(L.GetGlobal("C"), "fase").String(); fase != "erro" || m.retiradas != 1 {
 		t.Fatalf("fase = %s retiradas = %d; status:\n%s", fase, m.retiradas, statusCorreio(t, L))
 	}
@@ -353,8 +361,23 @@ func TestCorreioCaldeiraoItemDesconhecidoPara(t *testing.T) {
 func TestCorreioSimulacaoMostraCaldeirao(t *testing.T) {
 	m := carregarMochila(t)
 	m.itens = append(m.itens, map[string]any{"bag_type": 52, "place": 0, "template_id": 1212140002, "count": 3, "bound": false})
-	L := rodarCorreio(t, m, `correio_iniciar({simular = true})`)
+	L := rodarCorreioCom(t, m, comAbobora, `correio_iniciar({simular = true})`)
 	if s := statusCorreio(t, L); m.retiradas != 0 || !strings.Contains(s, "retirar do Caldeirão e mandar Abóbora x3") {
 		t.Fatalf("retiradas=%d status:\n%s", m.retiradas, s)
+	}
+}
+
+// 08/12: com o evento desligado, abóbora no Caldeirão não é retirada nem mandada.
+func TestCorreioCaldeiraoDesligado(t *testing.T) {
+	m := carregarMochila(t)
+	m.itens = append(m.itens, map[string]any{"bag_type": 52, "place": 0, "template_id": 1212140002, "count": 3, "bound": false})
+	L := rodarCorreio(t, m, `correio_iniciar({simular = false})`)
+	if fase := L.GetField(L.GetGlobal("C"), "fase").String(); fase != "concluido" || m.retiradas != 0 {
+		t.Fatalf("fase=%s retiradas=%d; status:\n%s", fase, m.retiradas, statusCorreio(t, L))
+	}
+	for _, id := range m.enviados {
+		if id == "1212140002" {
+			t.Fatal("mandou abóbora com o evento desligado")
+		}
 	}
 }

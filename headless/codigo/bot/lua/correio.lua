@@ -72,9 +72,11 @@ local FUSAO = {
 
 -- Itens de evento guardados no Caldeirão: retirados para a mochila e mandados à Coppelia
 -- enquanto existirem (vistos nas contas em 19/11/2026).
+-- 08/12 (pedido do usuário): evento do Caldeirão DESLIGADO até ele avisar que voltou. Para religar,
+-- tire os "--" das duas linhas abaixo (Besouro no Formigueiro, Abóbora no Pintinho).
 local EVENTO = {
-    formigueiro = {["1212140001"] = "Besouro"},
-    pintinho = {["1212140002"] = "Abóbora"},
+    -- formigueiro = {["1212140001"] = "Besouro"},
+    -- pintinho = {["1212140002"] = "Abóbora"},
 }
 
 local function agora() return session.now() end
