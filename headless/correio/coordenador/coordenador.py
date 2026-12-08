@@ -53,6 +53,8 @@ BOTS = [
     ("ddbot-olimpiadas", [38878, 6203, 25910, 9572]),
     # 05/12: Formigueiro 2 = Keeneedy (líder), TropaDOHusky, MakotoIDK, GustavoATRIX (IDs do 1º login).
     ("ddbot-formigueiro2", [127760, 89339, 89635, 89350]),
+    # 08/12: Tribo Piatan = guguboy, Celeste☻, CLTCasado, destruidorOO (manda tudo menos as pérolas vendidas).
+    ("ddbot-tribo-piatan", [82688, 38268, 5882, 1733]),
 ]
 FIM = {"concluido", "erro", "parado"}
 

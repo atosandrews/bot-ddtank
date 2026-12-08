@@ -42,3 +42,14 @@ Sem a seção `tribo`, `require("correio").new({instancia = "tribo"})` falha no 
 3. Claude: o vigia do PC (`tribo_travada`) passa a ignorar a Tribo entre 21:55 e 00:30. Sem isso, a pausa do correio parece travamento: são 8 min sem `continuous_progress`.
 
 **Risco já conhecido:** o coordenador consulta o socket de controle (`ddrelay control -eval`) durante a rodada. Uma consulta assim já derrubou a Tribo uma vez com `wrapper_error` (03/12). Se ela cair, o vigia da Tribo no `ddbot-correio` religa em 5 min.
+
+## Atualização: instalado sem trocar a imagem (08/12, 21:35 UTC)
+
+O usuário estava sem o Codex e escolheu esta solução:
+
+- `correio.lua` e `correio_listas.lua` entraram como arquivos da máquina (`config.files`, guest_path `/app/lua/...`). A configuração foi lida inteira pela API e só esses 2 arquivos foram acrescentados (55 → 57).
+- A imagem continua a aprovada (`3dc4e683…`). Nenhum arquivo da trava mudou, e a entrada validou e ligou normalmente.
+- Ponto de atenção: esses 2 arquivos não estão na lista de hashes conferidos (`PRESERVED`/manifest). Se o Codex quiser, pode incluí-los na trava (sha256 de `correio.lua` = md5 `55de4343…`; de `correio_listas.lua` = md5 `b9932d3c…`).
+- A imagem `correio-tribo-20261208` não é usada.
+- Coordenador: a Tribo entrou no fim de `BOTS` (imagem `ddbot-correio:coordenador-tribo-20261208`).
+- Vigia do PC: `tribo_travada` ignora a Tribo das 21:55 às 00:30.
