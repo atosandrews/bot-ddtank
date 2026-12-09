@@ -36,12 +36,41 @@ def ctl(*argumentos, entrada=None):
         return {}
 
 
+IDENTIDADES = Path(os.environ.get("IDENTIDADES", "/tmp/correio-sessoes.json"))
+
+
+def identidade(sessao):
+    """08/12: o relay da Tribo não põe character_id no -sessions (o PACTO pergunta player.state().id).
+    Pergunta uma vez por sessão e guarda em /tmp: o número da sessão muda a cada login."""
+    try:
+        conhecidas = json.loads(IDENTIDADES.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        conhecidas = {}
+    if str(sessao) in conhecidas:
+        return conhecidas[str(sessao)]
+    r = ctl("-session", str(sessao), "-eval", "return player.state().id")
+    valor = r.get("value") if r.get("ok") else None
+    if not isinstance(valor, int) or isinstance(valor, bool) or valor <= 0:
+        return None
+    conhecidas[str(sessao)] = valor
+    try:
+        IDENTIDADES.write_text(json.dumps(conhecidas), encoding="utf-8")
+    except OSError:
+        pass
+    return valor
+
+
 def sessoes():
     """{id do personagem (str): número da sessão} das sessões prontas para jogar."""
     resultado = {}
     for s in ctl("-sessions").get("value") or []:
-        if s.get("game_ready") and s.get("character_id") is not None:
-            resultado[str(s["character_id"])] = s.get("session")
+        if not s.get("game_ready") or s.get("session") is None:
+            continue
+        pid = s.get("character_id")
+        if pid is None:
+            pid = identidade(s["session"])
+        if pid is not None:
+            resultado[str(pid)] = s.get("session")
     return resultado
 
 
