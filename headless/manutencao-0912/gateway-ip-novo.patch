@@ -1,0 +1,106 @@
+--- a/gateway.go
++++ b/gateway.go
+@@ -31,7 +31,7 @@
+ 
+ func tunnelTimeouts(target string, base limits) (hard, idle time.Duration) {
+ 	hard, idle = base.hard, base.idle
+-	if target == "52.223.30.208:1407" || target == "52.223.30.208:1503" {
++	if target == "40.160.19.110:1407" || target == "40.160.19.110:1503" {
+ 		hard, idle = 24*time.Hour, 300*time.Second
+ 	}
+ 	return hard, idle
+@@ -113,7 +113,7 @@
+ 		return false
+ 	}
+ 	target := r.RequestURI
+-	return (target == "ddclassico.com:443" || target == "s1.ddclassico.com:443" || target == "52.223.30.208:1407" || target == "52.223.30.208:1503") &&
++	return (target == "ddclassico.com:443" || target == "s1.ddclassico.com:443" || target == "40.160.19.110:1407" || target == "40.160.19.110:1503") &&
+ 		r.URL.Host == target && r.Host == target
+ }
+ 
+--- a/game_connect_test.go
++++ b/game_connect_test.go
+@@ -15,18 +15,18 @@
+ )
+ 
+ func TestGameCONNECTExactTargetAllowlist(t *testing.T) {
+-	for _, target := range []string{"ddclassico.com:443", "s1.ddclassico.com:443", "52.223.30.208:1407", "52.223.30.208:1503"} {
++	for _, target := range []string{"ddclassico.com:443", "s1.ddclassico.com:443", "40.160.19.110:1407", "40.160.19.110:1503"} {
+ 		if !allowedTarget(connectRequest(target)) {
+ 			t.Fatal("approved target rejected")
+ 		}
+ 	}
+-	for _, target := range []string{"52.223.30.208:1401", "52.223.30.208:1505", "52.223.30.208:1507", "52.223.30.208:443", "52.223.30.209:1407", "52.223.30.208:01407", "052.223.030.208:1407", "[::ffff:52.223.30.208]:1407", "52.223.30.208.evil:1407", "example.com:1407", "127.0.0.1:1503", "52.223.30.208:1407/"} {
++	for _, target := range []string{"52.223.30.208:1407", "52.223.30.208:1503", "40.160.19.110:1401", "40.160.19.110:1505", "40.160.19.110:1507", "40.160.19.110:443", "52.223.30.209:1407", "40.160.19.110:01407", "052.223.030.208:1407", "[::ffff:40.160.19.110]:1407", "40.160.19.110.evil:1407", "example.com:1407", "127.0.0.1:1503", "40.160.19.110:1407/"} {
+ 		if allowedTarget(connectRequest(target)) {
+ 			t.Fatal("unapproved target accepted")
+ 		}
+ 	}
+-	r := connectRequest("52.223.30.208:1407")
+-	r.Host = "52.223.30.208:1503"
++	r := connectRequest("40.160.19.110:1407")
++	r.Host = "40.160.19.110:1503"
+ 	if allowedTarget(r) {
+ 		t.Fatal("inconsistent CONNECT host accepted")
+ 	}
+@@ -42,7 +42,7 @@
+ 		calls++
+ 		return nil, errors.New("SYNTHETIC_PRIVATE_DIAL_ERROR")
+ 	})
+-	for _, target := range []string{"52.223.30.208:1407", "52.223.30.208:1503"} {
++	for _, target := range []string{"40.160.19.110:1407", "40.160.19.110:1503"} {
+ 		for _, auth := range []string{"", authValue("SYNTHETIC_WRONG_PASSWORD")} {
+ 			r := connectRequest(target)
+ 			r.Header.Set("Proxy-Authorization", auth)
+@@ -57,7 +57,7 @@
+ 		t.Fatal("unauthorized game target reached dial")
+ 	}
+ 	w := httptest.NewRecorder()
+-	g.ServeHTTP(w, connectRequest("52.223.30.208:1407"))
++	g.ServeHTTP(w, connectRequest("40.160.19.110:1407"))
+ 	if w.Code != 502 {
+ 		t.Fatal("authorized synthetic dial should fail generically")
+ 	}
+@@ -69,7 +69,7 @@
+ }
+ 
+ func TestGameCONNECTOpaqueBytesUnchanged(t *testing.T) {
+-	for _, target := range []string{"52.223.30.208:1407", "52.223.30.208:1503"} {
++	for _, target := range []string{"40.160.19.110:1407", "40.160.19.110:1503"} {
+ 		t.Run(target, func(t *testing.T) {
+ 			peers := make(chan net.Conn, 1)
+ 			_, listener := serveMemory(t, defaultLimits(), func(_ context.Context, _ string, got string) (net.Conn, error) {
+@@ -116,7 +116,7 @@
+ }
+ 
+ func TestGameCONNECTUsesExistingIPv4ListenerSelection(t *testing.T) {
+-	for _, target := range []string{"52.223.30.208:1407", "52.223.30.208:1503"} {
++	for _, target := range []string{"40.160.19.110:1407", "40.160.19.110:1503"} {
+ 		env := map[string]string{"DD_AUTH_GATEWAY_NETWORK": "tcp", "DD_AUTH_GATEWAY_BIND": "[::]:3129", "DD_AUTH_GATEWAY_IPV4_PORT": "3128"}
+ 		calls := 0
+ 		dial, err := configuredGatewayDial(func(k string) string { return env[k] }, func(_ context.Context, network, address string) (net.Conn, error) {
+@@ -139,13 +139,13 @@
+ 
+ func TestGameCONNECTTimeoutOverridesAreExactAndHTTPUnchanged(t *testing.T) {
+ 	base := defaultLimits()
+-	for _, target := range []string{"52.223.30.208:1407", "52.223.30.208:1503"} {
++	for _, target := range []string{"40.160.19.110:1407", "40.160.19.110:1503"} {
+ 		hard, idle := tunnelTimeouts(target, base)
+ 		if hard != 24*time.Hour || idle != 300*time.Second {
+ 			t.Fatal("game session timeout override missing")
+ 		}
+ 	}
+-	for _, target := range []string{"ddclassico.com:443", "s1.ddclassico.com:443", "52.223.30.208:1401", "example.com:1503"} {
++	for _, target := range []string{"ddclassico.com:443", "s1.ddclassico.com:443", "40.160.19.110:1401", "example.com:1503"} {
+ 		hard, idle := tunnelTimeouts(target, base)
+ 		if hard != 150*time.Second || idle != 45*time.Second {
+ 			t.Fatal("non-game default timeout changed")
+@@ -161,7 +161,7 @@
+ }
+ 
+ func TestGameCONNECTTimeoutOverridesReachRegisteredTunnel(t *testing.T) {
+-	for _, target := range []string{"52.223.30.208:1407", "52.223.30.208:1503", "ddclassico.com:443", "s1.ddclassico.com:443"} {
++	for _, target := range []string{"40.160.19.110:1407", "40.160.19.110:1503", "ddclassico.com:443", "s1.ddclassico.com:443"} {
+ 		t.Run(target, func(t *testing.T) {
+ 			peers := make(chan net.Conn, 1)
+ 			cfg := defaultLimits()
