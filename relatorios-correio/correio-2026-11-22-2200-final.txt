@@ -1,0 +1,100 @@
+2026-11-22 22:11:27 ddbot-olimpiadas 121552: fase=erro motivo=3 comandos sem confirmação (mandar Escudo de Bugou)
+2026-11-22 22:11:27     vendido: Super Pérola de atributo - Armadura nível 2 x1
+2026-11-22 22:11:27     vendido: Super Pérola de atributo - Sorte nível 2 x1
+2026-11-22 22:11:27     vendido: Super Pérola de atributo - Sorte nível 2 x1
+2026-11-22 22:11:27     vendido: Super Pérola de atributo - Sorte nível 2 x1
+2026-11-22 22:11:27     vendido: Super Pérola de atributo - Sorte nível 2 x1
+2026-11-22 22:11:27     vendido: Super Pérola de atributo - Sorte nível 2 x1
+2026-11-22 22:11:27     vendido: Super Pérola de atributo - Sorte nível 2 x1
+2026-11-22 22:11:27     vendido: Super Pérola de atributo - Sorte nível 2 x1
+2026-11-22 22:11:27     vendido: Super Pérola de atributo - Sorte nível 2 x1
+2026-11-22 22:11:27     vendido: Super Pérola de atributo - Sorte nível 2 x1
+2026-11-22 22:11:27     vendido: Super Pérola de atributo - Agilidade nível 2 x1
+2026-11-22 22:11:27     vendido: Super Pérola de atributo - Agilidade nível 2 x1
+2026-11-22 22:11:27     vendido: Super Pérola de atributo - Agilidade nível 2 x1
+2026-11-22 22:11:27     vendido: Super Pérola de atributo - Agilidade nível 2 x1
+2026-11-22 22:11:27     vendido: Super Pérola de atributo - Agilidade nível 2 x1
+2026-11-22 22:11:27     vendido: Super Pérola de atributo - Agilidade nível 2 x1
+2026-11-22 22:11:27     vendido: Super Pérola de atributo - Defesa nível 2 x1
+2026-11-22 22:11:27     vendido: Super Pérola de atributo - Defesa nível 2 x1
+2026-11-22 22:11:27     vendido: Super Pérola de atributo - Defesa nível 2 x1
+2026-11-22 22:11:27     vendido: Super Pérola de atributo - Ataque nível 2 x1
+2026-11-22 22:11:27     vendido: Super Pérola de atributo - Ataque nível 2 x1
+2026-11-22 22:11:27     vendido: Super Pérola de atributo - Ataque nível 2 x1
+2026-11-22 22:11:27     vendido: Super Pérola de atributo - Ataque nível 2 x1
+2026-11-22 22:11:27     vendido: Super Pérola de atributo - Ataque nível 2 x1
+2026-11-22 22:11:27     vendido: Pérola de atributo - Armadura nível 2 x1
+2026-11-22 22:11:27     vendido: Pérola de atributo - Armadura nível 2 x1
+2026-11-22 22:11:27     vendido: Pérola de atributo - Armadura nível 2 x1
+2026-11-22 22:11:27     vendido: Super Pérola de Defesa - Absorção nível 2 x1
+2026-11-22 22:11:27     vendido: Super Pérola de ataque - Golpe consecutivo nível 2 x1
+2026-11-22 22:11:27     vendido: Super Pérola de ataque - Queimação nível 2 x1
+2026-11-22 22:11:27     vendido: Super Pérola de ataque - Fatiga nível 2 x1
+2026-11-22 22:11:27     vendido: Super Pérola de ataque - Fatiga nível 2 x1
+2026-11-22 22:11:27     vendido: Super Pérola de ataque - Selo nível 2 x1
+2026-11-22 22:11:27     vendido: Super Pérola de ataque - Selo nível 2 x1
+2026-11-22 22:11:27     vendido: Super Pérola de ataque - Selo nível 2 x1
+2026-11-22 22:11:27     vendido: Super Pérola de ataque - Bomba atómica nível 2 x1
+2026-11-22 22:11:27     vendido: Super Pérola de ataque - Bomba atómica nível 2 x1
+2026-11-22 22:11:27     vendido: Super Pérola de ataque - Bomba atómica nível 2 x1
+2026-11-22 22:11:27     vendido: Super Pérola de ataque - Bomba atómica nível 2 x1
+2026-11-22 22:11:27     vendido: Super Pérola de ataque - Ferida nível 2 x1
+2026-11-22 22:11:27     vendido: Super Pérola de ataque - Ferida nível 2 x1
+2026-11-22 22:11:27     vendido: Super Pérola de Defesa - Recuperação nível 2 x1
+2026-11-22 22:11:27     vendido: Pérola de atributo - Armadura nível 2 x1
+2026-11-22 22:11:27     aviso: sem confirmação: vender Super Pérola de ataque - Selo nível 2
+2026-11-22 22:11:27     aviso: sem confirmação: mandar Escudo de Bugou
+2026-11-22 22:11:27     aviso: sem confirmação: mandar Escudo de Bugou
+2026-11-22 22:11:27     aviso: sem confirmação: mandar Escudo de Bugou
+2026-11-22 22:11:27 ddbot-olimpiadas 121562: fase=erro motivo=3 comandos sem confirmação (mandar Escudo de Bugou)
+2026-11-22 22:11:27     vendido: Super Pérola de atributo - Sorte nível 2 x1
+2026-11-22 22:11:27     vendido: Super Pérola de atributo - Sorte nível 2 x1
+2026-11-22 22:11:27     vendido: Super Pérola de atributo - Sorte nível 2 x1
+2026-11-22 22:11:27     vendido: Super Pérola de atributo - Sorte nível 2 x1
+2026-11-22 22:11:27     vendido: Super Pérola de atributo - Sorte nível 2 x1
+2026-11-22 22:11:27     vendido: Super Pérola de atributo - Sorte nível 2 x1
+2026-11-22 22:11:27     vendido: Super Pérola de atributo - Agilidade nível 2 x1
+2026-11-22 22:11:27     vendido: Super Pérola de atributo - Agilidade nível 2 x1
+2026-11-22 22:11:27     vendido: Super Pérola de atributo - Agilidade nível 2 x1
+2026-11-22 22:11:27     vendido: Super Pérola de atributo - Agilidade nível 2 x1
+2026-11-22 22:11:27     vendido: Super Pérola de atributo - Agilidade nível 2 x1
+2026-11-22 22:11:27     vendido: Super Pérola de atributo - Agilidade nível 2 x1
+2026-11-22 22:11:27     vendido: Super Pérola de atributo - Agilidade nível 2 x1
+2026-11-22 22:11:27     vendido: Super Pérola de atributo - Agilidade nível 2 x1
+2026-11-22 22:11:27     vendido: Super Pérola de atributo - Agilidade nível 2 x1
+2026-11-22 22:11:27     vendido: Super Pérola de atributo - Defesa nível 2 x1
+2026-11-22 22:11:27     vendido: Super Pérola de atributo - Defesa nível 2 x1
+2026-11-22 22:11:27     vendido: Super Pérola de atributo - Defesa nível 2 x1
+2026-11-22 22:11:27     vendido: Super Pérola de atributo - Defesa nível 2 x1
+2026-11-22 22:11:27     vendido: Super Pérola de atributo - Defesa nível 2 x1
+2026-11-22 22:11:27     vendido: Super Pérola de atributo - Defesa nível 2 x1
+2026-11-22 22:11:27     vendido: Super Pérola de atributo - Defesa nível 2 x1
+2026-11-22 22:11:27     vendido: Super Pérola de atributo - Ataque nível 2 x1
+2026-11-22 22:11:27     vendido: Super Pérola de atributo - Ataque nível 2 x1
+2026-11-22 22:11:27     vendido: Super Pérola de atributo - Ataque nível 2 x1
+2026-11-22 22:11:27     vendido: Super Pérola de atributo - Ataque nível 2 x1
+2026-11-22 22:11:27     vendido: Super Pérola de atributo - Ataque nível 2 x1
+2026-11-22 22:11:27     vendido: Super Pérola de ataque - Golpe consecutivo nível 2 x1
+2026-11-22 22:11:27     vendido: Super Pérola de ataque - Queimação nível 2 x1
+2026-11-22 22:11:27     vendido: Super Pérola de ataque - Queimação nível 2 x1
+2026-11-22 22:11:27     vendido: Super Pérola de ataque - Fatiga nível 2 x1
+2026-11-22 22:11:27     vendido: Super Pérola de ataque - Fatiga nível 2 x1
+2026-11-22 22:11:27     vendido: Super Pérola de ataque - Fatiga nível 2 x1
+2026-11-22 22:11:27     vendido: Super Pérola de ataque - Selo nível 2 x1
+2026-11-22 22:11:27     vendido: Super Pérola de ataque - Selo nível 2 x1
+2026-11-22 22:11:27     vendido: Super Pérola de ataque - Selo nível 2 x1
+2026-11-22 22:11:27     vendido: Super Pérola de ataque - Bomba atómica nível 2 x1
+2026-11-22 22:11:27     vendido: Super Pérola de ataque - Bomba atómica nível 2 x1
+2026-11-22 22:11:27     vendido: Super Pérola de ataque - Bomba atómica nível 2 x1
+2026-11-22 22:11:27     vendido: Super Pérola de ataque - Bomba atómica nível 2 x1
+2026-11-22 22:11:27     vendido: Super Pérola de ataque - Bomba atómica nível 2 x1
+2026-11-22 22:11:27     vendido: Super Pérola de ataque - Bomba atómica nível 2 x1
+2026-11-22 22:11:27     vendido: Super Pérola de ataque - Bomba atómica nível 2 x1
+2026-11-22 22:11:27     vendido: Super Pérola de ataque - Ferida nível 2 x1
+2026-11-22 22:11:27     vendido: Super Pérola de atributo - Ataque nível 2 x1
+2026-11-22 22:11:27     aviso: sem confirmação: mandar Escudo de Bugou
+2026-11-22 22:11:27     aviso: sem confirmação: mandar Escudo de Bugou
+2026-11-22 22:11:27     aviso: sem confirmação: mandar Escudo de Bugou
+2026-11-22 22:11:27     vendido: Super Pérola de ataque - Ferida nível 1 x1
+2026-11-22 22:11:27     cartas do correio recebidas: 66
+2026-11-22 22:11:27     vendido: Pérola de ataque - Golpe consecutivo nível 1 x1

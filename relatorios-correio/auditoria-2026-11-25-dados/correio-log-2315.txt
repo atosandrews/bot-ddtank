@@ -1,0 +1,100 @@
+[2m2026-11-26T01:18:45Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 22:18:45     vendido: Pérola de ataque - Bênção nível 1 x1
+[2m2026-11-26T01:18:45Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 22:18:45     vendido: Pérola de ataque - Bênção nível 1 x1
+[2m2026-11-26T01:18:45Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 22:18:45     vendido: Pérola de ataque - Bênção nível 1 x1
+[2m2026-11-26T01:18:45Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 22:18:45     vendido: Pérola de ataque - Bênção nível 1 x1
+[2m2026-11-26T01:18:45Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 22:18:45     vendido: Pérola de ataque - Bênção nível 1 x1
+[2m2026-11-26T01:18:45Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 22:18:45     vendido: Pérola de ataque - Bênção nível 1 x1
+[2m2026-11-26T01:18:45Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 22:18:45     vendido: Pérola de ataque - Algemas nível 1 x1
+[2m2026-11-26T01:18:45Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 22:18:45     vendido: Super Pérola de ataque - Golpe consecutivo nível 1 x1
+[2m2026-11-26T01:18:45Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 22:18:45     vendido: Pérola de ataque - Bênção nível 1 x1
+[2m2026-11-26T01:18:45Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 22:18:45     vendido: Pérola de ataque - Golpe consecutivo nível 1 x1
+[2m2026-11-26T01:18:45Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 22:18:45     vendido: Pérola de ataque - Algemas nível 1 x1
+[2m2026-11-26T01:18:45Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 22:18:45     vendido: Super Pérola de ataque - Queimação nível 1 x1
+[2m2026-11-26T01:18:45Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 22:18:45     vendido: Pérola de ataque - Golpe consecutivo nível 1 x1
+[2m2026-11-26T01:18:45Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 22:18:45     vendido: Pérola de ataque - Algemas nível 1 x1
+[2m2026-11-26T01:18:45Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 22:18:45     vendido: Super Pérola de ataque - Fatiga nível 1 x1
+[2m2026-11-26T01:18:45Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 22:18:45     vendido: Super Pérola de ataque - Bomba atómica nível 1 x1
+[2m2026-11-26T01:18:45Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 22:18:45     enviado: Baú de Cartão da Rainha do Formigueiro x457
+[2m2026-11-26T01:18:45Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 22:18:45     enviado: Baú de Cartão do Formigueiro Mágico Vermelho x448
+[2m2026-11-26T01:18:45Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 22:18:45     enviado: Baú de Cartão do Formigueiro Mágico Azul x339
+[2m2026-11-26T01:18:45Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 22:18:45     enviado: Super Pérola de atributo - Armadura nível 1 x1
+[2m2026-11-26T01:18:45Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 22:18:45     enviado: Super Pérola de atributo - Armadura nível 1 x1
+[2m2026-11-26T01:18:45Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 22:18:45     enviado: Super Pérola de atributo - Dano nível 1 x1
+[2m2026-11-26T01:18:45Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 22:18:45     enviado: Poção de EXP nível 2 x4
+[2m2026-11-26T01:18:45Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 22:18:45     enviado: Pedra de fortalecimento nível 2 x33
+[2m2026-11-26T01:18:45Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 22:18:45     enviado: Pedra de fortalecimento nível 1 x47
+[2m2026-11-26T01:18:45Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 22:18:45     enviado: Pedra de Tigre Branco nível 2 x35
+[2m2026-11-26T01:18:45Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 22:18:45     enviado: Pedra de Tigre Branco nível 1 x172
+[2m2026-11-26T01:18:45Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 22:18:45     enviado: Pedra de Dragão Verde nível 2 x41
+[2m2026-11-26T01:18:45Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 22:18:45     enviado: Pedra de Dragão Verde nível 1 x149
+[2m2026-11-26T01:18:45Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 22:18:45     enviado: Pedra de Tartaruga Negra nível 2 x47
+[2m2026-11-26T01:18:45Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 22:18:45     enviado: Pedra de Tartaruga Negra nível 1 x157
+[2m2026-11-26T01:18:45Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 22:18:45     enviado: Pedra de Suzaku nível 2 x49
+[2m2026-11-26T01:18:45Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 22:18:45     enviado: Pedra de Suzaku nível 1 x174
+[2m2026-11-26T01:18:45Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 22:18:45     enviado: Besouro x49
+[2m2026-11-26T01:18:45Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 22:18:45     enviado: Baú de Cartão do Formigueiro Mágico Azul x7
+[2m2026-11-26T01:18:45Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 22:18:45     enviado: Baú de Cartão do Formigueiro Mágico Vermelho x22
+[2m2026-11-26T01:18:45Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 22:18:45     enviado: Baú de Cartão da Rainha do Formigueiro x6
+[2m2026-11-26T01:18:45Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 22:18:45     enviado: Pedra de Tartaruga Negra nível 1 x22
+[2m2026-11-26T01:18:45Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 22:18:45     enviado: Pedra de fortalecimento nível 1 x4
+[2m2026-11-26T01:18:45Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 22:18:45     enviado: Pedra de Suzaku nível 1 x24
+[2m2026-11-26T01:18:45Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 22:18:45     recebido do correio: Pedra de fortalecimento nível 1 x4
+[2m2026-11-26T01:18:45Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 22:18:45     recebido do correio: Pedra de Tigre Branco nível 2 x1
+[2m2026-11-26T01:48:47Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 22:48:47 ddbot-formigueiro 109945: nova tentativa 1 (iniciado (valendo))
+[2m2026-11-26T01:55:32Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 22:55:32 ddbot-formigueiro 109945: fase=erro motivo=sem progresso por 5 min (sem confirmação: mandar Pedra de Dragão Verde nível 1)
+[2m2026-11-26T01:55:33Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 22:55:33 ddbot-formigueiro 80711: nova tentativa 1 (iniciado (valendo))
+[2m2026-11-26T02:01:32Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 23:01:32 ddbot-formigueiro 80711: fase=erro motivo=sem progresso por 5 min (sem confirmação: mandar Baú de Cartão do Formigueiro Mágico Azul)
+[2m2026-11-26T02:01:33Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 23:01:33 ddbot-formigueiro: voltou a farmar (4 contas)
+[2m2026-11-26T02:01:33Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 23:01:33 ddbot-formigueiro 109945: fase=erro motivo=sem progresso por 5 min (sem confirmação: mandar Pedra de Dragão Verde nível 1)
+[2m2026-11-26T02:01:33Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 23:01:33     vendido: Super Pérola de ataque - Leopardo nível 1 x1
+[2m2026-11-26T02:01:33Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 23:01:33     vendido: Pérola de ataque - Gelo nível 1 x1
+[2m2026-11-26T02:01:33Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 23:01:33     vendido: Pérola de ataque - Golpe consecutivo nível 1 x1
+[2m2026-11-26T02:01:33Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 23:01:33     enviado: Baú de Cartão da Rainha do Formigueiro x426
+[2m2026-11-26T02:01:33Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 23:01:33     enviado: Baú de Cartão do Formigueiro Mágico Vermelho x503
+[2m2026-11-26T02:01:33Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 23:01:33     enviado: Baú de Cartão do Formigueiro Mágico Azul x344
+[2m2026-11-26T02:01:33Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 23:01:33     enviado: Poção de EXP nível 2 x5
+[2m2026-11-26T02:01:33Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 23:01:33     enviado: Pedra de fortalecimento nível 2 x34
+[2m2026-11-26T02:01:33Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 23:01:33     enviado: Pedra de fortalecimento nível 1 x44
+[2m2026-11-26T02:01:33Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 23:01:33     enviado: Pedra de Suzaku nível 1 x175
+[2m2026-11-26T02:01:33Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 23:01:33     enviado: Pedra de Tigre Branco nível 2 x46
+[2m2026-11-26T02:01:33Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 23:01:33     enviado: Pedra de Suzaku nível 2 x49
+[2m2026-11-26T02:01:33Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 23:01:33     enviado: Pedra de Tigre Branco nível 1 x153
+[2m2026-11-26T02:01:33Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 23:01:33     enviado: Pedra de Tartaruga Negra nível 1 x162
+[2m2026-11-26T02:01:33Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 23:01:33     enviado: Pedra de Tartaruga Negra nível 2 x55
+[2m2026-11-26T02:01:33Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 23:01:33     enviado: Pedra de Dragão Verde nível 2 x43
+[2m2026-11-26T02:01:33Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 23:01:33     ficou na mochila: Pedra de Dragão Verde nível 1 x151
+[2m2026-11-26T02:01:33Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 23:01:33     aviso: sem confirmação: mandar Pedra de Dragão Verde nível 1
+[2m2026-11-26T02:01:33Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 23:01:33     aviso: sem confirmação: mandar Pedra de Dragão Verde nível 1
+[2m2026-11-26T02:01:33Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 23:01:33     aviso: sem confirmação: mandar Pedra de Dragão Verde nível 1
+[2m2026-11-26T02:01:33Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 23:01:33     aviso: sem confirmação: mandar Pedra de Dragão Verde nível 1
+[2m2026-11-26T02:01:33Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 23:01:33     aviso: sem confirmação: mandar Pedra de Dragão Verde nível 1
+[2m2026-11-26T02:01:33Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 23:01:33     aviso: sem confirmação: mandar Pedra de Dragão Verde nível 1
+[2m2026-11-26T02:01:33Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 23:01:33     aviso: sem confirmação: mandar Pedra de Dragão Verde nível 1
+[2m2026-11-26T02:01:33Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 23:01:33     aviso: sem confirmação: mandar Pedra de Dragão Verde nível 1
+[2m2026-11-26T02:01:33Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 23:01:33 ddbot-formigueiro 80711: fase=erro motivo=sem progresso por 5 min (sem confirmação: mandar Baú de Cartão do Formigueiro Mágico Azul)
+[2m2026-11-26T02:01:33Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 23:01:33     vendido: Pérola de ataque - Algemas nível 1 x1
+[2m2026-11-26T02:01:33Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 23:01:33     vendido: Pérola de ataque - Bênção nível 1 x1
+[2m2026-11-26T02:01:33Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 23:01:33     ficou na mochila: Baú de Cartão da Rainha do Formigueiro x428
+[2m2026-11-26T02:01:33Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 23:01:33     ficou na mochila: Baú de Cartão do Formigueiro Mágico Vermelho x442
+[2m2026-11-26T02:01:33Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 23:01:33     ficou na mochila: Baú de Cartão do Formigueiro Mágico Azul x399
+[2m2026-11-26T02:01:33Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 23:01:33     ficou na mochila: Super Pérola de atributo - Dano nível 1 x2
+[2m2026-11-26T02:01:33Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 23:01:33     ficou na mochila: Poção de EXP nível 2 x3
+[2m2026-11-26T02:01:33Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 23:01:33     ficou na mochila: Pedra de fortalecimento nível 2 x38
+[2m2026-11-26T02:01:33Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 23:01:33     ficou na mochila: Pedra de fortalecimento nível 1 x55
+[2m2026-11-26T02:01:33Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 23:01:33     ficou na mochila: Pedra de Tigre Branco nível 2 x57
+[2m2026-11-26T02:01:33Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 23:01:33     ficou na mochila: Pedra de Tigre Branco nível 1 x155
+[2m2026-11-26T02:01:33Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 23:01:33     ficou na mochila: Pedra de Dragão Verde nível 2 x58
+[2m2026-11-26T02:01:33Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 23:01:33     ficou na mochila: Pedra de Dragão Verde nível 1 x178
+[2m2026-11-26T02:01:33Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 23:01:33     ficou na mochila: Pedra de Suzaku nível 1 x159
+[2m2026-11-26T02:01:33Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 23:01:33     ficou na mochila: Pedra de Suzaku nível 2 x50
+[2m2026-11-26T02:01:33Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 23:01:33     ficou na mochila: Pedra de Tartaruga Negra nível 1 x173
+[2m2026-11-26T02:01:33Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 23:01:33     ficou na mochila: Pedra de Tartaruga Negra nível 2 x58
+[2m2026-11-26T02:01:33Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 23:01:33     aviso: sem confirmação: mandar Baú de Cartão da Rainha do Formigueiro
+[2m2026-11-26T02:01:33Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 23:01:33     aviso: sem confirmação: mandar Baú de Cartão da Rainha do Formigueiro
+[2m2026-11-26T02:01:33Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 23:01:33     aviso: sem confirmação: mandar Baú de Cartão da Rainha do Formigueiro
+[2m2026-11-26T02:01:33Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 23:01:33     aviso: sem confirmação: mandar Baú de Cartão do Formigueiro Mágico Vermelho
+[2m2026-11-26T02:01:33Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 23:01:33     aviso: sem confirmação: mandar Baú de Cartão do Formigueiro Mágico Vermelho
+[2m2026-11-26T02:01:33Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 23:01:33     aviso: sem confirmação: mandar Baú de Cartão do Formigueiro Mágico Vermelho
+[2m2026-11-26T02:01:33Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 23:01:33     aviso: sem confirmação: mandar Baú de Cartão do Formigueiro Mágico Azul
+[2m2026-11-26T02:01:33Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 23:01:33     aviso: sem confirmação: mandar Baú de Cartão do Formigueiro Mágico Azul
+[2m2026-11-26T02:01:33Z[0m app[48e074ea561768] [32mord[0m [[34minfo[0m]2026-11-25 23:01:33 nova tentativa 2/4 em 30 min: formigueiro 109945, formigueiro 80711

@@ -1,0 +1,580 @@
+2026-11-22
+2026-11-23
+=== /data/correio-relatorios/2026-11-23/109945.txt
+22:10:04
+fase=erro motivo=sem progresso por 5 min (sem confirmação: mandar Baú de Cartão do Formigueiro Mágico Vermelho)
+vendidos=83 enviados=0
+vendido: Super Pérola de ataque - Golpe consecutivo nível 1 x1
+vendido: Super Pérola de ataque - Golpe consecutivo nível 1 x1
+vendido: Super Pérola de ataque - Algemas nível 1 x1
+vendido: Super Pérola de ataque - Algemas nível 1 x1
+vendido: Super Pérola de ataque - Algemas nível 1 x1
+vendido: Super Pérola de ataque - Queimação nível 1 x1
+vendido: Super Pérola de ataque - Fatiga nível 1 x1
+vendido: Super Pérola de ataque - Leopardo nível 1 x1
+vendido: Super Pérola de ataque - Selo nível 1 x1
+vendido: Super Pérola de ataque -Roubo de vida nível 1 x1
+vendido: Super Pérola de ataque -Roubo de vida nível 1 x1
+vendido: Super Pérola de ataque - Perfurante nível 1 x1
+vendido: Super Pérola de ataque - Perfurante nível 1 x1
+vendido: Super Pérola de ataque - Bomba atómica nível 1 x1
+vendido: Super Pérola de ataque - Provocação nível 1 x1
+vendido: Super Pérola de ataque - Provocação nível 1 x1
+vendido: Super Pérola de ataque - Ferida nível 1 x1
+vendido: Super Pérola de ataque - Ferida nível 1 x1
+vendido: Super Pérola de ataque - Assalto nível 1 x1
+vendido: Super Pérola de ataque - Assalto nível 1 x1
+vendido: Super Pérola de ataque - Assalto nível 1 x1
+vendido: Pérola de ataque - Golpe consecutivo nível 1 x1
+vendido: Pérola de ataque - Golpe consecutivo nível 1 x1
+vendido: Pérola de ataque - Golpe consecutivo nível 1 x1
+vendido: Pérola de ataque - Golpe consecutivo nível 1 x1
+vendido: Pérola de ataque - Golpe consecutivo nível 1 x1
+vendido: Pérola de ataque - Golpe consecutivo nível 1 x1
+vendido: Pérola de ataque - Golpe consecutivo nível 1 x1
+vendido: Pérola de ataque - Golpe consecutivo nível 1 x1
+vendido: Pérola de ataque - Golpe consecutivo nível 1 x1
+vendido: Pérola de ataque - Golpe consecutivo nível 1 x1
+vendido: Pérola de ataque - Golpe consecutivo nível 1 x1
+vendido: Pérola de ataque - Golpe consecutivo nível 1 x1
+vendido: Pérola de ataque - Golpe consecutivo nível 1 x1
+vendido: Pérola de ataque - Algemas nível 1 x1
+vendido: Pérola de ataque - Algemas nível 1 x1
+vendido: Pérola de ataque - Algemas nível 1 x1
+vendido: Pérola de ataque - Algemas nível 1 x1
+vendido: Pérola de ataque - Algemas nível 1 x1
+vendido: Pérola de ataque - Algemas nível 1 x1
+vendido: Pérola de ataque - Algemas nível 1 x1
+vendido: Pérola de ataque - Algemas nível 1 x1
+vendido: Pérola de ataque - Algemas nível 1 x1
+vendido: Pérola de ataque - Algemas nível 1 x1
+vendido: Pérola de ataque - Queimação nível 1 x1
+vendido: Pérola de ataque - Queimação nível 1 x1
+vendido: Pérola de ataque - Queimação nível 1 x1
+vendido: Pérola de ataque - Queimação nível 1 x1
+vendido: Pérola de ataque - Queimação nível 1 x1
+vendido: Pérola de ataque - Queimação nível 1 x1
+vendido: Pérola de ataque - Queimação nível 1 x1
+vendido: Pérola de ataque - Queimação nível 1 x1
+vendido: Pérola de ataque - Queimação nível 1 x1
+vendido: Pérola de ataque - Gelo nível 1 x1
+vendido: Pérola de ataque - Gelo nível 1 x1
+vendido: Pérola de ataque - Gelo nível 1 x1
+vendido: Pérola de ataque - Gelo nível 1 x1
+vendido: Pérola de ataque - Gelo nível 1 x1
+vendido: Pérola de ataque - Gelo nível 1 x1
+vendido: Pérola de ataque - Gelo nível 1 x1
+vendido: Pérola de ataque - Gelo nível 1 x1
+vendido: Pérola de ataque - Gelo nível 1 x1
+vendido: Pérola de ataque - Gelo nível 1 x1
+vendido: Pérola de ataque - Gelo nível 1 x1
+vendido: Pérola de ataque - Gelo nível 1 x1
+vendido: Pérola de ataque - Gelo nível 1 x1
+vendido: Pérola de ataque - Gelo nível 1 x1
+vendido: Pérola de ataque - Provocação nível 1 x1
+vendido: Pérola de ataque - Provocação nível 1 x1
+vendido: Pérola de ataque - Bênção nível 1 x1
+vendido: Pérola de ataque - Bênção nível 1 x1
+vendido: Pérola de ataque - Bênção nível 1 x1
+vendido: Pérola de ataque - Bênção nível 1 x1
+vendido: Pérola de ataque - Bênção nível 1 x1
+vendido: Pérola de ataque - Bênção nível 1 x1
+vendido: Pérola de ataque - Bênção nível 1 x1
+vendido: Pérola de ataque - Bênção nível 1 x1
+vendido: Pérola de ataque - Bênção nível 1 x1
+vendido: Pérola de ataque - Bênção nível 1 x1
+vendido: Pérola de ataque - Bênção nível 1 x1
+vendido: Pérola de ataque - Bênção nível 1 x1
+vendido: Pérola de ataque - Bênção nível 1 x1
+vendido: Pérola de ataque - Bênção nível 1 x1
+ficou na mochila: Baú de Cartão da Rainha do Formigueiro x338
+ficou na mochila: Baú de Cartão do Formigueiro Mágico Azul x385
+ficou na mochila: Baú de Cartão do Formigueiro Mágico Vermelho x433
+ficou na mochila: Super Pérola de atributo - Armadura nível 1 x1
+ficou na mochila: Super Pérola de atributo - Dano nível 1 x1
+ficou na mochila: Poção de EXP nível 2 x1
+ficou na mochila: Pedra de fortalecimento nível 2 x35
+ficou na mochila: Pedra de fortalecimento nível 1 x47
+ficou na mochila: Pedra de Tigre Branco nível 2 x44
+ficou na mochila: Pedra de Tigre Branco nível 1 x159
+ficou na mochila: Pedra de Dragão Verde nível 2 x46
+ficou na mochila: Pedra de Dragão Verde nível 1 x162
+ficou na mochila: Pedra de Tartaruga Negra nível 2 x31
+ficou na mochila: Pedra de Tartaruga Negra nível 1 x166
+ficou na mochila: Pedra de Suzaku nível 2 x47
+ficou na mochila: Pedra de Suzaku nível 1 x137
+aviso: sem confirmação: mandar Baú de Cartão da Rainha do Formigueiro
+aviso: sem confirmação: mandar Baú de Cartão da Rainha do Formigueiro
+aviso: sem confirmação: mandar Baú de Cartão da Rainha do Formigueiro
+aviso: sem confirmação: mandar Baú de Cartão do Formigueiro Mágico Azul
+aviso: sem confirmação: mandar Baú de Cartão do Formigueiro Mágico Azul
+aviso: sem confirmação: mandar Baú de Cartão do Formigueiro Mágico Azul
+aviso: sem confirmação: mandar Baú de Cartão do Formigueiro Mágico Vermelho
+aviso: sem confirmação: mandar Baú de Cartão do Formigueiro Mágico Vermelho
+
+22:16:15
+fase=erro motivo=sem progresso por 5 min (sem confirmação: mandar Baú de Cartão do Formigueiro Mágico Vermelho)
+vendidos=0 enviados=0
+ficou na mochila: Baú de Cartão da Rainha do Formigueiro x338
+ficou na mochila: Baú de Cartão do Formigueiro Mágico Azul x385
+ficou na mochila: Baú de Cartão do Formigueiro Mágico Vermelho x433
+ficou na mochila: Super Pérola de atributo - Armadura nível 1 x1
+ficou na mochila: Super Pérola de atributo - Dano nível 1 x1
+ficou na mochila: Poção de EXP nível 2 x1
+ficou na mochila: Pedra de fortalecimento nível 2 x35
+ficou na mochila: Pedra de fortalecimento nível 1 x47
+ficou na mochila: Pedra de Tigre Branco nível 2 x44
+ficou na mochila: Pedra de Tigre Branco nível 1 x159
+ficou na mochila: Pedra de Dragão Verde nível 2 x46
+ficou na mochila: Pedra de Dragão Verde nível 1 x162
+ficou na mochila: Pedra de Tartaruga Negra nível 2 x31
+ficou na mochila: Pedra de Tartaruga Negra nível 1 x166
+ficou na mochila: Pedra de Suzaku nível 2 x47
+ficou na mochila: Pedra de Suzaku nível 1 x137
+aviso: sem confirmação: mandar Baú de Cartão da Rainha do Formigueiro
+aviso: sem confirmação: mandar Baú de Cartão da Rainha do Formigueiro
+aviso: sem confirmação: mandar Baú de Cartão da Rainha do Formigueiro
+aviso: sem confirmação: mandar Baú de Cartão do Formigueiro Mágico Azul
+aviso: sem confirmação: mandar Baú de Cartão do Formigueiro Mágico Azul
+aviso: sem confirmação: mandar Baú de Cartão do Formigueiro Mágico Azul
+aviso: sem confirmação: mandar Baú de Cartão do Formigueiro Mágico Vermelho
+aviso: sem confirmação: mandar Baú de Cartão do Formigueiro Mágico Vermelho
+aviso: sem confirmação: mandar Baú de Cartão da Rainha do Formigueiro
+aviso: sem confirmação: mandar Baú de Cartão da Rainha do Formigueiro
+aviso: sem confirmação: mandar Baú de Cartão da Rainha do Formigueiro
+aviso: sem confirmação: mandar Baú de Cartão do Formigueiro Mágico Azul
+aviso: sem confirmação: mandar Baú de Cartão do Formigueiro Mágico Azul
+aviso: sem confirmação: mandar Baú de Cartão do Formigueiro Mágico Azul
+aviso: sem confirmação: mandar Baú de Cartão do Formigueiro Mágico Vermelho
+aviso: sem confirmação: mandar Baú de Cartão do Formigueiro Mágico Vermelho
+
+=== /data/correio-relatorios/2026-11-23/13719.txt
+22:10:22
+fase=erro motivo=sem progresso por 5 min (sem confirmação: mandar Baú de Cartão do Formigueiro Mágico Vermelho)
+vendidos=84 enviados=0
+vendido: Pérola de atributo - Defesa nível 1 x1
+vendido: Super Pérola de ataque - Golpe consecutivo nível 1 x1
+vendido: Super Pérola de ataque - Algemas nível 1 x1
+vendido: Super Pérola de ataque - Algemas nível 1 x1
+vendido: Super Pérola de ataque - Algemas nível 1 x1
+vendido: Super Pérola de ataque - Queimação nível 1 x1
+vendido: Super Pérola de ataque - Queimação nível 1 x1
+vendido: Super Pérola de ataque - Fatiga nível 1 x1
+vendido: Super Pérola de ataque - Fatiga nível 1 x1
+vendido: Super Pérola de ataque - Fatiga nível 1 x1
+vendido: Super Pérola de ataque - Leopardo nível 1 x1
+vendido: Super Pérola de ataque - Leopardo nível 1 x1
+vendido: Super Pérola de ataque - Leopardo nível 1 x1
+vendido: Super Pérola de ataque -Roubo de vida nível 1 x1
+vendido: Super Pérola de ataque -Roubo de vida nível 1 x1
+vendido: Super Pérola de ataque -Roubo de vida nível 1 x1
+vendido: Super Pérola de ataque - Perfurante nível 1 x1
+vendido: Super Pérola de ataque - Perfurante nível 1 x1
+vendido: Super Pérola de ataque - Bomba atómica nível 1 x1
+vendido: Super Pérola de ataque - Bomba atómica nível 1 x1
+vendido: Super Pérola de ataque - Gelo nível 1 x1
+vendido: Super Pérola de ataque - Gelo nível 1 x1
+vendido: Super Pérola de ataque - Provocação nível 1 x1
+vendido: Super Pérola de ataque - Ferida nível 1 x1
+vendido: Super Pérola de ataque - Ferida nível 1 x1
+vendido: Super Pérola de ataque - Ferida nível 1 x1
+vendido: Super Pérola de ataque - Ferida nível 1 x1
+vendido: Super Pérola de ataque - Assalto nível 1 x1
+vendido: Pérola de ataque - Golpe consecutivo nível 1 x1
+vendido: Pérola de ataque - Golpe consecutivo nível 1 x1
+vendido: Pérola de ataque - Golpe consecutivo nível 1 x1
+vendido: Pérola de ataque - Golpe consecutivo nível 1 x1
+vendido: Pérola de ataque - Golpe consecutivo nível 1 x1
+vendido: Pérola de ataque - Golpe consecutivo nível 1 x1
+vendido: Pérola de ataque - Golpe consecutivo nível 1 x1
+vendido: Pérola de ataque - Golpe consecutivo nível 1 x1
+vendido: Pérola de ataque - Golpe consecutivo nível 1 x1
+vendido: Pérola de ataque - Golpe consecutivo nível 1 x1
+vendido: Pérola de ataque - Golpe consecutivo nível 1 x1
+vendido: Pérola de ataque - Algemas nível 1 x1
+vendido: Pérola de ataque - Algemas nível 1 x1
+vendido: Pérola de ataque - Algemas nível 1 x1
+vendido: Pérola de ataque - Algemas nível 1 x1
+vendido: Pérola de ataque - Algemas nível 1 x1
+vendido: Pérola de ataque - Algemas nível 1 x1
+vendido: Pérola de ataque - Algemas nível 1 x1
+vendido: Pérola de ataque - Algemas nível 1 x1
+vendido: Pérola de ataque - Algemas nível 1 x1
+vendido: Pérola de ataque - Algemas nível 1 x1
+vendido: Pérola de ataque - Algemas nível 1 x1
+vendido: Pérola de ataque - Algemas nível 1 x1
+vendido: Pérola de ataque - Algemas nível 1 x1
+vendido: Pérola de ataque - Queimação nível 1 x1
+vendido: Pérola de ataque - Queimação nível 1 x1
+vendido: Pérola de ataque - Queimação nível 1 x1
+vendido: Pérola de ataque - Queimação nível 1 x1
+vendido: Pérola de ataque - Queimação nível 1 x1
+vendido: Pérola de ataque - Queimação nível 1 x1
+vendido: Pérola de ataque - Queimação nível 1 x1
+vendido: Pérola de ataque - Queimação nível 1 x1
+vendido: Pérola de ataque - Queimação nível 1 x1
+vendido: Pérola de ataque - Queimação nível 1 x1
+vendido: Pérola de ataque - Queimação nível 1 x1
+vendido: Pérola de ataque - Queimação nível 1 x1
+vendido: Pérola de ataque - Queimação nível 1 x1
+vendido: Pérola de ataque - Gelo nível 1 x1
+vendido: Pérola de ataque - Gelo nível 1 x1
+vendido: Pérola de ataque - Gelo nível 1 x1
+vendido: Pérola de ataque - Gelo nível 1 x1
+vendido: Pérola de ataque - Gelo nível 1 x1
+vendido: Pérola de ataque - Gelo nível 1 x1
+vendido: Pérola de ataque - Gelo nível 1 x1
+vendido: Pérola de ataque - Gelo nível 1 x1
+vendido: Pérola de ataque - Gelo nível 1 x1
+vendido: Pérola de ataque - Gelo nível 1 x1
+vendido: Pérola de ataque - Gelo nível 1 x1
+vendido: Pérola de ataque - Gelo nível 1 x1
+vendido: Pérola de ataque - Bênção nível 1 x1
+vendido: Pérola de ataque - Bênção nível 1 x1
+vendido: Pérola de ataque - Bênção nível 1 x1
+vendido: Pérola de ataque - Bênção nível 1 x1
+vendido: Pérola de ataque - Bênção nível 1 x1
+vendido: Pérola de ataque - Bênção nível 1 x1
+vendido: Pérola de ataque - Assalto nível 1 x1
+ficou na mochila: Baú de Cartão da Rainha do Formigueiro x334
+ficou na mochila: Baú de Cartão do Formigueiro Mágico Azul x402
+ficou na mochila: Baú de Cartão do Formigueiro Mágico Vermelho x366
+ficou na mochila: Super Pérola de atributo - Armadura nível 1 x1
+ficou na mochila: Poção de EXP nível 2 x4
+ficou na mochila: Pedra de fortalecimento nível 2 x26
+ficou na mochila: Pedra de fortalecimento nível 1 x54
+ficou na mochila: Pedra de Tigre Branco nível 2 x38
+ficou na mochila: Pedra de Tigre Branco nível 1 x137
+ficou na mochila: Pedra de Dragão Verde nível 2 x43
+ficou na mochila: Pedra de Dragão Verde nível 1 x126
+ficou na mochila: Pedra de Tartaruga Negra nível 2 x37
+ficou na mochila: Pedra de Tartaruga Negra nível 1 x112
+ficou na mochila: Pedra de Suzaku nível 2 x31
+ficou na mochila: Pedra de Suzaku nível 1 x143
+aviso: sem confirmação: mandar Baú de Cartão da Rainha do Formigueiro
+aviso: sem confirmação: mandar Baú de Cartão da Rainha do Formigueiro
+aviso: sem confirmação: mandar Baú de Cartão da Rainha do Formigueiro
+aviso: sem confirmação: mandar Baú de Cartão do Formigueiro Mágico Azul
+aviso: sem confirmação: mandar Baú de Cartão do Formigueiro Mágico Azul
+aviso: sem confirmação: mandar Baú de Cartão do Formigueiro Mágico Azul
+aviso: sem confirmação: mandar Baú de Cartão do Formigueiro Mágico Vermelho
+aviso: sem confirmação: mandar Baú de Cartão do Formigueiro Mágico Vermelho
+
+22:22:12
+fase=erro motivo=sem progresso por 5 min (sem confirmação: mandar Baú de Cartão do Formigueiro Mágico Vermelho)
+vendidos=0 enviados=0
+ficou na mochila: Baú de Cartão da Rainha do Formigueiro x334
+ficou na mochila: Baú de Cartão do Formigueiro Mágico Azul x402
+ficou na mochila: Baú de Cartão do Formigueiro Mágico Vermelho x366
+ficou na mochila: Super Pérola de atributo - Armadura nível 1 x1
+ficou na mochila: Poção de EXP nível 2 x4
+ficou na mochila: Pedra de fortalecimento nível 2 x26
+ficou na mochila: Pedra de fortalecimento nível 1 x54
+ficou na mochila: Pedra de Tigre Branco nível 2 x38
+ficou na mochila: Pedra de Tigre Branco nível 1 x137
+ficou na mochila: Pedra de Dragão Verde nível 2 x43
+ficou na mochila: Pedra de Dragão Verde nível 1 x126
+ficou na mochila: Pedra de Tartaruga Negra nível 2 x37
+ficou na mochila: Pedra de Tartaruga Negra nível 1 x112
+ficou na mochila: Pedra de Suzaku nível 2 x31
+ficou na mochila: Pedra de Suzaku nível 1 x143
+aviso: sem confirmação: mandar Baú de Cartão da Rainha do Formigueiro
+aviso: sem confirmação: mandar Baú de Cartão da Rainha do Formigueiro
+aviso: sem confirmação: mandar Baú de Cartão da Rainha do Formigueiro
+aviso: sem confirmação: mandar Baú de Cartão do Formigueiro Mágico Azul
+aviso: sem confirmação: mandar Baú de Cartão do Formigueiro Mágico Azul
+aviso: sem confirmação: mandar Baú de Cartão do Formigueiro Mágico Azul
+aviso: sem confirmação: mandar Baú de Cartão do Formigueiro Mágico Vermelho
+aviso: sem confirmação: mandar Baú de Cartão do Formigueiro Mágico Vermelho
+aviso: sem confirmação: mandar Baú de Cartão da Rainha do Formigueiro
+aviso: sem confirmação: mandar Baú de Cartão da Rainha do Formigueiro
+aviso: sem confirmação: mandar Baú de Cartão da Rainha do Formigueiro
+aviso: sem confirmação: mandar Baú de Cartão do Formigueiro Mágico Azul
+aviso: sem confirmação: mandar Baú de Cartão do Formigueiro Mágico Azul
+aviso: sem confirmação: mandar Baú de Cartão do Formigueiro Mágico Azul
+aviso: sem confirmação: mandar Baú de Cartão do Formigueiro Mágico Vermelho
+aviso: sem confirmação: mandar Baú de Cartão do Formigueiro Mágico Vermelho
+
+=== /data/correio-relatorios/2026-11-23/80711.txt
+22:10:22
+fase=erro motivo=sem progresso por 5 min (sem confirmação: mandar Baú de Cartão do Formigueiro Mágico Vermelho)
+vendidos=84 enviados=0
+vendido: Super Pérola de ataque - Golpe consecutivo nível 1 x1
+vendido: Super Pérola de ataque - Golpe consecutivo nível 1 x1
+vendido: Super Pérola de ataque - Golpe consecutivo nível 1 x1
+vendido: Super Pérola de ataque - Golpe consecutivo nível 1 x1
+vendido: Super Pérola de ataque - Algemas nível 1 x1
+vendido: Super Pérola de ataque - Algemas nível 1 x1
+vendido: Super Pérola de ataque - Algemas nível 1 x1
+vendido: Super Pérola de ataque - Queimação nível 1 x1
+vendido: Super Pérola de ataque - Queimação nível 1 x1
+vendido: Super Pérola de ataque - Fatiga nível 1 x1
+vendido: Super Pérola de ataque - Fatiga nível 1 x1
+vendido: Super Pérola de ataque - Fatiga nível 1 x1
+vendido: Super Pérola de ataque - Fatiga nível 1 x1
+vendido: Super Pérola de ataque - Leopardo nível 1 x1
+vendido: Super Pérola de ataque - Leopardo nível 1 x1
+vendido: Super Pérola de ataque - Selo nível 1 x1
+vendido: Super Pérola de ataque - Selo nível 1 x1
+vendido: Super Pérola de ataque - Selo nível 1 x1
+vendido: Super Pérola de ataque - Selo nível 1 x1
+vendido: Super Pérola de ataque -Roubo de vida nível 1 x1
+vendido: Super Pérola de ataque - Perfurante nível 1 x1
+vendido: Super Pérola de ataque - Perfurante nível 1 x1
+vendido: Super Pérola de ataque - Perfurante nível 1 x1
+vendido: Super Pérola de ataque - Perfurante nível 1 x1
+vendido: Super Pérola de ataque - Perfurante nível 1 x1
+vendido: Super Pérola de ataque - Gelo nível 1 x1
+vendido: Super Pérola de ataque - Provocação nível 1 x1
+vendido: Super Pérola de ataque - Provocação nível 1 x1
+vendido: Super Pérola de ataque - Provocação nível 1 x1
+vendido: Super Pérola de ataque - Provocação nível 1 x1
+vendido: Super Pérola de ataque - Provocação nível 1 x1
+vendido: Super Pérola de ataque - Bênção nível 1 x1
+vendido: Super Pérola de ataque - Assalto nível 1 x1
+vendido: Pérola de ataque - Golpe consecutivo nível 1 x1
+vendido: Pérola de ataque - Golpe consecutivo nível 1 x1
+vendido: Pérola de ataque - Golpe consecutivo nível 1 x1
+vendido: Pérola de ataque - Golpe consecutivo nível 1 x1
+vendido: Pérola de ataque - Golpe consecutivo nível 1 x1
+vendido: Pérola de ataque - Golpe consecutivo nível 1 x1
+vendido: Pérola de ataque - Golpe consecutivo nível 1 x1
+vendido: Pérola de ataque - Golpe consecutivo nível 1 x1
+vendido: Pérola de ataque - Golpe consecutivo nível 1 x1
+vendido: Pérola de ataque - Golpe consecutivo nível 1 x1
+vendido: Pérola de ataque - Golpe consecutivo nível 1 x1
+vendido: Pérola de ataque - Golpe consecutivo nível 1 x1
+vendido: Pérola de ataque - Golpe consecutivo nível 1 x1
+vendido: Pérola de ataque - Golpe consecutivo nível 1 x1
+vendido: Pérola de ataque - Algemas nível 1 x1
+vendido: Pérola de ataque - Algemas nível 1 x1
+vendido: Pérola de ataque - Algemas nível 1 x1
+vendido: Pérola de ataque - Algemas nível 1 x1
+vendido: Pérola de ataque - Algemas nível 1 x1
+vendido: Pérola de ataque - Algemas nível 1 x1
+vendido: Pérola de ataque - Algemas nível 1 x1
+vendido: Pérola de ataque - Algemas nível 1 x1
+vendido: Pérola de ataque - Algemas nível 1 x1
+vendido: Pérola de ataque - Queimação nível 1 x1
+vendido: Pérola de ataque - Queimação nível 1 x1
+vendido: Pérola de ataque - Queimação nível 1 x1
+vendido: Pérola de ataque - Queimação nível 1 x1
+vendido: Pérola de ataque - Queimação nível 1 x1
+vendido: Pérola de ataque - Queimação nível 1 x1
+vendido: Pérola de ataque - Queimação nível 1 x1
+vendido: Pérola de ataque - Queimação nível 1 x1
+vendido: Pérola de ataque - Queimação nível 1 x1
+vendido: Pérola de ataque - Queimação nível 1 x1
+vendido: Pérola de ataque - Gelo nível 1 x1
+vendido: Pérola de ataque - Gelo nível 1 x1
+vendido: Pérola de ataque - Gelo nível 1 x1
+vendido: Pérola de ataque - Gelo nível 1 x1
+vendido: Pérola de ataque - Gelo nível 1 x1
+vendido: Pérola de ataque - Gelo nível 1 x1
+vendido: Pérola de ataque - Gelo nível 1 x1
+vendido: Pérola de ataque - Gelo nível 1 x1
+vendido: Pérola de ataque - Gelo nível 1 x1
+vendido: Pérola de ataque - Gelo nível 1 x1
+vendido: Pérola de ataque - Gelo nível 1 x1
+vendido: Pérola de ataque - Gelo nível 1 x1
+vendido: Pérola de ataque - Provocação nível 1 x1
+vendido: Pérola de ataque - Ferida nível 1 x1
+vendido: Pérola de ataque - Bênção nível 1 x1
+vendido: Pérola de ataque - Bênção nível 1 x1
+vendido: Pérola de ataque - Bênção nível 1 x1
+vendido: Pérola de ataque - Bênção nível 1 x1
+ficou na mochila: Baú de Cartão da Rainha do Formigueiro x370
+ficou na mochila: Baú de Cartão do Formigueiro Mágico Azul x412
+ficou na mochila: Baú de Cartão do Formigueiro Mágico Vermelho x437
+ficou na mochila: Super Pérola de atributo - Armadura nível 1 x1
+ficou na mochila: Poção de EXP nível 2 x6
+ficou na mochila: Pedra de fortalecimento nível 2 x46
+ficou na mochila: Pedra de fortalecimento nível 1 x48
+ficou na mochila: Pedra de Tigre Branco nível 2 x42
+ficou na mochila: Pedra de Tigre Branco nível 1 x148
+ficou na mochila: Pedra de Dragão Verde nível 2 x42
+ficou na mochila: Pedra de Dragão Verde nível 1 x172
+ficou na mochila: Pedra de Tartaruga Negra nível 2 x44
+ficou na mochila: Pedra de Tartaruga Negra nível 1 x153
+ficou na mochila: Pedra de Suzaku nível 2 x36
+ficou na mochila: Pedra de Suzaku nível 1 x159
+aviso: sem confirmação: mandar Baú de Cartão da Rainha do Formigueiro
+aviso: sem confirmação: mandar Baú de Cartão da Rainha do Formigueiro
+aviso: sem confirmação: mandar Baú de Cartão da Rainha do Formigueiro
+aviso: sem confirmação: mandar Baú de Cartão do Formigueiro Mágico Azul
+aviso: sem confirmação: mandar Baú de Cartão do Formigueiro Mágico Azul
+aviso: sem confirmação: mandar Baú de Cartão do Formigueiro Mágico Azul
+aviso: sem confirmação: mandar Baú de Cartão do Formigueiro Mágico Vermelho
+aviso: sem confirmação: mandar Baú de Cartão do Formigueiro Mágico Vermelho
+
+22:28:00
+fase=erro motivo=sem progresso por 5 min (sem confirmação: mandar Baú de Cartão do Formigueiro Mágico Vermelho)
+vendidos=0 enviados=0
+ficou na mochila: Baú de Cartão da Rainha do Formigueiro x370
+ficou na mochila: Baú de Cartão do Formigueiro Mágico Azul x412
+ficou na mochila: Baú de Cartão do Formigueiro Mágico Vermelho x437
+ficou na mochila: Super Pérola de atributo - Armadura nível 1 x1
+ficou na mochila: Poção de EXP nível 2 x6
+ficou na mochila: Pedra de fortalecimento nível 2 x46
+ficou na mochila: Pedra de fortalecimento nível 1 x48
+ficou na mochila: Pedra de Tigre Branco nível 2 x42
+ficou na mochila: Pedra de Tigre Branco nível 1 x148
+ficou na mochila: Pedra de Dragão Verde nível 2 x42
+ficou na mochila: Pedra de Dragão Verde nível 1 x172
+ficou na mochila: Pedra de Tartaruga Negra nível 2 x44
+ficou na mochila: Pedra de Tartaruga Negra nível 1 x153
+ficou na mochila: Pedra de Suzaku nível 2 x36
+ficou na mochila: Pedra de Suzaku nível 1 x159
+aviso: sem confirmação: mandar Baú de Cartão da Rainha do Formigueiro
+aviso: sem confirmação: mandar Baú de Cartão da Rainha do Formigueiro
+aviso: sem confirmação: mandar Baú de Cartão da Rainha do Formigueiro
+aviso: sem confirmação: mandar Baú de Cartão do Formigueiro Mágico Azul
+aviso: sem confirmação: mandar Baú de Cartão do Formigueiro Mágico Azul
+aviso: sem confirmação: mandar Baú de Cartão do Formigueiro Mágico Azul
+aviso: sem confirmação: mandar Baú de Cartão do Formigueiro Mágico Vermelho
+aviso: sem confirmação: mandar Baú de Cartão do Formigueiro Mágico Vermelho
+aviso: sem confirmação: mandar Baú de Cartão da Rainha do Formigueiro
+aviso: sem confirmação: mandar Baú de Cartão da Rainha do Formigueiro
+aviso: sem confirmação: mandar Baú de Cartão da Rainha do Formigueiro
+aviso: sem confirmação: mandar Baú de Cartão do Formigueiro Mágico Azul
+aviso: sem confirmação: mandar Baú de Cartão do Formigueiro Mágico Azul
+aviso: sem confirmação: mandar Baú de Cartão do Formigueiro Mágico Azul
+aviso: sem confirmação: mandar Baú de Cartão do Formigueiro Mágico Vermelho
+aviso: sem confirmação: mandar Baú de Cartão do Formigueiro Mágico Vermelho
+
+=== /data/correio-relatorios/2026-11-23/80728.txt
+22:07:05
+fase=concluido
+vendidos=84 enviados=30
+vendido: Pérola de atributo - Defesa nível 1 x1
+vendido: Pérola de atributo - Ataque nível 1 x1
+vendido: Pérola de atributo - Ataque nível 1 x1
+vendido: Pérola de atributo - Ataque nível 1 x1
+vendido: Super Pérola de ataque - Golpe consecutivo nível 1 x1
+vendido: Super Pérola de ataque - Golpe consecutivo nível 1 x1
+vendido: Super Pérola de ataque - Golpe consecutivo nível 1 x1
+vendido: Super Pérola de ataque - Algemas nível 1 x1
+vendido: Super Pérola de ataque - Algemas nível 1 x1
+vendido: Super Pérola de ataque - Fatiga nível 1 x1
+vendido: Super Pérola de ataque - Fatiga nível 1 x1
+vendido: Super Pérola de ataque - Leopardo nível 1 x1
+vendido: Super Pérola de ataque - Selo nível 1 x1
+vendido: Super Pérola de ataque - Selo nível 1 x1
+vendido: Super Pérola de ataque -Roubo de vida nível 1 x1
+vendido: Super Pérola de ataque -Roubo de vida nível 1 x1
+vendido: Super Pérola de ataque - Perfurante nível 1 x1
+vendido: Super Pérola de ataque - Bomba atómica nível 1 x1
+vendido: Super Pérola de ataque - Bomba atómica nível 1 x1
+vendido: Super Pérola de ataque - Gelo nível 1 x1
+vendido: Super Pérola de ataque - Gelo nível 1 x1
+vendido: Super Pérola de ataque - Provocação nível 1 x1
+vendido: Super Pérola de ataque - Ferida nível 1 x1
+vendido: Super Pérola de ataque - Ferida nível 1 x1
+vendido: Super Pérola de ataque - Ferida nível 1 x1
+vendido: Super Pérola de ataque - Bênção nível 1 x1
+vendido: Super Pérola de ataque - Bênção nível 1 x1
+vendido: Super Pérola de ataque - Assalto nível 1 x1
+vendido: Super Pérola de ataque - Assalto nível 1 x1
+vendido: Pérola de ataque - Golpe consecutivo nível 1 x1
+vendido: Pérola de ataque - Golpe consecutivo nível 1 x1
+vendido: Pérola de ataque - Golpe consecutivo nível 1 x1
+vendido: Pérola de ataque - Golpe consecutivo nível 1 x1
+vendido: Pérola de ataque - Golpe consecutivo nível 1 x1
+vendido: Pérola de ataque - Algemas nível 1 x1
+vendido: Pérola de ataque - Algemas nível 1 x1
+vendido: Pérola de ataque - Algemas nível 1 x1
+vendido: Pérola de ataque - Algemas nível 1 x1
+vendido: Pérola de ataque - Algemas nível 1 x1
+vendido: Pérola de ataque - Algemas nível 1 x1
+vendido: Pérola de ataque - Algemas nível 1 x1
+vendido: Pérola de ataque - Algemas nível 1 x1
+vendido: Pérola de ataque - Algemas nível 1 x1
+vendido: Pérola de ataque - Algemas nível 1 x1
+vendido: Pérola de ataque - Algemas nível 1 x1
+vendido: Pérola de ataque - Algemas nível 1 x1
+vendido: Pérola de ataque - Algemas nível 1 x1
+vendido: Pérola de ataque - Algemas nível 1 x1
+vendido: Pérola de ataque - Queimação nível 1 x1
+vendido: Pérola de ataque - Queimação nível 1 x1
+vendido: Pérola de ataque - Queimação nível 1 x1
+vendido: Pérola de ataque - Queimação nível 1 x1
+vendido: Pérola de ataque - Queimação nível 1 x1
+vendido: Pérola de ataque - Queimação nível 1 x1
+vendido: Pérola de ataque - Queimação nível 1 x1
+vendido: Pérola de ataque - Queimação nível 1 x1
+vendido: Pérola de ataque - Queimação nível 1 x1
+vendido: Pérola de ataque - Queimação nível 1 x1
+vendido: Pérola de ataque - Gelo nível 1 x1
+vendido: Pérola de ataque - Gelo nível 1 x1
+vendido: Pérola de ataque - Gelo nível 1 x1
+vendido: Pérola de ataque - Gelo nível 1 x1
+vendido: Pérola de ataque - Gelo nível 1 x1
+vendido: Pérola de ataque - Gelo nível 1 x1
+vendido: Pérola de ataque - Gelo nível 1 x1
+vendido: Pérola de ataque - Gelo nível 1 x1
+vendido: Pérola de ataque - Gelo nível 1 x1
+vendido: Pérola de ataque - Ferida nível 1 x1
+vendido: Pérola de ataque - Bênção nível 1 x1
+vendido: Pérola de ataque - Bênção nível 1 x1
+vendido: Pérola de ataque - Bênção nível 1 x1
+vendido: Pérola de ataque - Bênção nível 1 x1
+vendido: Pérola de ataque - Bênção nível 1 x1
+vendido: Pérola de ataque - Bênção nível 1 x1
+vendido: Pérola de ataque - Bênção nível 1 x1
+vendido: Pérola de ataque - Bênção nível 1 x1
+vendido: Pérola de ataque - Bênção nível 1 x1
+vendido: Pérola de ataque - Bênção nível 1 x1
+vendido: Pérola de ataque - Bênção nível 1 x1
+vendido: Super Pérola de ataque - Perfurante nível 1 x1
+vendido: Pérola de ataque - Bênção nível 1 x1
+vendido: Pérola de ataque - Gelo nível 1 x1
+vendido: Pérola de ataque - Golpe consecutivo nível 1 x1
+vendido: Pérola de ataque - Bênção nível 1 x1
+enviado: Baú de Cartão da Rainha do Formigueiro x412
+enviado: Baú de Cartão do Formigueiro Mágico Vermelho x437
+enviado: Baú de Cartão do Formigueiro Mágico Azul x372
+enviado: Super Pérola de atributo - Armadura nível 1 x1
+enviado: Super Pérola de atributo - Armadura nível 1 x1
+enviado: Super Pérola de atributo - Dano nível 1 x1
+enviado: Super Pérola de atributo - Dano nível 1 x1
+enviado: Poção de EXP nível 2 x7
+enviado: Pedra de fortalecimento nível 2 x30
+enviado: Pedra de Suzaku nível 1 x169
+enviado: Pedra de fortalecimento nível 1 x49
+enviado: Pedra de Tigre Branco nível 2 x43
+enviado: Pedra de Tigre Branco nível 1 x160
+enviado: Pedra de Suzaku nível 2 x41
+enviado: Pedra de Dragão Verde nível 2 x60
+enviado: Pedra de Dragão Verde nível 1 x199
+enviado: Pedra de Tartaruga Negra nível 2 x34
+enviado: Pedra de Tartaruga Negra nível 1 x158
+enviado: Besouro x67
+enviado: Baú de Cartão do Formigueiro Mágico Azul x3
+enviado: Baú de Cartão da Rainha do Formigueiro x4
+enviado: Pedra de fortalecimento nível 1 x1
+enviado: Pedra de Tartaruga Negra nível 2 x3
+enviado: Pedra de Tigre Branco nível 1 x7
+enviado: Pedra de Dragão Verde nível 2 x2
+enviado: Pedra de Tartaruga Negra nível 1 x5
+enviado: Pedra de Tigre Branco nível 2 x2
+enviado: Pedra de Dragão Verde nível 1 x2
+enviado: Pedra de Suzaku nível 1 x1
+enviado: Pedra de Suzaku nível 2 x2
+retirado do Caldeirão: Besouro x67
+cartas do correio recebidas: 28
+recebido do correio: Pedra de fortalecimento nível 1 x1
+recebido do correio: Super Pérola de ataque - Perfurante nível 1 x1
+recebido do correio: Pedra de Tartaruga Negra nível 2 x3
+recebido do correio: Baú de Cartão do Formigueiro Mágico Azul x3
+recebido do correio: Pedra de Tigre Branco nível 1 x7
+recebido do correio: Pedra de Dragão Verde nível 2 x2
+recebido do correio: Pedra de Tartaruga Negra nível 1 x5
+recebido do correio: Pérola de ataque - Bênção nível 1 x2
+recebido do correio: Pedra de Tigre Branco nível 2 x2
+recebido do correio: Pérola de ataque - Gelo nível 1 x1
+recebido do correio: Pérola de ataque - Golpe consecutivo nível 1 x1
+recebido do correio: Baú de Cartão da Rainha do Formigueiro x4
+recebido do correio: Pedra de Dragão Verde nível 1 x2
+recebido do correio: Pedra de Suzaku nível 1 x1
+recebido do correio: Pedra de Suzaku nível 2 x2
+

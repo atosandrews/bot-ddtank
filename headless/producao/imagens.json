@@ -1,0 +1,26 @@
+{
+  "ddbot-formigueiro": {
+    "maquina": "683e21ef0d0198",
+    "imagem": "registry.fly.io/ddbot-formigueiro:caldeirao-off-20261208@sha256:2bbc8a1ef03cdc88dd6e8c511bf561d01da060696f75306ea47c03d59e7e6ef7"
+  },
+  "ddbot-formigueiro2": {
+    "maquina": "8e6629c776ed98",
+    "imagem": "registry.fly.io/ddbot-formigueiro2:caldeirao-off-20261208@sha256:84a7e20252b649b054add05ebfc9835c4750a3f56492f1015cd16a32f3eb9f99"
+  },
+  "ddbot-olimpiadas": {
+    "maquina": "837ddda792ed18",
+    "imagem": "registry.fly.io/ddbot-olimpiadas:listas-pepita-20261207@sha256:2aa6c51c0f67bb143a5c14b67a64617fefbd5c6680f59c7c36f01bed2d1405f6"
+  },
+  "ddbot-pintinho": {
+    "maquina": "8ed9015f137508",
+    "imagem": "registry.fly.io/ddbot-pintinho@sha256:462f50f5fac80a9d071cc233c680e2df5f7888f25af974d2a474de99b130c3c9"
+  },
+  "ddbot-tribo-piatan": {
+    "maquina": "683e2d0f301128",
+    "imagem": "registry.fly.io/ddbot-tribo-piatan:tribo-trial-9d1300e-20261202-130244@sha256:3dc4e6836af963045b1db9d0e2e72c96bea9433049cb038d9771721d059544a2"
+  },
+  "ddbot-correio": {
+    "maquina": "48e074ea561768",
+    "imagem": "registry.fly.io/ddbot-correio:tribo-cartas-20261208@sha256:c36b276eb145152f9229b8aad9b040b58408f0a83a5d42e6f92729376fd37a6d"
+  }
+}

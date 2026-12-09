@@ -1,0 +1,256 @@
+###################################################################### ddbot-formigueiro marcos 1051 -> 1590 ['2026-11-24T22:57:00.937855-03:00', 1064] ['2026-11-25T23:17:18.548500-03:00', 1603]
+============================================================
+109945 fakeddt1 partidas 1063 -> 1602 = 539 | extra 51:-4500=2cartas=0 anexos=0 / 51:-4500=2cartas=0 anexos=0 id=109945 incerto=false id=109945 incerto=false
+  tentativa 22:16:12 fase=erro motivo=sem progresso por 5 min (sem confirmação: mandar Baú de Cartão da Rainha do Formigueiro)
+  tentativa 22:55:32 fase=erro motivo=sem progresso por 5 min (sem confirmação: mandar Pedra de Dragão Verde nível 1)
+  item                                                   base   nova   env vend cald  rcb  ganho painel    dif
+  Baú de Cartão da Rainha do Formigueiro                   15      7   426    0    0    0    418    418      0
+  Baú de Cartão do Formigueiro Mágico Azul                 10      6   344    0    0    0    340    340      0
+  Baú de Cartão do Formigueiro Mágico Vermelho              9      7   503    0    0    0    501    497      4  <<<
+  Pedra de Dragão Verde nível 1                             6    158     0    0    0    0    152    152      0
+  Pedra de Dragão Verde nível 2                             4      2    43    0    0    0     41     41      0
+  Pedra de Suzaku nível 1                                   8      5   175    0    0    0    172    172      0
+  Pedra de Suzaku nível 2                                   5      3    49    0    0    0     47     46      1  <<<
+  Pedra de Tartaruga Negra nível 1                         11      4   162    0    0    0    155    155      0
+  Pedra de Tartaruga Negra nível 2                          3      2    55    0    0    0     54     54      0
+  Pedra de Tigre Branco nível 1                             8      4   153    0    0    0    149    149      0
+  Pedra de Tigre Branco nível 2                             4      2    46    0    0    0     44     44      0
+  Pedra de fortalecimento nível 1                           4      2    44    0    0    0     42     42      0
+  Pedra de fortalecimento nível 2                           3      1    34    0    0    0     32     32      0
+  Poção de EXP nível 2                                      1      1     5    0    0    0      5      5      0
+  Pérola de ataque - Algemas nível 1                        1      0     0   14    0    0     13     13      0
+  Pérola de ataque - Assalto nível 1                        0      0     0    1    0    0      1      1      0
+  Pérola de ataque - Bênção nível 1                         1      1     0   12    0    0     12     12      0
+  Pérola de ataque - Gelo nível 1                           0      0     0    6    0    0      6      6      0
+  Pérola de ataque - Golpe consecutivo nível 1              0      0     0   13    0    0     13     13      0
+  Pérola de ataque - Queimação nível 1                      0      1     0    8    0    0      9      9      0
+  Pérola de atributo - Sorte nível 1                        0      0     0    1    0    0      1      1      0
+  Super Pérola de ataque - Algemas nível 1                  1      0     0    3    0    0      2      2      0
+  Super Pérola de ataque - Assalto nível 1                  1      0     0    2    0    0      1      1      0
+  Super Pérola de ataque - Bomba atómica nível 1            0      0     0    1    0    0      1      1      0
+  Super Pérola de ataque - Fatiga nível 1                   0      0     0    5    0    0      5      5      0
+  Super Pérola de ataque - Ferida nível 1                   1      0     0    6    0    0      5      5      0
+  Super Pérola de ataque - Gelo nível 1                     1      1     0    4    0    0      4      4      0
+  Super Pérola de ataque - Golpe consecutivo nível 1        0      0     0    1    0    0      1      1      0
+  Super Pérola de ataque - Leopardo nível 1                 0      0     0    2    0    0      2      2      0
+  Super Pérola de ataque - Perfurante nível 1               0      0     0    3    0    0      3      3      0
+  Super Pérola de ataque - Provocação nível 1               0      0     0    4    0    0      4      4      0
+  Super Pérola de ataque - Selo nível 1                     0      0     0    1    0    0      1      1      0
+  Super Pérola de ataque -Roubo de vida nível 1             0      0     0    1    0    0      1      1      0
+============================================================
+13719 eliseu partidas 1063 -> 1602 = 539 | extra cartas=0 anexos=0 / cartas=0 anexos=0 id=13719 incerto=false id=13719 incerto=false
+  tentativa 22:18:31 fase=concluido
+  item                                                   base   nova   env vend cald  rcb  ganho painel    dif
+  Baú de Cartão da Rainha do Formigueiro                   24      4   467    0    0    0    447    447      0
+  Baú de Cartão do Formigueiro Mágico Azul                  8     18   399    0    0    4    409    405      4  <<<
+  Baú de Cartão do Formigueiro Mágico Vermelho             17      0   396    0    0    4    379    375      4  <<<
+  Besouro                                                   0      0    72    0   72    0      0      0      0
+  Pedra de Dragão Verde nível 1                            41     38   193    0    0    7    190    183      7  <<<
+  Pedra de Dragão Verde nível 2                            15     18    52    0    0    0     55     55      0
+  Pedra de Suzaku nível 1                                  54     55   187    0    0    9    188    179      9  <<<
+  Pedra de Suzaku nível 2                                  17     18    49    0    0    3     50     47      3  <<<
+  Pedra de Tartaruga Negra nível 1                         45     43   179    0    0    6    177    171      6  <<<
+  Pedra de Tartaruga Negra nível 2                         29     30    43    0    0    1     44     43      1  <<<
+  Pedra de Tigre Branco nível 1                            53     47   153    0    0    5    147    142      5  <<<
+  Pedra de Tigre Branco nível 2                            26     27    49    0    0    1     50     49      1  <<<
+  Pedra de fortalecimento nível 1                           1      2    52    0    0    0     53     53      0
+  Pedra de fortalecimento nível 2                          12     14    33    0    0    2     35     33      2  <<<
+  Poção de EXP nível 2                                      1      1     9    0    0    0      9      9      0
+  Pérola de ataque - Algemas nível 1                        1      0     0    9    0    0      8      8      0
+  Pérola de ataque - Bênção nível 1                         4      5     0    8    0    0      9      9      0
+  Pérola de ataque - Ferida nível 1                         0      0     0    2    0    1      2      1      1  <<<
+  Pérola de ataque - Gelo nível 1                           0      0     0   12    0    1     12     11      1  <<<
+  Pérola de ataque - Golpe consecutivo nível 1              0      0     0   10    0    1     10      9      1  <<<
+  Pérola de ataque - Queimação nível 1                      0      0     0   11    0    0     11     11      0
+  Pérola de atributo - Ataque nível 1                       0      0     0    1    0    0      1      1      0
+  Pérola de atributo - Sorte nível 1                        0      0     0    2    0    0      2      2      0
+  Super Pérola de ataque - Algemas nível 1                  0      0     0    4    0    0      4      4      0
+  Super Pérola de ataque - Assalto nível 1                  1      1     0    2    0    0      2      2      0
+  Super Pérola de ataque - Bomba atómica nível 1            0      0     0    3    0    0      3      3      0
+  Super Pérola de ataque - Bênção nível 1                   1      0     0    2    0    0      1      1      0
+  Super Pérola de ataque - Fatiga nível 1                   1      1     0    4    0    0      4      4      0
+  Super Pérola de ataque - Ferida nível 1                   0      1     0    0    0    0      1      1      0
+  Super Pérola de ataque - Gelo nível 1                     2      2     0    3    0    0      3      3      0
+  Super Pérola de ataque - Golpe consecutivo nível 1        0      0     0    5    0    1      5      4      1  <<<
+  Super Pérola de ataque - Perfurante nível 1               0      0     0    1    0    0      1      1      0
+  Super Pérola de ataque - Provocação nível 1               0      0     0    1    0    0      1      1      0
+  Super Pérola de ataque - Queimação nível 1                0      0     0    5    0    0      5      5      0
+  Super Pérola de ataque - Selo nível 1                     0      0     0    2    0    1      2      1      1  <<<
+  Super Pérola de atributo - Armadura nível 1               0      0     1    0    0    0      1      1      0
+============================================================
+80711 Guestf95c4 partidas 1064 -> 1603 = 539 | extra 51:-4500=2cartas=0 anexos=0 / 51:-4500=2cartas=0 anexos=0 id=80711 incerto=false id=80711 incerto=false
+  tentativa 22:18:44 fase=erro motivo=sem progresso por 5 min (sem confirmação: mandar Baú de Cartão da Rainha do Formigueiro)
+  tentativa 23:01:32 fase=erro motivo=sem progresso por 5 min (sem confirmação: mandar Baú de Cartão do Formigueiro Mágico Azul)
+  item                                                   base   nova   env vend cald  rcb  ganho painel    dif
+  Baú de Cartão da Rainha do Formigueiro                   12    433     0    0    0    0    421    421      0
+  Baú de Cartão do Formigueiro Mágico Azul                  9    399     0    0    0    0    390    390      0
+  Baú de Cartão do Formigueiro Mágico Vermelho             18    445     0    0    0    0    427    427      0
+  Pedra de Dragão Verde nível 1                            16    189     0    0    0    0    173    173      0
+  Pedra de Dragão Verde nível 2                            10     67     0    0    0    0     57     57      0
+  Pedra de Suzaku nível 1                                  14    170     0    0    0    0    156    156      0
+  Pedra de Suzaku nível 2                                  11     60     0    0    0    0     49     49      0
+  Pedra de Tartaruga Negra nível 1                         15    184     0    0    0    0    169    169      0
+  Pedra de Tartaruga Negra nível 2                         10     67     0    0    0    0     57     57      0
+  Pedra de Tigre Branco nível 1                            18    166     0    0    0    0    148    148      0
+  Pedra de Tigre Branco nível 2                            10     66     0    0    0    0     56     55      1  <<<
+  Pedra de fortalecimento nível 1                           4     57     0    0    0    0     53     53      0
+  Pedra de fortalecimento nível 2                           5     43     0    0    0    0     38     38      0
+  Poção de EXP nível 2                                      1      4     0    0    0    0      3      3      0
+  Pérola de ataque - Algemas nível 1                        0      0     0    4    0    0      4      3      1  <<<
+  Pérola de ataque - Assalto nível 1                        0      0     0    1    0    0      1      1      0
+  Pérola de ataque - Bênção nível 1                         0      0     0   12    0    0     12     12      0
+  Pérola de ataque - Ferida nível 1                         0      0     0    1    0    0      1      1      0
+  Pérola de ataque - Gelo nível 1                           0      0     0    7    0    0      7      7      0
+  Pérola de ataque - Golpe consecutivo nível 1              0      1     0    8    0    0      9      9      0
+  Pérola de ataque - Queimação nível 1                      0      0     0   12    0    0     12     12      0
+  Pérola de atributo - Agilidade nível 1                    0      0     0    3    0    0      3      3      0
+  Pérola de atributo - Ataque nível 1                       0      1     0    0    0    0      1      1      0
+  Pérola de atributo - Defesa nível 1                       0      0     0    1    0    0      1      1      0
+  Pérola de atributo - Sorte nível 1                        0      0     0    1    0    0      1      1      0
+  Super Pérola de ataque - Algemas nível 1                  1      0     0    3    0    0      2      2      0
+  Super Pérola de ataque - Assalto nível 1                  0      0     0    5    0    0      5      5      0
+  Super Pérola de ataque - Bênção nível 1                   1      0     0    5    0    0      4      4      0
+  Super Pérola de ataque - Fatiga nível 1                   0      0     0    4    0    0      4      4      0
+  Super Pérola de ataque - Ferida nível 1                   0      0     0    5    0    0      5      5      0
+  Super Pérola de ataque - Gelo nível 1                     0      0     0    2    0    0      2      2      0
+  Super Pérola de ataque - Golpe consecutivo nível 1        0      0     0    3    0    0      3      3      0
+  Super Pérola de ataque - Leopardo nível 1                 0      0     0    2    0    0      2      2      0
+  Super Pérola de ataque - Provocação nível 1               0      1     0    1    0    0      2      2      0
+  Super Pérola de ataque - Queimação nível 1                0      0     0    1    0    0      1      1      0
+  Super Pérola de ataque - Selo nível 1                     0      0     0    2    0    0      2      2      0
+  Super Pérola de ataque -Roubo de vida nível 1             0      0     0    1    0    0      1      1      0
+  Super Pérola de atributo - Dano nível 1                   0      2     0    0    0    0      2      2      0
+============================================================
+80728 xNoob_Troublex partidas 1064 -> 1603 = 539 | extra 51:-4500=18cartas=0 anexos=0 / 51:-4500=18cartas=0 anexos=0 id=80728 incerto=false id=80728 incerto=false
+  tentativa 22:15:59 fase=concluido
+  item                                                   base   nova   env vend cald  rcb  ganho painel    dif
+  Baú de Cartão da Rainha do Formigueiro                   21     23   463    0    0    6    465    459      6  <<<
+  Baú de Cartão do Formigueiro Mágico Azul                 11     10   346    0    0    7    345    338      7  <<<
+  Baú de Cartão do Formigueiro Mágico Vermelho              7     17   470    0    0   22    480    458     22  <<<
+  Besouro                                                   0      0    50    0   50    1      0      0      0
+  Pedra de Dragão Verde nível 1                            12     13   164    0    0   15    165    150     15  <<<
+  Pedra de Dragão Verde nível 2                            16     15    48    0    0    7     47     40      7  <<<
+  Pedra de Suzaku nível 1                                  14      8   198    0    0   24    192    168     24  <<<
+  Pedra de Suzaku nível 2                                   6      4    52    0    0    3     50     47      3  <<<
+  Pedra de Tartaruga Negra nível 1                         17     12   179    0    0   22    174    152     22  <<<
+  Pedra de Tartaruga Negra nível 2                         10     11    54    0    0    7     55     48      7  <<<
+  Pedra de Tigre Branco nível 1                            12     10   186    0    0   14    184    170     14  <<<
+  Pedra de Tigre Branco nível 2                            20     16    39    0    0    4     35     31      4  <<<
+  Pedra de fortalecimento nível 1                           1      2    51    0    0    4     52     48      4  <<<
+  Pedra de fortalecimento nível 2                           2      1    36    0    0    3     35     32      3  <<<
+  Poção de EXP nível 2                                      0      0     4    0    0    0      4      4      0
+  Pérola de ataque - Algemas nível 1                        1      1     0    9    0    3      9      6      3  <<<
+  Pérola de ataque - Bênção nível 1                         0      0     0   12    0    1     12     11      1  <<<
+  Pérola de ataque - Ferida nível 1                         0      1     0    1    0    0      2      2      0
+  Pérola de ataque - Gelo nível 1                           0      0     0   17    0    0     17     17      0
+  Pérola de ataque - Golpe consecutivo nível 1              0      0     0    8    0    2      8      6      2  <<<
+  Pérola de ataque - Queimação nível 1                      0      0     0   12    0    0     12     12      0
+  Pérola de atributo - Defesa nível 1                       0      0     0    1    0    0      1      1      0
+  Super Pérola de ataque - Algemas nível 1                  0      0     0    3    0    0      3      3      0
+  Super Pérola de ataque - Assalto nível 1                  0      0     0    2    0    0      2      2      0
+  Super Pérola de ataque - Bomba atómica nível 1            0      0     0    2    0    1      2      1      1  <<<
+  Super Pérola de ataque - Bênção nível 1                   0      0     0    4    0    0      4      4      0
+  Super Pérola de ataque - Fatiga nível 1                   0      0     0    1    0    1      1      0      1  <<<
+  Super Pérola de ataque - Golpe consecutivo nível 1        0      0     0    4    0    1      4      3      1  <<<
+  Super Pérola de ataque - Leopardo nível 1                 0      0     0    4    0    0      4      4      0
+  Super Pérola de ataque - Perfurante nível 1               0      1     0    2    0    0      3      3      0
+  Super Pérola de ataque - Provocação nível 1               0      1     0    3    0    0      4      4      0
+  Super Pérola de ataque - Queimação nível 1                0      0     0    3    0    1      3      2      1  <<<
+  Super Pérola de ataque - Selo nível 1                     0      0     0    2    0    0      2      2      0
+  Super Pérola de ataque -Roubo de vida nível 1             1      0     0    2    0    0      1      1      0
+  Super Pérola de atributo - Armadura nível 1               0      0     2    0    0    0      2      2      0
+  Super Pérola de atributo - Dano nível 1                   0      0     2    0    0    1      2      1      1  <<<
+###################################################################### ddbot-pintinho marcos 300 -> 477 ['2026-11-24T22:42:49.803303-03:00', 300] ['2026-11-25T23:12:17.989494-03:00', 477]
+============================================================
+14065 Srmaniaco partidas 300 -> 476 = 176 | extra cartas=0 anexos=0 / cartas=0 anexos=0 id=14065 incerto=false id=14065 incerto=false
+  tentativa 22:03:23 fase=concluido
+  item                                                   base   nova   env vend cald  rcb  ganho painel    dif
+  Abóbora                                                   0      0    24    0   24    0      0      0      0
+  Baú de Cartão da Galinha Gorda                           11      0   316    0    0    0    305    305      0
+  Baú de Cartão do Galo de Pescoço Fino                     5      8   200    0    0    0    203    203      0
+  Baú de Cartão do Ovos Podres Burrinhos                    0     45   326    0    0    8    371    363      8  <<<
+  Baú de Cartão do Pintinho com Casca                       0     31   190    0    0    0    221    221      0
+  Brocos elementares                                        0      0    44    0    0    0     44     44      0
+  Cabelo de Jarro                                           2      2     2    0    0    0      2      2      0
+  Nv2 Porção de Prática                                     3      0    27    0    0    0     24     24      0
+  Pedra de Dragão Verde nível 2                           124    126   118    0    0    0    120    120      0
+  Pedra de Dragão Verde nível 4                             8      8    23    0    0    0     23     23      0
+  Pedra de Suzaku nível 2                                 109    114   107    0    0    0    112    112      0
+  Pedra de Suzaku nível 4                                   7      6    20    0    0    0     19     19      0
+  Pedra de Tartaruga Negra nível 2                        121    125   108    0    0    0    112    111      1  <<<
+  Pedra de Tartaruga Negra nível 4                          7      8    14    0    0    0     15     15      0
+  Pedra de Tigre Branco nível 2                           123    126   102    0    0    0    105    105      0
+  Pedra de Tigre Branco nível 4                             7      7    14    0    0    0     14     14      0
+  Pedra de fortalecimento nível 2                           0      0    42    0    0    2     42     40      2  <<<
+  Pedra de fortalecimento nível 3                           1      1    14    0    0    0     14     14      0
+  Pedra de fortalecimento nível 4                           1      0    18    0    0    0     17     17      0
+  Pequena Bola Amarela                                      7      8     0    0    0    0      1      1      0
+  Pérola de ataque - Bomba atómica nível 3                  0      0     0    2    0    0      2      2      0
+  Pérola de ataque - Ferida nível 3                         2      2     0    5    0    0      5      5      0
+  Pérola de ataque - Golpe consecutivo nível 3              0      0     0    6    0    0      6      6      0
+  Pérola de ataque - Leopardo nível 3                       0      0     0    1    0    0      1      1      0
+  Pérola de ataque - Perfurante nível 3                     0      0     0    1    0    0      1      1      0
+  Pérola de ataque - Queimação nível 3                      1      1     0    2    0    0      2      2      0
+  Pérola de ataque - Selo nível 3                           1      1     0    2    0    0      2      2      0
+  Pérola de atributo - Dano nível 3                         1      1     1    0    0    0      1      1      0
+  pílula do espírito de luta                                6     24   188    0    0    0    206    206      0
+============================================================
+116432 atos1 partidas 300 -> 477 = 177 | extra cartas=5 anexos=0 / cartas=0 anexos=0 id=116432 incerto=false id=116432 incerto=false
+  tentativa 22:06:46 fase=concluido
+  item                                                   base   nova   env vend cald  rcb  ganho painel    dif
+  Abóbora                                                   0      0    29    0   29    0      0      0      0
+  Baú de Cartão da Galinha Gorda                            0      0   302    0    0    0    302    302      0
+  Baú de Cartão do Galo de Pescoço Fino                     0     27   299    0    0    0    326    326      0
+  Baú de Cartão do Ovos Podres Burrinhos                    0      0   241    0    0    0    241    241      0
+  Baú de Cartão do Pintinho com Casca                       0     14   265    0    0    0    279    279      0
+  Brocos elementares                                        0      0    48    0    0    0     48     48      0
+  Nv2 Porção de Prática                                     0      0    22    0    0    0     22     22      0
+  Pedra de Dragão Verde nível 2                             0      9    91    0    0    0    100    100      0
+  Pedra de Dragão Verde nível 4                             0      2    11    0    0    0     13     13      0
+  Pedra de Suzaku nível 2                                   0      3   110    0    0    0    113    113      0
+  Pedra de Suzaku nível 4                                   1      0    19    0    0    0     18     18      0
+  Pedra de Tartaruga Negra nível 2                          0      6    96    0    0    1    102    101      1  <<<
+  Pedra de Tartaruga Negra nível 4                          0      1    14    0    0    0     15     15      0
+  Pedra de Tigre Branco nível 2                             0      6   113    0    0    1    119    117      2  <<<
+  Pedra de Tigre Branco nível 4                             0      0    15    0    0    0     15     15      0
+  Pedra de fortalecimento nível 2                           0      2    32    0    0    0     34     34      0
+  Pedra de fortalecimento nível 3                           0      1    16    0    0    0     17     17      0
+  Pedra de fortalecimento nível 4                           0      0    13    0    0    0     13     13      0
+  Pérola de ataque - Bomba atómica nível 3                  0      0     0    2    0    0      2      2      0
+  Pérola de ataque - Fatiga nível 3                         0      0     0    2    0    0      2      2      0
+  Pérola de ataque - Ferida nível 3                         0      0     0    3    0    0      3      3      0
+  Pérola de ataque - Gelo nível 3                           0      1     0    2    0    0      3      3      0
+  Pérola de ataque - Golpe consecutivo nível 3              0      0     0    3    0    0      3      3      0
+  Pérola de ataque - Perfurante nível 3                     0      0     0    1    0    0      1      1      0
+  Pérola de ataque - Queimação nível 3                      0      0     0    2    0    0      2      2      0
+  Pérola de ataque - Selo nível 3                           0      0     0    4    0    0      4      4      0
+  pílula do espírito de luta                                0      7   214    0    0    0    221    221      0
+============================================================
+116433 atos2 partidas 300 -> 477 = 177 | extra cartas=0 anexos=0 / cartas=0 anexos=0 id=116433 incerto=false id=116433 incerto=false
+  tentativa 22:10:08 fase=concluido
+  item                                                   base   nova   env vend cald  rcb  ganho painel    dif
+  Abóbora                                                   0      0    33    0   33    0      0      0      0
+  Baú de Cartão da Galinha Gorda                           11     21   231    0    0    0    241    241      0
+  Baú de Cartão do Galo de Pescoço Fino                     0      0   278    0    0    0    278    278      0
+  Baú de Cartão do Ovos Podres Burrinhos                    0     18   270    0    0    0    288    288      0
+  Baú de Cartão do Pintinho com Casca                      13      7   410    0    0    0    404    404      0
+  Brocos elementares                                        0      0    56    0    0    0     56     56      0
+  Nv2 Porção de Prática                                     0      1    20    0    0    1     21     20      1  <<<
+  Pedra de Dragão Verde nível 2                             0      6   114    0    0    0    120    120      0
+  Pedra de Dragão Verde nível 4                             0      0     8    0    0    0      8      8      0
+  Pedra de Suzaku nível 2                                   0      4    98    0    0    0    102    102      0
+  Pedra de Suzaku nível 4                                   0      0    17    0    0    0     17     17      0
+  Pedra de Tartaruga Negra nível 2                          0      2    99    0    0    0    101    100      1  <<<
+  Pedra de Tartaruga Negra nível 4                          0      0    13    0    0    0     13     13      0
+  Pedra de Tigre Branco nível 2                             0      7   103    0    0    0    110    110      0
+  Pedra de Tigre Branco nível 4                             0      0    20    0    0    0     20     20      0
+  Pedra de fortalecimento nível 2                           0      2    50    0    0    0     52     52      0
+  Pedra de fortalecimento nível 3                           0      0    15    0    0    0     15     15      0
+  Pedra de fortalecimento nível 4                           0      0    20    0    0    1     20     19      1  <<<
+  Pérola de ataque - Bomba atómica nível 3                  0      0     0    3    0    0      3      3      0
+  Pérola de ataque - Fatiga nível 3                         0      0     0    2    0    0      2      2      0
+  Pérola de ataque - Ferida nível 3                         0      1     0    2    0    0      3      3      0
+  Pérola de ataque - Gelo nível 3                           0      0     0    2    0    0      2      2      0
+  Pérola de ataque - Golpe consecutivo nível 3              0      0     0    2    0    0      2      2      0
+  Pérola de ataque - Selo nível 3                           0      0     0    4    0    0      4      4      0
+  pílula do espírito de luta                                0      0   100    0    0    0    100    100      0

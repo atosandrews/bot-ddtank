@@ -1,0 +1,99 @@
+2026-11-21 22:07:10     recebido do correio: Pedra de Tigre Branco nível 4 x1
+2026-11-21 22:07:10     recebido do correio: Baú de Cartão do Pintinho com Casca x14
+2026-11-21 22:07:10 ddbot-pintinho 117364: fase=concluido
+2026-11-21 22:07:10     vendido: Pérola de ataque - Golpe consecutivo nível 3 x1
+2026-11-21 22:07:10     vendido: Pérola de ataque - Golpe consecutivo nível 3 x1
+2026-11-21 22:07:10     vendido: Pérola de ataque - Golpe consecutivo nível 3 x1
+2026-11-21 22:07:10     vendido: Pérola de ataque - Queimação nível 3 x1
+2026-11-21 22:07:10     vendido: Pérola de ataque - Fatiga nível 3 x1
+2026-11-21 22:07:10     vendido: Pérola de ataque - Fatiga nível 3 x1
+2026-11-21 22:07:10     vendido: Pérola de ataque - Selo nível 3 x1
+2026-11-21 22:07:10     vendido: Pérola de ataque - Selo nível 3 x1
+2026-11-21 22:07:10     vendido: Pérola de ataque - Selo nível 3 x1
+2026-11-21 22:07:10     vendido: Pérola de ataque - Perfurante nível 3 x1
+2026-11-21 22:07:10     vendido: Pérola de ataque - Bomba atómica nível 3 x1
+2026-11-21 22:07:10     vendido: Pérola de ataque - Gelo nível 3 x1
+2026-11-21 22:07:10     vendido: Pérola de ataque - Gelo nível 3 x1
+2026-11-21 22:07:10     vendido: Pérola de ataque - Gelo nível 3 x1
+2026-11-21 22:07:10     vendido: Pérola de ataque - Gelo nível 3 x1
+2026-11-21 22:07:10     vendido: Pérola de ataque - Gelo nível 3 x1
+2026-11-21 22:07:10     vendido: Pérola de ataque - Ferida nível 3 x1
+2026-11-21 22:07:10     vendido: Pérola de ataque - Ferida nível 3 x1
+2026-11-21 22:07:10     vendido: Pérola de ataque - Queimação nível 3 x1
+2026-11-21 22:07:10     enviado: Baú de Cartão do Ovos Podres Burrinhos x222
+2026-11-21 22:07:10     enviado: Baú de Cartão do Galo de Pescoço Fino x135
+2026-11-21 22:07:10     enviado: Baú de Cartão da Galinha Gorda x188
+2026-11-21 22:07:10     enviado: Baú de Cartão do Pintinho com Casca x217
+2026-11-21 22:07:10     enviado: Galo Cavaleiro x1
+2026-11-21 22:07:10     enviado: Ventos do Sudeste da Ásia x1
+2026-11-21 22:07:10     enviado: Galo Cavaleiro x1
+2026-11-21 22:07:10     enviado: Galo Cavaleiro x1
+2026-11-21 22:07:10     enviado: pílula do espírito de luta x150
+2026-11-21 22:07:10     enviado: Nv2 Porção de Prática x17
+2026-11-21 22:07:10     enviado: Brocos elementares x29
+2026-11-21 22:07:10     enviado: Pedra de fortalecimento nível 4 x12
+2026-11-21 22:07:10     enviado: Pedra de fortalecimento nível 3 x14
+2026-11-21 22:07:10     enviado: Pedra de fortalecimento nível 2 x32
+2026-11-21 22:07:10     enviado: Pedra de Suzaku nível 2 x88
+2026-11-21 22:07:10     enviado: Pedra de Tigre Branco nível 4 x10
+2026-11-21 22:07:10     enviado: Pedra de Tigre Branco nível 2 x83
+2026-11-21 22:07:10     enviado: Pedra de Suzaku nível 4 x7
+2026-11-21 22:07:10     enviado: Pedra de Dragão Verde nível 4 x10
+2026-11-21 22:07:10     enviado: Pedra de Dragão Verde nível 2 x66
+2026-11-21 22:07:10     enviado: Pedra de Tartaruga Negra nível 4 x10
+2026-11-21 22:07:10     enviado: Pedra de Tartaruga Negra nível 2 x87
+2026-11-21 22:07:10     enviado: Abóbora x16
+2026-11-21 22:07:10     enviado: Baú de Cartão do Pintinho com Casca x13
+2026-11-21 22:07:10     enviado: Brocos elementares x2
+2026-11-21 22:07:10     enviado: Pedra de fortalecimento nível 2 x2
+2026-11-21 22:07:10     enviado: Pedra de Dragão Verde nível 2 x1
+2026-11-21 22:07:10     retirado do Caldeirão: Abóbora x16
+2026-11-21 22:07:10     cartas do correio recebidas: 3
+2026-11-21 22:07:10     recebido do correio: Brocos elementares x2
+2026-11-21 22:07:10     recebido do correio: Pedra de fortalecimento nível 2 x2
+2026-11-21 22:07:10     recebido do correio: Baú de Cartão do Pintinho com Casca x13
+2026-11-21 22:07:10     recebido do correio: Pedra de Dragão Verde nível 2 x1
+2026-11-21 22:07:10 ddbot-olimpiadas 38878: fase=concluido
+2026-11-21 22:07:10     vendido: Super Pérola de atributo - Armadura nível 2 x1
+2026-11-21 22:07:10     vendido: Super Pérola de atributo - Sorte nível 2 x1
+2026-11-21 22:07:10     vendido: Super Pérola de atributo - Sorte nível 2 x1
+2026-11-21 22:07:10     vendido: Super Pérola de atributo - Sorte nível 2 x1
+2026-11-21 22:07:10     vendido: Super Pérola de atributo - Sorte nível 2 x1
+2026-11-21 22:07:10     vendido: Super Pérola de atributo - Sorte nível 2 x1
+2026-11-21 22:07:10     vendido: Super Pérola de atributo - Agilidade nível 2 x1
+2026-11-21 22:07:10     vendido: Super Pérola de atributo - Agilidade nível 2 x1
+2026-11-21 22:07:10     vendido: Super Pérola de atributo - Agilidade nível 2 x1
+2026-11-21 22:07:10     vendido: Super Pérola de atributo - Defesa nível 2 x1
+2026-11-21 22:07:10     vendido: Super Pérola de atributo - Defesa nível 2 x1
+2026-11-21 22:07:10     vendido: Super Pérola de atributo - Defesa nível 2 x1
+2026-11-21 22:07:10     vendido: Super Pérola de atributo - Defesa nível 2 x1
+2026-11-21 22:07:10     vendido: Super Pérola de atributo - Defesa nível 2 x1
+2026-11-21 22:07:10     vendido: Pérola de atributo - Armadura nível 2 x1
+2026-11-21 22:07:10     vendido: Super Pérola de ataque - Golpe consecutivo nível 2 x1
+2026-11-21 22:07:10     vendido: Super Pérola de ataque - Golpe consecutivo nível 2 x1
+2026-11-21 22:07:10     vendido: Super Pérola de ataque - Queimação nível 2 x1
+2026-11-21 22:07:10     vendido: Super Pérola de ataque - Queimação nível 2 x1
+2026-11-21 22:07:10     vendido: Super Pérola de ataque - Fatiga nível 2 x1
+2026-11-21 22:07:10     vendido: Super Pérola de ataque - Selo nível 2 x1
+2026-11-21 22:07:10     vendido: Super Pérola de ataque - Selo nível 2 x1
+2026-11-21 22:07:10     vendido: Super Pérola de ataque - Bomba atómica nível 2 x1
+2026-11-21 22:07:10     vendido: Super Pérola de ataque - Ferida nível 2 x1
+2026-11-21 22:07:10     vendido: Super Pérola de Defesa - Recuperação nível 2 x1
+2026-11-21 22:07:10     vendido: Super Pérola de ataque - Ferida nível 2 x1
+2026-11-21 22:07:10     vendido: Super Pérola de atributo - Sorte nível 2 x1
+2026-11-21 22:07:10     vendido: Super Pérola de ataque - Fatiga nível 2 x1
+2026-11-21 22:07:10     vendido: Super Pérola de atributo - Ataque nível 2 x1
+2026-11-21 22:07:10     vendido: Pérola de ataque - Ferida nível 1 x1
+2026-11-21 22:07:10     vendido: Super Pérola de atributo - Agilidade nível 2 x1
+2026-11-21 22:07:10     vendido: Super Pérola de atributo - Armadura nível 2 x1
+2026-11-21 22:07:10     enviado: Escudo de Bugou x1
+2026-11-21 22:07:10     enviado: Escudo de Bugou x1
+2026-11-21 22:07:10     enviado: Soco do Capeta+1 x1
+2026-11-21 22:07:10     enviado: Soco do Capeta+1 x1
+2026-11-21 22:07:10     enviado: Soco do Capeta+1 x1
+2026-11-21 22:07:10     enviado: Soco do Capeta+1 x1
+2026-11-21 22:07:10     vendido: Pérola de ataque - Gelo nível 3 x1
+2026-11-21 22:07:10     vendido: Pérola de ataque - Ferida nível 3 x1
+2026-11-21 22:07:10     vendido: Pérola de ataque - Bênção nível 1 x1
+2026-11-21 22:07:10     vendido: Pérola de ataque - Gelo nível 1 x1
+2026-11-21 22:07:10     vendido: Pérola de ataque - Golpe consecutivo nível 1 x1

@@ -1,0 +1,300 @@
+RELATÓRIO DO CORREIO — 19/11/2026, rodada das 20:49 (terminou 21:06, 16 min)
+Destino: Coppelia. Só itens desta rodada (rodadas anteriores de hoje também mandaram itens).
+
+============================================================
+FORMIGUEIRO
+============================================================
+
+xNoob_Troublex (80728) — 11 cartas
+   mandou      7  Baú de Cartão do Formigueiro Mágico Azul
+   mandou     13  Baú de Cartão do Formigueiro Mágico Vermelho
+   mandou      3  Besouro
+   mandou      5  Pedra de Dragão Verde nível 2
+   mandou      2  Pedra de Suzaku nível 1
+   mandou      6  Pedra de Tartaruga Negra nível 1
+   mandou      2  Pedra de Tartaruga Negra nível 2
+   mandou      8  Pedra de Tigre Branco nível 1
+   mandou      1  Pedra de Tigre Branco nível 2
+   mandou      1  Pedra de fortalecimento nível 1
+   mandou      1  Pedra de fortalecimento nível 2
+   Caldeirão   3  Besouro (retirado e mandado)
+
+fakeddt1 (109945) — 15 cartas
+   mandou     39  Baú de Cartão da Rainha do Formigueiro
+   mandou     25  Baú de Cartão do Formigueiro Mágico Azul
+   mandou     19  Baú de Cartão do Formigueiro Mágico Vermelho
+   mandou      7  Besouro
+   mandou     11  Pedra de Dragão Verde nível 1
+   mandou      1  Pedra de Dragão Verde nível 2
+   mandou     11  Pedra de Suzaku nível 1
+   mandou      3  Pedra de Suzaku nível 2
+   mandou     22  Pedra de Tartaruga Negra nível 1
+   mandou      4  Pedra de Tartaruga Negra nível 2
+   mandou      6  Pedra de Tigre Branco nível 1
+   mandou      6  Pedra de Tigre Branco nível 2
+   mandou      4  Pedra de fortalecimento nível 1
+   mandou      2  Pedra de fortalecimento nível 2
+   mandou      2  Poção de EXP nível 2
+   vendeu      1  Pérola de ataque - Algemas nível 1
+   vendeu      1  Super Pérola de ataque - Algemas nível 1
+   vendeu      1  Super Pérola de ataque - Perfurante nível 1
+   Caldeirão   7  Besouro (retirado e mandado)
+
+eliseu (13719) — 14 cartas
+   mandou     26  Baú de Cartão da Rainha do Formigueiro
+   mandou     19  Baú de Cartão do Formigueiro Mágico Azul
+   mandou     26  Baú de Cartão do Formigueiro Mágico Vermelho
+   mandou      6  Besouro
+   mandou     22  Pedra de Dragão Verde nível 1
+   mandou      8  Pedra de Dragão Verde nível 2
+   mandou     22  Pedra de Suzaku nível 1
+   mandou      7  Pedra de Suzaku nível 2
+   mandou     23  Pedra de Tartaruga Negra nível 1
+   mandou      9  Pedra de Tartaruga Negra nível 2
+   mandou     12  Pedra de Tigre Branco nível 1
+   mandou      3  Pedra de Tigre Branco nível 2
+   mandou      5  Pedra de fortalecimento nível 1
+   mandou      2  Pedra de fortalecimento nível 2
+   vendeu      1  Pérola de ataque - Bênção nível 1
+   vendeu      1  Pérola de ataque - Golpe consecutivo nível 1
+   vendeu      1  Super Pérola de ataque - Gelo nível 1
+   vendeu      1  Super Pérola de ataque - Selo nível 1
+   Caldeirão   6  Besouro (retirado e mandado)
+
+(Formigueiro) (80711) — 14 cartas
+   mandou     40  Baú de Cartão da Rainha do Formigueiro
+   mandou     31  Baú de Cartão do Formigueiro Mágico Azul
+   mandou     31  Baú de Cartão do Formigueiro Mágico Vermelho
+   mandou      2  Besouro
+   mandou     17  Pedra de Dragão Verde nível 1
+   mandou      8  Pedra de Suzaku nível 1
+   mandou      2  Pedra de Suzaku nível 2
+   mandou      8  Pedra de Tartaruga Negra nível 1
+   mandou      2  Pedra de Tartaruga Negra nível 2
+   mandou      8  Pedra de Tigre Branco nível 1
+   mandou      5  Pedra de Tigre Branco nível 2
+   mandou      3  Pedra de fortalecimento nível 1
+   mandou      6  Pedra de fortalecimento nível 2
+   mandou      1  Poção de EXP nível 2
+   Caldeirão   2  Besouro (retirado e mandado)
+
+TOTAL FORMIGUEIRO (tudo que deve ter chegado na Coppelia vindo deste bot):
+     105  Baú de Cartão da Rainha do Formigueiro
+      82  Baú de Cartão do Formigueiro Mágico Azul
+      89  Baú de Cartão do Formigueiro Mágico Vermelho
+      18  Besouro
+      50  Pedra de Dragão Verde nível 1
+      14  Pedra de Dragão Verde nível 2
+      43  Pedra de Suzaku nível 1
+      12  Pedra de Suzaku nível 2
+      59  Pedra de Tartaruga Negra nível 1
+      17  Pedra de Tartaruga Negra nível 2
+      34  Pedra de Tigre Branco nível 1
+      15  Pedra de Tigre Branco nível 2
+      13  Pedra de fortalecimento nível 1
+      11  Pedra de fortalecimento nível 2
+       3  Poção de EXP nível 2
+
+============================================================
+PINTINHO
+============================================================
+
+Srmaniaco (14065) — 16 cartas
+   mandou      2  Abóbora
+   mandou     25  Baú de Cartão da Galinha Gorda
+   mandou     14  Baú de Cartão do Galo de Pescoço Fino
+   mandou     30  Baú de Cartão do Pintinho com Casca
+   mandou      7  Brocos elementares
+   mandou      4  Nv2 Porção de Prática
+   mandou     12  Pedra de Dragão Verde nível 2
+   mandou      1  Pedra de Dragão Verde nível 4
+   mandou     17  Pedra de Suzaku nível 2
+   mandou      1  Pedra de Suzaku nível 4
+   mandou     13  Pedra de Tartaruga Negra nível 2
+   mandou      8  Pedra de Tigre Branco nível 2
+   mandou      1  Pedra de Tigre Branco nível 4
+   mandou      6  Pedra de fortalecimento nível 2
+   mandou      3  Pedra de fortalecimento nível 3
+   mandou     22  pílula do espírito de luta
+   vendeu      1  Pérola de ataque - Queimação nível 3
+   Caldeirão   2  Abóbora (retirado e mandado)
+
+atos1 (116432) — 17 cartas
+   mandou     26  Baú de Cartão da Galinha Gorda
+   mandou     49  Baú de Cartão do Galo de Pescoço Fino
+   mandou     28  Baú de Cartão do Ovos Podres Burrinhos
+   mandou     16  Baú de Cartão do Pintinho com Casca
+   mandou      6  Brocos elementares
+   mandou      3  Nv2 Porção de Prática
+   mandou     10  Pedra de Dragão Verde nível 2
+   mandou      1  Pedra de Dragão Verde nível 4
+   mandou     20  Pedra de Suzaku nível 2
+   mandou      1  Pedra de Suzaku nível 4
+   mandou     11  Pedra de Tartaruga Negra nível 2
+   mandou      3  Pedra de Tartaruga Negra nível 4
+   mandou     14  Pedra de Tigre Branco nível 2
+   mandou      2  Pedra de fortalecimento nível 2
+   mandou      2  Pedra de fortalecimento nível 3
+   mandou      2  Pedra de fortalecimento nível 4
+   mandou     26  pílula do espírito de luta
+   aviso: sem confirmação: mandar Baú de Cartão do Pintinho com Casca
+
+atos2 (116433) — 17 cartas
+   mandou      2  Abóbora
+   mandou     30  Baú de Cartão da Galinha Gorda
+   mandou     42  Baú de Cartão do Galo de Pescoço Fino
+   mandou     54  Baú de Cartão do Ovos Podres Burrinhos
+   mandou     29  Baú de Cartão do Pintinho com Casca
+   mandou      2  Nv2 Porção de Prática
+   mandou     22  Pedra de Dragão Verde nível 2
+   mandou     10  Pedra de Suzaku nível 2
+   mandou      1  Pedra de Suzaku nível 4
+   mandou      9  Pedra de Tartaruga Negra nível 2
+   mandou      1  Pedra de Tartaruga Negra nível 4
+   mandou     12  Pedra de Tigre Branco nível 2
+   mandou      2  Pedra de Tigre Branco nível 4
+   mandou      2  Pedra de fortalecimento nível 2
+   mandou      4  Pedra de fortalecimento nível 3
+   mandou      2  Pedra de fortalecimento nível 4
+   mandou      5  pílula do espírito de luta
+   Caldeirão   2  Abóbora (retirado e mandado)
+
+atos3 (117364) — 17 cartas
+   mandou      3  Abóbora
+   mandou     39  Baú de Cartão da Galinha Gorda
+   mandou     22  Baú de Cartão do Galo de Pescoço Fino
+   mandou     60  Baú de Cartão do Ovos Podres Burrinhos
+   mandou      8  Baú de Cartão do Pintinho com Casca
+   mandou      6  Brocos elementares
+   mandou      3  Nv2 Porção de Prática
+   mandou      8  Pedra de Dragão Verde nível 2
+   mandou      1  Pedra de Dragão Verde nível 4
+   mandou     14  Pedra de Suzaku nível 2
+   mandou      2  Pedra de Suzaku nível 4
+   mandou     14  Pedra de Tartaruga Negra nível 2
+   mandou      1  Pedra de Tartaruga Negra nível 4
+   mandou     17  Pedra de Tigre Branco nível 2
+   mandou      6  Pedra de fortalecimento nível 2
+   mandou      1  Pedra de fortalecimento nível 3
+   mandou      7  pílula do espírito de luta
+   Caldeirão   3  Abóbora (retirado e mandado)
+   aviso: sem confirmação: mandar Baú de Cartão da Galinha Gorda
+
+TOTAL PINTINHO (tudo que deve ter chegado na Coppelia vindo deste bot):
+       7  Abóbora
+     120  Baú de Cartão da Galinha Gorda
+     127  Baú de Cartão do Galo de Pescoço Fino
+     142  Baú de Cartão do Ovos Podres Burrinhos
+      83  Baú de Cartão do Pintinho com Casca
+      19  Brocos elementares
+      12  Nv2 Porção de Prática
+      52  Pedra de Dragão Verde nível 2
+       3  Pedra de Dragão Verde nível 4
+      61  Pedra de Suzaku nível 2
+       5  Pedra de Suzaku nível 4
+      47  Pedra de Tartaruga Negra nível 2
+       5  Pedra de Tartaruga Negra nível 4
+      51  Pedra de Tigre Branco nível 2
+       3  Pedra de Tigre Branco nível 4
+      16  Pedra de fortalecimento nível 2
+      10  Pedra de fortalecimento nível 3
+       4  Pedra de fortalecimento nível 4
+      60  pílula do espírito de luta
+
+============================================================
+OLIMPÍADAS
+============================================================
+
+Zeconfusso (38878) — 14 cartas
+   mandou     12  Baú de Cartão do Bogu Espectador
+   mandou     18  Baú de Cartão do Bugou Boxeador
+   mandou     25  Baú de Cartão do Bugou Esportista
+   mandou     25  Baú de Cartão do Bugou Juíz
+   mandou      7  Baú de Cartão do Treinador Bugou
+   mandou      1  Lolita
+   mandou      4  Nv2 Porção de Prática
+   mandou      4  Pedra de Dragão Verde nível 3
+   mandou      1  Pedra de Suzaku nível 3
+   mandou      2  Pedra de Tartaruga Negra nível 3
+   mandou      1  Pedra de Tigre Branco nível 1
+   mandou      4  Pedra de fortalecimento nível 3
+   mandou      1  Pedra de fortalecimento nível 4
+   mandou      1  Poção de EXP nível 2
+   vendeu      1  Super Pérola de ataque - Fatiga nível 2
+
+barulhoalto (121552) — 14 cartas
+   mandou      1  Anel de Chamas+1
+   mandou     21  Baú de Cartão do Bogu Espectador
+   mandou     30  Baú de Cartão do Bugou Boxeador
+   mandou      7  Baú de Cartão do Bugou Esportista
+   mandou     18  Baú de Cartão do Bugou Juíz
+   mandou     10  Baú de Cartão do Treinador Bugou
+   mandou      2  Nv2 Porção de Prática
+   mandou      3  Pedra de Dragão Verde nível 3
+   mandou      2  Pedra de Suzaku nível 3
+   mandou      3  Pedra de Tartaruga Negra nível 3
+   mandou      3  Pedra de Tigre Branco nível 3
+   mandou      8  Pedra de fortalecimento nível 3
+   mandou      3  Pedra de fortalecimento nível 4
+   mandou      1  Soco do Capeta+1
+
+laranjinhatk (121558) — 14 cartas
+   mandou      1  Anel de Chamas+1
+   mandou      9  Baú de Cartão do Bogu Espectador
+   mandou     27  Baú de Cartão do Bugou Boxeador
+   mandou     30  Baú de Cartão do Bugou Esportista
+   mandou     17  Baú de Cartão do Bugou Juíz
+   mandou      7  Baú de Cartão do Treinador Bugou
+   mandou      1  Linda Plebéia
+   mandou      1  Lolita
+   mandou      4  Nv2 Porção de Prática
+   mandou      1  Pedra de Dragão Verde nível 3
+   mandou      1  Pedra de Suzaku nível 3
+   mandou      1  Pedra de Tartaruga Negra nível 3
+   mandou      6  Pedra de Tigre Branco nível 3
+   mandou      6  Pedra de fortalecimento nível 3
+   vendeu      1  Super Pérola de ataque - Bomba atómica nível 2
+   vendeu      1  Super Pérola de atributo - Agilidade nível 2
+   aviso: sem confirmação: mandar Baú de Cartão do Bogu Espectador
+
+isekaiforte (121562) — 16 cartas
+   mandou      1  Anel de Chamas+1
+   mandou      6  Baú de Cartão do Bogu Espectador
+   mandou     18  Baú de Cartão do Bugou Boxeador
+   mandou     13  Baú de Cartão do Bugou Esportista
+   mandou     21  Baú de Cartão do Bugou Juíz
+   mandou     17  Baú de Cartão do Treinador Bugou
+   mandou      1  Bugou Azul-Água
+   mandou      8  Nv2 Porção de Prática
+   mandou     12  Pedra de Dragão Verde nível 3
+   mandou      5  Pedra de Suzaku nível 3
+   mandou      5  Pedra de Tartaruga Negra nível 3
+   mandou      8  Pedra de Tigre Branco nível 3
+   mandou     12  Pedra de fortalecimento nível 3
+   mandou      3  Pedra de fortalecimento nível 4
+   mandou      2  Príncipe Nobre
+   vendeu      1  Super Pérola de ataque - Golpe consecutivo nível 2
+   aviso: sem confirmação: mandar Pedra de Suzaku nível 3
+
+TOTAL OLIMPÍADAS (tudo que deve ter chegado na Coppelia vindo deste bot):
+       3  Anel de Chamas+1
+      48  Baú de Cartão do Bogu Espectador
+      93  Baú de Cartão do Bugou Boxeador
+      75  Baú de Cartão do Bugou Esportista
+      81  Baú de Cartão do Bugou Juíz
+      41  Baú de Cartão do Treinador Bugou
+       1  Bugou Azul-Água
+       1  Linda Plebéia
+       2  Lolita
+      18  Nv2 Porção de Prática
+      20  Pedra de Dragão Verde nível 3
+       9  Pedra de Suzaku nível 3
+      11  Pedra de Tartaruga Negra nível 3
+       1  Pedra de Tigre Branco nível 1
+      17  Pedra de Tigre Branco nível 3
+      30  Pedra de fortalecimento nível 3
+       7  Pedra de fortalecimento nível 4
+       1  Poção de EXP nível 2
+       2  Príncipe Nobre
+       1  Soco do Capeta+1
+

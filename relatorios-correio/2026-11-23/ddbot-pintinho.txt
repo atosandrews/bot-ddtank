@@ -1,0 +1,327 @@
+2026-11-22
+2026-11-23
+=== /data/correio-relatorios/2026-11-23/116432.txt
+22:07:25
+fase=erro motivo=sem progresso por 5 min (sem confirmação: mandar Baú de Cartão do Pintinho com Casca)
+vendidos=23 enviados=0
+vendido: Pérola de ataque - Golpe consecutivo nível 3 x1
+vendido: Pérola de ataque - Queimação nível 3 x1
+vendido: Pérola de ataque - Queimação nível 3 x1
+vendido: Pérola de ataque - Fatiga nível 3 x1
+vendido: Pérola de ataque - Fatiga nível 3 x1
+vendido: Pérola de ataque - Fatiga nível 3 x1
+vendido: Pérola de ataque - Leopardo nível 3 x1
+vendido: Pérola de ataque - Selo nível 3 x1
+vendido: Pérola de ataque - Selo nível 3 x1
+vendido: Pérola de ataque - Selo nível 3 x1
+vendido: Pérola de ataque - Bomba atómica nível 3 x1
+vendido: Pérola de ataque - Bomba atómica nível 3 x1
+vendido: Pérola de ataque - Bomba atómica nível 3 x1
+vendido: Pérola de ataque - Bomba atómica nível 3 x1
+vendido: Pérola de ataque - Bomba atómica nível 3 x1
+vendido: Pérola de ataque - Gelo nível 3 x1
+vendido: Pérola de ataque - Gelo nível 3 x1
+vendido: Pérola de ataque - Ferida nível 3 x1
+vendido: Pérola de ataque - Ferida nível 3 x1
+vendido: Pérola de ataque - Ferida nível 3 x1
+vendido: Pérola de ataque - Selo nível 3 x1
+vendido: Pérola de ataque - Ferida nível 3 x1
+vendido: Pérola de ataque - Ferida nível 3 x1
+ficou na mochila: Baú de Cartão do Ovos Podres Burrinhos x253
+ficou na mochila: Baú de Cartão do Galo de Pescoço Fino x319
+ficou na mochila: Baú de Cartão do Pintinho com Casca x242
+ficou na mochila: Baú de Cartão da Galinha Gorda x245
+ficou na mochila: Galinha Cavaleira x1
+ficou na mochila: Cabelo de Jarro x3
+ficou na mochila: pílula do espírito de luta x188
+ficou na mochila: Pedra de Suzaku nível 2 x81
+ficou na mochila: Pedra de Suzaku nível 4 x12
+ficou na mochila: Pedra de Tartaruga Negra nível 2 x106
+ficou na mochila: Nv2 Porção de Prática x19
+ficou na mochila: Pedra de Tartaruga Negra nível 4 x17
+ficou na mochila: Pedra de Dragão Verde nível 2 x101
+ficou na mochila: Pedra de Dragão Verde nível 4 x21
+ficou na mochila: Brocos elementares x40
+ficou na mochila: Pedra de fortalecimento nível 4 x10
+ficou na mochila: Pedra de fortalecimento nível 3 x12
+ficou na mochila: Pedra de Tigre Branco nível 2 x105
+ficou na mochila: Pedra de fortalecimento nível 2 x26
+ficou na mochila: Pedra de Tigre Branco nível 4 x18
+aviso: sem confirmação: mandar Baú de Cartão do Ovos Podres Burrinhos
+aviso: sem confirmação: mandar Baú de Cartão do Ovos Podres Burrinhos
+aviso: sem confirmação: mandar Baú de Cartão do Ovos Podres Burrinhos
+aviso: sem confirmação: mandar Baú de Cartão do Galo de Pescoço Fino
+aviso: sem confirmação: mandar Baú de Cartão do Galo de Pescoço Fino
+aviso: sem confirmação: mandar Baú de Cartão do Galo de Pescoço Fino
+aviso: sem confirmação: mandar Baú de Cartão do Pintinho com Casca
+aviso: sem confirmação: mandar Baú de Cartão do Pintinho com Casca
+
+22:19:03
+fase=erro motivo=sem progresso por 5 min (sem confirmação: mandar Baú de Cartão da Galinha Gorda)
+vendidos=0 enviados=0
+ficou na mochila: Baú de Cartão do Ovos Podres Burrinhos x253
+ficou na mochila: Baú de Cartão do Galo de Pescoço Fino x319
+ficou na mochila: Baú de Cartão da Galinha Gorda x245
+ficou na mochila: Baú de Cartão do Pintinho com Casca x242
+ficou na mochila: Galinha Cavaleira x1
+ficou na mochila: Cabelo de Jarro x3
+ficou na mochila: pílula do espírito de luta x188
+ficou na mochila: Pedra de Suzaku nível 2 x81
+ficou na mochila: Pedra de Suzaku nível 4 x12
+ficou na mochila: Pedra de Tartaruga Negra nível 2 x106
+ficou na mochila: Nv2 Porção de Prática x19
+ficou na mochila: Pedra de Tartaruga Negra nível 4 x17
+ficou na mochila: Pedra de Dragão Verde nível 2 x101
+ficou na mochila: Pedra de Dragão Verde nível 4 x21
+ficou na mochila: Brocos elementares x40
+ficou na mochila: Pedra de fortalecimento nível 4 x10
+ficou na mochila: Pedra de fortalecimento nível 3 x12
+ficou na mochila: Pedra de Tigre Branco nível 2 x105
+ficou na mochila: Pedra de fortalecimento nível 2 x26
+ficou na mochila: Pedra de Tigre Branco nível 4 x18
+aviso: sem confirmação: mandar Baú de Cartão do Ovos Podres Burrinhos
+aviso: sem confirmação: mandar Baú de Cartão do Ovos Podres Burrinhos
+aviso: sem confirmação: mandar Baú de Cartão do Ovos Podres Burrinhos
+aviso: sem confirmação: mandar Baú de Cartão do Galo de Pescoço Fino
+aviso: sem confirmação: mandar Baú de Cartão do Galo de Pescoço Fino
+aviso: sem confirmação: mandar Baú de Cartão do Galo de Pescoço Fino
+aviso: sem confirmação: mandar Baú de Cartão do Pintinho com Casca
+aviso: sem confirmação: mandar Baú de Cartão do Pintinho com Casca
+aviso: sem confirmação: mandar Baú de Cartão do Ovos Podres Burrinhos
+aviso: sem confirmação: mandar Baú de Cartão do Ovos Podres Burrinhos
+aviso: sem confirmação: mandar Baú de Cartão do Ovos Podres Burrinhos
+aviso: sem confirmação: mandar Baú de Cartão do Galo de Pescoço Fino
+aviso: sem confirmação: mandar Baú de Cartão do Galo de Pescoço Fino
+aviso: sem confirmação: mandar Baú de Cartão do Galo de Pescoço Fino
+aviso: sem confirmação: mandar Baú de Cartão da Galinha Gorda
+aviso: sem confirmação: mandar Baú de Cartão da Galinha Gorda
+
+=== /data/correio-relatorios/2026-11-23/116433.txt
+22:07:06
+fase=erro motivo=sem progresso por 5 min (sem confirmação: mandar Baú de Cartão da Galinha Gorda)
+vendidos=19 enviados=0
+vendido: Pérola de ataque - Golpe consecutivo nível 3 x1
+vendido: Pérola de ataque - Queimação nível 3 x1
+vendido: Pérola de ataque - Queimação nível 3 x1
+vendido: Pérola de ataque - Fatiga nível 3 x1
+vendido: Pérola de ataque - Fatiga nível 3 x1
+vendido: Pérola de ataque - Fatiga nível 3 x1
+vendido: Pérola de ataque - Selo nível 3 x1
+vendido: Pérola de ataque - Selo nível 3 x1
+vendido: Pérola de ataque - Perfurante nível 3 x1
+vendido: Pérola de ataque - Perfurante nível 3 x1
+vendido: Pérola de ataque - Bomba atómica nível 3 x1
+vendido: Pérola de ataque - Bomba atómica nível 3 x1
+vendido: Pérola de ataque - Gelo nível 3 x1
+vendido: Pérola de ataque - Gelo nível 3 x1
+vendido: Pérola de ataque - Ferida nível 3 x1
+vendido: Pérola de ataque - Ferida nível 3 x1
+vendido: Pérola de ataque - Selo nível 3 x1
+vendido: Pérola de ataque - Queimação nível 3 x1
+vendido: Pérola de ataque - Bomba atómica nível 3 x1
+ficou na mochila: Baú de Cartão do Ovos Podres Burrinhos x256
+ficou na mochila: Baú de Cartão do Pintinho com Casca x367
+ficou na mochila: Baú de Cartão da Galinha Gorda x334
+ficou na mochila: Baú de Cartão do Galo de Pescoço Fino x265
+ficou na mochila: Ventos do Sudeste da Ásia x2
+ficou na mochila: pílula do espírito de luta x142
+ficou na mochila: Pedra de Suzaku nível 2 x96
+ficou na mochila: Pedra de Suzaku nível 4 x10
+ficou na mochila: Pedra de Tartaruga Negra nível 2 x94
+ficou na mochila: Pedra de Tartaruga Negra nível 4 x14
+ficou na mochila: Pedra de Dragão Verde nível 2 x100
+ficou na mochila: Pedra de Dragão Verde nível 4 x17
+ficou na mochila: Nv2 Porção de Prática x18
+ficou na mochila: Pedra de Tigre Branco nível 2 x94
+ficou na mochila: Brocos elementares x24
+ficou na mochila: Pedra de fortalecimento nível 4 x13
+ficou na mochila: Pedra de fortalecimento nível 3 x15
+ficou na mochila: Pedra de Tigre Branco nível 4 x19
+ficou na mochila: Pedra de fortalecimento nível 2 x34
+aviso: sem confirmação: mandar Baú de Cartão do Ovos Podres Burrinhos
+aviso: sem confirmação: mandar Baú de Cartão do Ovos Podres Burrinhos
+aviso: sem confirmação: mandar Baú de Cartão do Ovos Podres Burrinhos
+aviso: sem confirmação: mandar Baú de Cartão do Pintinho com Casca
+aviso: sem confirmação: mandar Baú de Cartão do Pintinho com Casca
+aviso: sem confirmação: mandar Baú de Cartão do Pintinho com Casca
+aviso: sem confirmação: mandar Baú de Cartão da Galinha Gorda
+aviso: sem confirmação: mandar Baú de Cartão da Galinha Gorda
+
+22:13:08
+fase=erro motivo=sem progresso por 5 min (sem confirmação: mandar Baú de Cartão da Galinha Gorda)
+vendidos=0 enviados=0
+ficou na mochila: Baú de Cartão do Ovos Podres Burrinhos x256
+ficou na mochila: Baú de Cartão do Galo de Pescoço Fino x265
+ficou na mochila: Baú de Cartão da Galinha Gorda x334
+ficou na mochila: Baú de Cartão do Pintinho com Casca x367
+ficou na mochila: Ventos do Sudeste da Ásia x2
+ficou na mochila: pílula do espírito de luta x142
+ficou na mochila: Pedra de Suzaku nível 2 x96
+ficou na mochila: Pedra de Suzaku nível 4 x10
+ficou na mochila: Pedra de Tartaruga Negra nível 2 x94
+ficou na mochila: Pedra de Tartaruga Negra nível 4 x14
+ficou na mochila: Pedra de Dragão Verde nível 2 x100
+ficou na mochila: Pedra de Dragão Verde nível 4 x17
+ficou na mochila: Nv2 Porção de Prática x18
+ficou na mochila: Pedra de Tigre Branco nível 2 x94
+ficou na mochila: Brocos elementares x24
+ficou na mochila: Pedra de fortalecimento nível 4 x13
+ficou na mochila: Pedra de fortalecimento nível 3 x15
+ficou na mochila: Pedra de Tigre Branco nível 4 x19
+ficou na mochila: Pedra de fortalecimento nível 2 x34
+aviso: sem confirmação: mandar Baú de Cartão do Ovos Podres Burrinhos
+aviso: sem confirmação: mandar Baú de Cartão do Ovos Podres Burrinhos
+aviso: sem confirmação: mandar Baú de Cartão do Ovos Podres Burrinhos
+aviso: sem confirmação: mandar Baú de Cartão do Pintinho com Casca
+aviso: sem confirmação: mandar Baú de Cartão do Pintinho com Casca
+aviso: sem confirmação: mandar Baú de Cartão do Pintinho com Casca
+aviso: sem confirmação: mandar Baú de Cartão da Galinha Gorda
+aviso: sem confirmação: mandar Baú de Cartão da Galinha Gorda
+aviso: sem confirmação: mandar Baú de Cartão do Ovos Podres Burrinhos
+aviso: sem confirmação: mandar Baú de Cartão do Ovos Podres Burrinhos
+aviso: sem confirmação: mandar Baú de Cartão do Ovos Podres Burrinhos
+aviso: sem confirmação: mandar Baú de Cartão do Galo de Pescoço Fino
+aviso: sem confirmação: mandar Baú de Cartão do Galo de Pescoço Fino
+aviso: sem confirmação: mandar Baú de Cartão do Galo de Pescoço Fino
+aviso: sem confirmação: mandar Baú de Cartão da Galinha Gorda
+aviso: sem confirmação: mandar Baú de Cartão da Galinha Gorda
+
+=== /data/correio-relatorios/2026-11-23/117364.txt
+22:07:25
+fase=erro motivo=sem progresso por 5 min (sem confirmação: mandar Baú de Cartão da Galinha Gorda)
+vendidos=19 enviados=0
+vendido: Pérola de ataque - Golpe consecutivo nível 3 x1
+vendido: Pérola de ataque - Queimação nível 3 x1
+vendido: Pérola de ataque - Queimação nível 3 x1
+vendido: Pérola de ataque - Queimação nível 3 x1
+vendido: Pérola de ataque - Fatiga nível 3 x1
+vendido: Pérola de ataque - Leopardo nível 3 x1
+vendido: Pérola de ataque - Perfurante nível 3 x1
+vendido: Pérola de ataque - Perfurante nível 3 x1
+vendido: Pérola de ataque - Bomba atómica nível 3 x1
+vendido: Pérola de ataque - Gelo nível 3 x1
+vendido: Pérola de ataque - Gelo nível 3 x1
+vendido: Pérola de ataque - Gelo nível 3 x1
+vendido: Pérola de ataque - Ferida nível 3 x1
+vendido: Pérola de ataque - Ferida nível 3 x1
+vendido: Pérola de ataque - Ferida nível 3 x1
+vendido: Pérola de ataque - Bomba atómica nível 3 x1
+vendido: Pérola de ataque - Golpe consecutivo nível 3 x1
+vendido: Pérola de ataque - Fatiga nível 3 x1
+vendido: Pérola de ataque - Gelo nível 3 x1
+ficou na mochila: Baú de Cartão do Ovos Podres Burrinhos x245
+ficou na mochila: Baú de Cartão do Pintinho com Casca x340
+ficou na mochila: Baú de Cartão da Galinha Gorda x249
+ficou na mochila: Baú de Cartão do Galo de Pescoço Fino x340
+ficou na mochila: pílula do espírito de luta x166
+ficou na mochila: Nv2 Porção de Prática x19
+ficou na mochila: Pedra de Suzaku nível 2 x105
+ficou na mochila: Brocos elementares x35
+ficou na mochila: Pedra de Suzaku nível 4 x12
+ficou na mochila: Pedra de fortalecimento nível 4 x16
+ficou na mochila: Pedra de Tartaruga Negra nível 2 x97
+ficou na mochila: Pedra de fortalecimento nível 3 x15
+ficou na mochila: Pedra de Tartaruga Negra nível 4 x11
+ficou na mochila: Pedra de fortalecimento nível 2 x34
+ficou na mochila: Pedra de Dragão Verde nível 2 x101
+ficou na mochila: Pedra de Tigre Branco nível 4 x15
+ficou na mochila: Pedra de Dragão Verde nível 4 x15
+ficou na mochila: Pedra de Tigre Branco nível 2 x89
+aviso: sem confirmação: vender Pérola de ataque - Queimação nível 3
+aviso: sem confirmação: mandar Baú de Cartão do Ovos Podres Burrinhos
+aviso: sem confirmação: mandar Baú de Cartão do Ovos Podres Burrinhos
+aviso: sem confirmação: mandar Baú de Cartão do Ovos Podres Burrinhos
+aviso: sem confirmação: mandar Baú de Cartão do Pintinho com Casca
+aviso: sem confirmação: mandar Baú de Cartão do Pintinho com Casca
+aviso: sem confirmação: mandar Baú de Cartão do Pintinho com Casca
+aviso: sem confirmação: mandar Baú de Cartão da Galinha Gorda
+aviso: sem confirmação: mandar Baú de Cartão da Galinha Gorda
+
+22:24:59
+fase=erro motivo=sem progresso por 5 min (sem confirmação: mandar Baú de Cartão da Galinha Gorda)
+vendidos=0 enviados=0
+ficou na mochila: Baú de Cartão do Ovos Podres Burrinhos x245
+ficou na mochila: Baú de Cartão do Galo de Pescoço Fino x340
+ficou na mochila: Baú de Cartão da Galinha Gorda x249
+ficou na mochila: Baú de Cartão do Pintinho com Casca x340
+ficou na mochila: pílula do espírito de luta x166
+ficou na mochila: Nv2 Porção de Prática x19
+ficou na mochila: Pedra de Suzaku nível 2 x105
+ficou na mochila: Brocos elementares x35
+ficou na mochila: Pedra de Suzaku nível 4 x12
+ficou na mochila: Pedra de fortalecimento nível 4 x16
+ficou na mochila: Pedra de Tartaruga Negra nível 2 x97
+ficou na mochila: Pedra de fortalecimento nível 3 x15
+ficou na mochila: Pedra de Tartaruga Negra nível 4 x11
+ficou na mochila: Pedra de fortalecimento nível 2 x34
+ficou na mochila: Pedra de Dragão Verde nível 2 x101
+ficou na mochila: Pedra de Tigre Branco nível 4 x15
+ficou na mochila: Pedra de Dragão Verde nível 4 x15
+ficou na mochila: Pedra de Tigre Branco nível 2 x89
+aviso: sem confirmação: vender Pérola de ataque - Queimação nível 3
+aviso: sem confirmação: mandar Baú de Cartão do Ovos Podres Burrinhos
+aviso: sem confirmação: mandar Baú de Cartão do Ovos Podres Burrinhos
+aviso: sem confirmação: mandar Baú de Cartão do Ovos Podres Burrinhos
+aviso: sem confirmação: mandar Baú de Cartão do Pintinho com Casca
+aviso: sem confirmação: mandar Baú de Cartão do Pintinho com Casca
+aviso: sem confirmação: mandar Baú de Cartão do Pintinho com Casca
+aviso: sem confirmação: mandar Baú de Cartão da Galinha Gorda
+aviso: sem confirmação: mandar Baú de Cartão da Galinha Gorda
+aviso: sem confirmação: mandar Baú de Cartão do Ovos Podres Burrinhos
+aviso: sem confirmação: mandar Baú de Cartão do Ovos Podres Burrinhos
+aviso: sem confirmação: mandar Baú de Cartão do Ovos Podres Burrinhos
+aviso: sem confirmação: mandar Baú de Cartão do Galo de Pescoço Fino
+aviso: sem confirmação: mandar Baú de Cartão do Galo de Pescoço Fino
+aviso: sem confirmação: mandar Baú de Cartão do Galo de Pescoço Fino
+aviso: sem confirmação: mandar Baú de Cartão da Galinha Gorda
+aviso: sem confirmação: mandar Baú de Cartão da Galinha Gorda
+
+=== /data/correio-relatorios/2026-11-23/14065.txt
+22:05:06
+fase=concluido
+vendidos=18 enviados=22
+vendido: Pérola de atributo - Armadura nível 3 x1
+vendido: Pérola de ataque - Golpe consecutivo nível 3 x1
+vendido: Pérola de ataque - Golpe consecutivo nível 3 x1
+vendido: Pérola de ataque - Golpe consecutivo nível 3 x1
+vendido: Pérola de ataque - Golpe consecutivo nível 3 x1
+vendido: Pérola de ataque - Queimação nível 3 x1
+vendido: Pérola de ataque - Queimação nível 3 x1
+vendido: Pérola de ataque - Fatiga nível 3 x1
+vendido: Pérola de ataque - Selo nível 3 x1
+vendido: Pérola de ataque - Perfurante nível 3 x1
+vendido: Pérola de ataque - Bomba atómica nível 3 x1
+vendido: Pérola de ataque - Bomba atómica nível 3 x1
+vendido: Pérola de ataque - Gelo nível 3 x1
+vendido: Pérola de ataque - Gelo nível 3 x1
+vendido: Pérola de ataque - Gelo nível 3 x1
+vendido: Pérola de ataque - Ferida nível 3 x1
+vendido: Pérola de ataque - Ferida nível 3 x1
+vendido: Pérola de ataque - Ferida nível 3 x1
+enviado: Baú de Cartão do Ovos Podres Burrinhos x256
+enviado: Baú de Cartão do Galo de Pescoço Fino x324
+enviado: Baú de Cartão da Galinha Gorda x186
+enviado: Baú de Cartão do Pintinho com Casca x227
+enviado: Galo Cavaleiro x1
+enviado: Cabelo de Jarro x1
+enviado: pílula do espírito de luta x154
+enviado: Nv2 Porção de Prática x16
+enviado: Brocos elementares x36
+enviado: Pedra de fortalecimento nível 4 x13
+enviado: Pedra de Suzaku nível 2 x109
+enviado: Pedra de fortalecimento nível 3 x16
+enviado: Pedra de fortalecimento nível 2 x30
+enviado: Pedra de Tigre Branco nível 4 x10
+enviado: Pedra de Tigre Branco nível 2 x97
+enviado: Pedra de Suzaku nível 4 x25
+enviado: Pedra de Dragão Verde nível 4 x25
+enviado: Pedra de Dragão Verde nível 2 x99
+enviado: Pedra de Tartaruga Negra nível 2 x91
+enviado: Pedra de Tartaruga Negra nível 4 x19
+enviado: Abóbora x35
+enviado: Pedra de fortalecimento nível 3 x1
+retirado do Caldeirão: Abóbora x35
+cartas do correio recebidas: 1
+recebido do correio: Pedra de fortalecimento nível 3 x1
+aviso: arrumar falhou: No confirmed bag update after organization; request was not repeated
+

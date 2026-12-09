@@ -1,0 +1,451 @@
+2026-11-22
+2026-11-23
+=== /data/correio-relatorios/2026-11-23/121552.txt
+22:08:55
+fase=erro motivo=sem progresso por 5 min (sem confirmação: mandar Soco do Capeta+1)
+vendidos=36 enviados=0
+vendido: Super Pérola de atributo - Sorte nível 2 x1
+vendido: Super Pérola de atributo - Sorte nível 2 x1
+vendido: Super Pérola de atributo - Sorte nível 2 x1
+vendido: Super Pérola de atributo - Sorte nível 2 x1
+vendido: Super Pérola de atributo - Agilidade nível 2 x1
+vendido: Super Pérola de atributo - Agilidade nível 2 x1
+vendido: Super Pérola de atributo - Agilidade nível 2 x1
+vendido: Super Pérola de atributo - Defesa nível 2 x1
+vendido: Super Pérola de atributo - Ataque nível 2 x1
+vendido: Super Pérola de atributo - Ataque nível 2 x1
+vendido: Super Pérola de atributo - Ataque nível 2 x1
+vendido: Super Pérola de atributo - Ataque nível 2 x1
+vendido: Super Pérola de atributo - Ataque nível 2 x1
+vendido: Super Pérola de ataque - Golpe consecutivo nível 2 x1
+vendido: Super Pérola de ataque - Golpe consecutivo nível 2 x1
+vendido: Super Pérola de ataque - Golpe consecutivo nível 2 x1
+vendido: Super Pérola de ataque - Queimação nível 2 x1
+vendido: Super Pérola de ataque - Queimação nível 2 x1
+vendido: Super Pérola de ataque - Queimação nível 2 x1
+vendido: Super Pérola de ataque - Queimação nível 2 x1
+vendido: Super Pérola de ataque - Fatiga nível 2 x1
+vendido: Super Pérola de ataque - Fatiga nível 2 x1
+vendido: Super Pérola de ataque - Fatiga nível 2 x1
+vendido: Super Pérola de ataque - Selo nível 2 x1
+vendido: Super Pérola de ataque - Selo nível 2 x1
+vendido: Super Pérola de ataque - Selo nível 2 x1
+vendido: Super Pérola de ataque - Bomba atómica nível 2 x1
+vendido: Super Pérola de ataque - Bomba atómica nível 2 x1
+vendido: Super Pérola de ataque - Ferida nível 2 x1
+vendido: Super Pérola de ataque - Ferida nível 2 x1
+vendido: Super Pérola de ataque - Ferida nível 2 x1
+vendido: Super Pérola de ataque - Ferida nível 2 x1
+vendido: Super Pérola de atributo - Ataque nível 2 x1
+vendido: Super Pérola de atributo - Sorte nível 2 x1
+vendido: Super Pérola de ataque - Golpe consecutivo nível 2 x1
+vendido: Super Pérola de ataque - Queimação nível 2 x1
+ficou na mochila: Soco do Capeta+1 x9
+ficou na mochila: Anel de Chamas+1 x10
+ficou na mochila: Baú de Cartão do Bugou Juíz x178
+ficou na mochila: Baú de Cartão do Bugou Esportista x129
+ficou na mochila: Baú de Cartão do Treinador Bugou x187
+ficou na mochila: Baú de Cartão do Bogu Espectador x107
+ficou na mochila: Baú de Cartão do Bugou Boxeador x125
+ficou na mochila: Bugou Místico x1
+ficou na mochila: Jardim dos Bugous x1
+ficou na mochila: Mascote Fofinho x1
+ficou na mochila: Majestade x1
+ficou na mochila: Memórias da Infância x1
+ficou na mochila: Nv2 Porção de Prática x31
+ficou na mochila: Pedra de Suzaku nível 3 x24
+ficou na mochila: Pedra de Tartaruga Negra nível 3 x21
+ficou na mochila: Pedra de Dragão Verde nível 3 x17
+ficou na mochila: Pedra de Tigre Branco nível 3 x21
+ficou na mochila: Pedra de fortalecimento nível 3 x36
+ficou na mochila: Poção de EXP nível 2 x2
+ficou na mochila: Pedra de fortalecimento nível 4 x9
+aviso: sem confirmação: mandar Soco do Capeta+1
+aviso: sem confirmação: mandar Soco do Capeta+1
+aviso: sem confirmação: mandar Soco do Capeta+1
+aviso: sem confirmação: mandar Soco do Capeta+1
+aviso: sem confirmação: mandar Soco do Capeta+1
+aviso: sem confirmação: mandar Soco do Capeta+1
+aviso: sem confirmação: mandar Soco do Capeta+1
+aviso: sem confirmação: mandar Soco do Capeta+1
+
+22:21:05
+fase=erro motivo=sem progresso por 5 min (sem confirmação: mandar Soco do Capeta+1)
+vendidos=0 enviados=0
+ficou na mochila: Soco do Capeta+1 x9
+ficou na mochila: Anel de Chamas+1 x10
+ficou na mochila: Baú de Cartão do Bugou Juíz x178
+ficou na mochila: Baú de Cartão do Bugou Boxeador x125
+ficou na mochila: Baú de Cartão do Bogu Espectador x107
+ficou na mochila: Baú de Cartão do Treinador Bugou x187
+ficou na mochila: Baú de Cartão do Bugou Esportista x129
+ficou na mochila: Bugou Místico x1
+ficou na mochila: Jardim dos Bugous x1
+ficou na mochila: Mascote Fofinho x1
+ficou na mochila: Majestade x1
+ficou na mochila: Memórias da Infância x1
+ficou na mochila: Nv2 Porção de Prática x31
+ficou na mochila: Pedra de Suzaku nível 3 x24
+ficou na mochila: Pedra de Tartaruga Negra nível 3 x21
+ficou na mochila: Pedra de Dragão Verde nível 3 x17
+ficou na mochila: Pedra de Tigre Branco nível 3 x21
+ficou na mochila: Pedra de fortalecimento nível 3 x36
+ficou na mochila: Poção de EXP nível 2 x2
+ficou na mochila: Pedra de fortalecimento nível 4 x9
+aviso: sem confirmação: mandar Soco do Capeta+1
+aviso: sem confirmação: mandar Soco do Capeta+1
+aviso: sem confirmação: mandar Soco do Capeta+1
+aviso: sem confirmação: mandar Soco do Capeta+1
+aviso: sem confirmação: mandar Soco do Capeta+1
+aviso: sem confirmação: mandar Soco do Capeta+1
+aviso: sem confirmação: mandar Soco do Capeta+1
+aviso: sem confirmação: mandar Soco do Capeta+1
+aviso: sem confirmação: mandar Soco do Capeta+1
+aviso: sem confirmação: mandar Soco do Capeta+1
+aviso: sem confirmação: mandar Soco do Capeta+1
+aviso: sem confirmação: mandar Soco do Capeta+1
+aviso: sem confirmação: mandar Soco do Capeta+1
+aviso: sem confirmação: mandar Soco do Capeta+1
+aviso: sem confirmação: mandar Soco do Capeta+1
+aviso: sem confirmação: mandar Soco do Capeta+1
+
+=== /data/correio-relatorios/2026-11-23/121558.txt
+22:09:14
+fase=erro motivo=sem progresso por 5 min (sem confirmação: mandar Soco do Capeta+1)
+vendidos=39 enviados=0
+vendido: Super Pérola de atributo - Sorte nível 2 x1
+vendido: Super Pérola de atributo - Sorte nível 2 x1
+vendido: Super Pérola de atributo - Sorte nível 2 x1
+vendido: Super Pérola de atributo - Agilidade nível 2 x1
+vendido: Super Pérola de atributo - Agilidade nível 2 x1
+vendido: Super Pérola de atributo - Agilidade nível 2 x1
+vendido: Super Pérola de atributo - Agilidade nível 2 x1
+vendido: Super Pérola de atributo - Agilidade nível 2 x1
+vendido: Super Pérola de atributo - Agilidade nível 2 x1
+vendido: Super Pérola de atributo - Ataque nível 2 x1
+vendido: Super Pérola de atributo - Ataque nível 2 x1
+vendido: Super Pérola de atributo - Ataque nível 2 x1
+vendido: Super Pérola de atributo - Ataque nível 2 x1
+vendido: Super Pérola de atributo - Ataque nível 2 x1
+vendido: Super Pérola de atributo - Ataque nível 2 x1
+vendido: Super Pérola de Defesa - Recuperação nível 2 x1
+vendido: Super Pérola de ataque - Golpe consecutivo nível 2 x1
+vendido: Super Pérola de ataque - Golpe consecutivo nível 2 x1
+vendido: Super Pérola de ataque - Golpe consecutivo nível 2 x1
+vendido: Super Pérola de ataque - Golpe consecutivo nível 2 x1
+vendido: Super Pérola de ataque - Golpe consecutivo nível 2 x1
+vendido: Super Pérola de ataque - Queimação nível 2 x1
+vendido: Super Pérola de ataque - Fatiga nível 2 x1
+vendido: Super Pérola de ataque - Fatiga nível 2 x1
+vendido: Super Pérola de ataque - Fatiga nível 2 x1
+vendido: Super Pérola de ataque - Fatiga nível 2 x1
+vendido: Super Pérola de ataque - Fatiga nível 2 x1
+vendido: Super Pérola de ataque - Selo nível 2 x1
+vendido: Super Pérola de ataque - Bomba atómica nível 2 x1
+vendido: Super Pérola de ataque - Bomba atómica nível 2 x1
+vendido: Super Pérola de ataque - Ferida nível 2 x1
+vendido: Super Pérola de ataque - Ferida nível 2 x1
+vendido: Super Pérola de ataque - Ferida nível 2 x1
+vendido: Super Pérola de ataque - Bomba atómica nível 2 x1
+vendido: Super Pérola de atributo - Agilidade nível 2 x1
+vendido: Super Pérola de atributo - Agilidade nível 2 x1
+vendido: Super Pérola de ataque - Fatiga nível 2 x1
+vendido: Super Pérola de atributo - Sorte nível 2 x1
+vendido: Super Pérola de atributo - Ataque nível 2 x1
+ficou na mochila: Escudo de Bugou x2
+ficou na mochila: Soco do Capeta+1 x9
+ficou na mochila: Anel de Chamas+1 x6
+ficou na mochila: Baú de Cartão do Bugou Juíz x145
+ficou na mochila: Baú de Cartão do Bugou Esportista x183
+ficou na mochila: Baú de Cartão do Treinador Bugou x107
+ficou na mochila: Baú de Cartão do Bogu Espectador x143
+ficou na mochila: Baú de Cartão do Bugou Boxeador x179
+ficou na mochila: Linda Plebéia x4
+ficou na mochila: Jardim dos Bugous x1
+ficou na mochila: Leitão Rosa x1
+ficou na mochila: Príncipe Nobre x1
+ficou na mochila: Pérola de atributo - Dano nível 2 x2
+ficou na mochila: Nv2 Porção de Prática x33
+ficou na mochila: Pedra de Suzaku nível 3 x18
+ficou na mochila: Pedra de Tartaruga Negra nível 3 x19
+ficou na mochila: Pedra de Dragão Verde nível 3 x15
+ficou na mochila: Pedra de Tigre Branco nível 3 x10
+ficou na mochila: Pedra de fortalecimento nível 3 x44
+ficou na mochila: Pedra de fortalecimento nível 4 x10
+aviso: sem confirmação: mandar Escudo de Bugou
+aviso: sem confirmação: mandar Escudo de Bugou
+aviso: sem confirmação: mandar Escudo de Bugou
+aviso: sem confirmação: mandar Escudo de Bugou
+aviso: sem confirmação: mandar Escudo de Bugou
+aviso: sem confirmação: mandar Escudo de Bugou
+aviso: sem confirmação: mandar Soco do Capeta+1
+aviso: sem confirmação: mandar Soco do Capeta+1
+
+22:32:42
+fase=erro motivo=sem progresso por 5 min (sem confirmação: mandar Soco do Capeta+1)
+vendidos=0 enviados=0
+ficou na mochila: Escudo de Bugou x2
+ficou na mochila: Soco do Capeta+1 x9
+ficou na mochila: Anel de Chamas+1 x6
+ficou na mochila: Baú de Cartão do Bugou Juíz x145
+ficou na mochila: Baú de Cartão do Bugou Boxeador x179
+ficou na mochila: Baú de Cartão do Bogu Espectador x143
+ficou na mochila: Baú de Cartão do Treinador Bugou x107
+ficou na mochila: Baú de Cartão do Bugou Esportista x183
+ficou na mochila: Linda Plebéia x4
+ficou na mochila: Jardim dos Bugous x1
+ficou na mochila: Leitão Rosa x1
+ficou na mochila: Príncipe Nobre x1
+ficou na mochila: Pérola de atributo - Dano nível 2 x2
+ficou na mochila: Nv2 Porção de Prática x33
+ficou na mochila: Pedra de fortalecimento nível 4 x10
+ficou na mochila: Pedra de fortalecimento nível 3 x44
+ficou na mochila: Pedra de Tigre Branco nível 3 x10
+ficou na mochila: Pedra de Dragão Verde nível 3 x15
+ficou na mochila: Pedra de Tartaruga Negra nível 3 x19
+ficou na mochila: Pedra de Suzaku nível 3 x18
+aviso: sem confirmação: mandar Escudo de Bugou
+aviso: sem confirmação: mandar Escudo de Bugou
+aviso: sem confirmação: mandar Escudo de Bugou
+aviso: sem confirmação: mandar Escudo de Bugou
+aviso: sem confirmação: mandar Escudo de Bugou
+aviso: sem confirmação: mandar Escudo de Bugou
+aviso: sem confirmação: mandar Soco do Capeta+1
+aviso: sem confirmação: mandar Soco do Capeta+1
+aviso: sem confirmação: mandar Escudo de Bugou
+aviso: sem confirmação: mandar Escudo de Bugou
+aviso: sem confirmação: mandar Escudo de Bugou
+aviso: sem confirmação: mandar Escudo de Bugou
+aviso: sem confirmação: mandar Escudo de Bugou
+aviso: sem confirmação: mandar Escudo de Bugou
+aviso: sem confirmação: mandar Soco do Capeta+1
+aviso: sem confirmação: mandar Soco do Capeta+1
+
+=== /data/correio-relatorios/2026-11-23/121562.txt
+22:08:55
+fase=erro motivo=sem progresso por 5 min (sem confirmação: mandar Soco do Capeta+1)
+vendidos=32 enviados=0
+vendido: Super Pérola de atributo - Armadura nível 2 x1
+vendido: Super Pérola de atributo - Sorte nível 2 x1
+vendido: Super Pérola de atributo - Sorte nível 2 x1
+vendido: Super Pérola de atributo - Sorte nível 2 x1
+vendido: Super Pérola de atributo - Sorte nível 2 x1
+vendido: Super Pérola de atributo - Agilidade nível 2 x1
+vendido: Super Pérola de atributo - Agilidade nível 2 x1
+vendido: Super Pérola de atributo - Agilidade nível 2 x1
+vendido: Super Pérola de atributo - Defesa nível 2 x1
+vendido: Super Pérola de atributo - Defesa nível 2 x1
+vendido: Super Pérola de atributo - Defesa nível 2 x1
+vendido: Super Pérola de atributo - Ataque nível 2 x1
+vendido: Pérola de atributo - Armadura nível 2 x1
+vendido: Super Pérola de Defesa - Recuperação nível 2 x1
+vendido: Super Pérola de ataque - Golpe consecutivo nível 2 x1
+vendido: Super Pérola de ataque - Golpe consecutivo nível 2 x1
+vendido: Super Pérola de ataque - Golpe consecutivo nível 2 x1
+vendido: Super Pérola de ataque - Queimação nível 2 x1
+vendido: Super Pérola de ataque - Queimação nível 2 x1
+vendido: Super Pérola de ataque - Queimação nível 2 x1
+vendido: Super Pérola de ataque - Fatiga nível 2 x1
+vendido: Super Pérola de ataque - Fatiga nível 2 x1
+vendido: Super Pérola de ataque - Selo nível 2 x1
+vendido: Super Pérola de ataque - Selo nível 2 x1
+vendido: Super Pérola de ataque - Bomba atómica nível 2 x1
+vendido: Super Pérola de ataque - Ferida nível 2 x1
+vendido: Super Pérola de ataque - Ferida nível 2 x1
+vendido: Super Pérola de ataque - Queimação nível 2 x1
+vendido: Super Pérola de ataque - Golpe consecutivo nível 2 x1
+vendido: Super Pérola de atributo - Ataque nível 2 x1
+vendido: Super Pérola de ataque - Golpe consecutivo nível 2 x1
+vendido: Super Pérola de ataque - Queimação nível 2 x1
+ficou na mochila: Escudo de Bugou x2
+ficou na mochila: Soco do Capeta+1 x10
+ficou na mochila: Anel de Chamas+1 x9
+ficou na mochila: Baú de Cartão do Bugou Juíz x149
+ficou na mochila: Baú de Cartão do Bugou Esportista x144
+ficou na mochila: Baú de Cartão do Treinador Bugou x136
+ficou na mochila: Baú de Cartão do Bogu Espectador x180
+ficou na mochila: Baú de Cartão do Bugou Boxeador x117
+ficou na mochila: Majestade x2
+ficou na mochila: Mascote Fofinho x1
+ficou na mochila: Linda Plebéia x2
+ficou na mochila: Leitão Rosa x2
+ficou na mochila: Bugou das Profundezas do Mar x1
+ficou na mochila: Pérola de atributo - Dano nível 2 x2
+ficou na mochila: Nv2 Porção de Prática x28
+ficou na mochila: Pedra de Suzaku nível 3 x14
+ficou na mochila: Pedra de Tartaruga Negra nível 3 x22
+ficou na mochila: Pedra de Dragão Verde nível 3 x19
+ficou na mochila: Pedra de Tigre Branco nível 3 x15
+ficou na mochila: Pedra de fortalecimento nível 3 x62
+ficou na mochila: Pedra de fortalecimento nível 4 x13
+ficou na mochila: Poção de EXP nível 2 x3
+aviso: sem confirmação: vender Super Pérola de atributo - Sorte nível 2
+aviso: sem confirmação: mandar Escudo de Bugou
+aviso: sem confirmação: mandar Escudo de Bugou
+aviso: sem confirmação: mandar Escudo de Bugou
+aviso: sem confirmação: mandar Escudo de Bugou
+aviso: sem confirmação: mandar Escudo de Bugou
+aviso: sem confirmação: mandar Escudo de Bugou
+aviso: sem confirmação: mandar Soco do Capeta+1
+aviso: sem confirmação: mandar Soco do Capeta+1
+
+22:26:55
+fase=erro motivo=sem progresso por 5 min (sem confirmação: mandar Soco do Capeta+1)
+vendidos=0 enviados=0
+ficou na mochila: Escudo de Bugou x2
+ficou na mochila: Soco do Capeta+1 x10
+ficou na mochila: Anel de Chamas+1 x9
+ficou na mochila: Baú de Cartão do Bugou Juíz x149
+ficou na mochila: Baú de Cartão do Bugou Boxeador x117
+ficou na mochila: Baú de Cartão do Bogu Espectador x180
+ficou na mochila: Baú de Cartão do Treinador Bugou x136
+ficou na mochila: Baú de Cartão do Bugou Esportista x144
+ficou na mochila: Majestade x2
+ficou na mochila: Mascote Fofinho x1
+ficou na mochila: Linda Plebéia x2
+ficou na mochila: Leitão Rosa x2
+ficou na mochila: Bugou das Profundezas do Mar x1
+ficou na mochila: Pérola de atributo - Dano nível 2 x2
+ficou na mochila: Nv2 Porção de Prática x28
+ficou na mochila: Poção de EXP nível 2 x3
+ficou na mochila: Pedra de fortalecimento nível 4 x13
+ficou na mochila: Pedra de fortalecimento nível 3 x62
+ficou na mochila: Pedra de Tigre Branco nível 3 x15
+ficou na mochila: Pedra de Dragão Verde nível 3 x19
+ficou na mochila: Pedra de Tartaruga Negra nível 3 x22
+ficou na mochila: Pedra de Suzaku nível 3 x14
+aviso: sem confirmação: vender Super Pérola de atributo - Sorte nível 2
+aviso: sem confirmação: mandar Escudo de Bugou
+aviso: sem confirmação: mandar Escudo de Bugou
+aviso: sem confirmação: mandar Escudo de Bugou
+aviso: sem confirmação: mandar Escudo de Bugou
+aviso: sem confirmação: mandar Escudo de Bugou
+aviso: sem confirmação: mandar Escudo de Bugou
+aviso: sem confirmação: mandar Soco do Capeta+1
+aviso: sem confirmação: mandar Soco do Capeta+1
+aviso: sem confirmação: mandar Escudo de Bugou
+aviso: sem confirmação: mandar Escudo de Bugou
+aviso: sem confirmação: mandar Escudo de Bugou
+aviso: sem confirmação: mandar Escudo de Bugou
+aviso: sem confirmação: mandar Escudo de Bugou
+aviso: sem confirmação: mandar Escudo de Bugou
+aviso: sem confirmação: mandar Soco do Capeta+1
+aviso: sem confirmação: mandar Soco do Capeta+1
+
+=== /data/correio-relatorios/2026-11-23/38878.txt
+22:08:50
+fase=erro motivo=sem progresso por 5 min (sem confirmação: mandar Dom de anjo)
+vendidos=36 enviados=0
+vendido: Super Pérola de atributo - Armadura nível 2 x1
+vendido: Super Pérola de atributo - Sorte nível 2 x1
+vendido: Super Pérola de atributo - Sorte nível 2 x1
+vendido: Super Pérola de atributo - Sorte nível 2 x1
+vendido: Super Pérola de atributo - Sorte nível 2 x1
+vendido: Super Pérola de atributo - Agilidade nível 2 x1
+vendido: Super Pérola de atributo - Agilidade nível 2 x1
+vendido: Super Pérola de atributo - Defesa nível 2 x1
+vendido: Super Pérola de atributo - Defesa nível 2 x1
+vendido: Super Pérola de atributo - Defesa nível 2 x1
+vendido: Super Pérola de atributo - Ataque nível 2 x1
+vendido: Super Pérola de atributo - Ataque nível 2 x1
+vendido: Super Pérola de atributo - Ataque nível 2 x1
+vendido: Pérola de atributo - Armadura nível 2 x1
+vendido: Pérola de atributo - Armadura nível 2 x1
+vendido: Super Pérola de ataque - Golpe consecutivo nível 2 x1
+vendido: Super Pérola de ataque - Golpe consecutivo nível 2 x1
+vendido: Super Pérola de ataque - Queimação nível 2 x1
+vendido: Super Pérola de ataque - Fatiga nível 2 x1
+vendido: Super Pérola de ataque - Fatiga nível 2 x1
+vendido: Super Pérola de ataque - Fatiga nível 2 x1
+vendido: Super Pérola de ataque - Fatiga nível 2 x1
+vendido: Super Pérola de ataque - Fatiga nível 2 x1
+vendido: Super Pérola de ataque - Fatiga nível 2 x1
+vendido: Super Pérola de ataque - Selo nível 2 x1
+vendido: Super Pérola de ataque - Selo nível 2 x1
+vendido: Super Pérola de ataque - Bomba atómica nível 2 x1
+vendido: Super Pérola de ataque - Bomba atómica nível 2 x1
+vendido: Super Pérola de ataque - Ferida nível 2 x1
+vendido: Super Pérola de atributo - Agilidade nível 2 x1
+vendido: Pérola de ataque - Ferida nível 1 x1
+vendido: Super Pérola de atributo - Defesa nível 2 x1
+vendido: Super Pérola de atributo - Defesa nível 2 x1
+vendido: Super Pérola de atributo - Sorte nível 2 x1
+vendido: Super Pérola de atributo - Defesa nível 2 x1
+vendido: Super Pérola de ataque - Fatiga nível 2 x1
+ficou na mochila: Escudo de Bugou x1
+ficou na mochila: Dom de anjo x2
+ficou na mochila: Soco do Capeta+1 x12
+ficou na mochila: Anel de Chamas+1 x8
+ficou na mochila: Baú de Cartão do Bugou Juíz x116
+ficou na mochila: Baú de Cartão do Bugou Esportista x143
+ficou na mochila: Baú de Cartão do Treinador Bugou x166
+ficou na mochila: Baú de Cartão do Bogu Espectador x151
+ficou na mochila: Baú de Cartão do Bugou Boxeador x139
+ficou na mochila: Príncipe Nobre x1
+ficou na mochila: Leitão Rosa x1
+ficou na mochila: Bugou Azul-Água x1
+ficou na mochila: Memórias da Infância x1
+ficou na mochila: Linda Plebéia x1
+ficou na mochila: Pérola de atributo - Dano nível 2 x3
+ficou na mochila: Nv2 Porção de Prática x17
+ficou na mochila: Pedra de Suzaku nível 3 x29
+ficou na mochila: Pedra de Tartaruga Negra nível 1 x2
+ficou na mochila: Pedra de Tartaruga Negra nível 3 x26
+ficou na mochila: Pedra de Dragão Verde nível 3 x23
+ficou na mochila: Pedra de Tigre Branco nível 3 x21
+ficou na mochila: Pedra de fortalecimento nível 4 x4
+ficou na mochila: Pedra de fortalecimento nível 1 x1
+ficou na mochila: Pedra de fortalecimento nível 3 x56
+aviso: sem confirmação: mandar Escudo de Bugou
+aviso: sem confirmação: mandar Escudo de Bugou
+aviso: sem confirmação: mandar Escudo de Bugou
+aviso: sem confirmação: mandar Dom de anjo
+aviso: sem confirmação: mandar Dom de anjo
+aviso: sem confirmação: mandar Dom de anjo
+aviso: sem confirmação: mandar Dom de anjo
+aviso: sem confirmação: mandar Dom de anjo
+
+22:15:07
+fase=erro motivo=sem progresso por 5 min (sem confirmação: mandar Dom de anjo)
+vendidos=0 enviados=0
+ficou na mochila: Escudo de Bugou x1
+ficou na mochila: Dom de anjo x2
+ficou na mochila: Soco do Capeta+1 x12
+ficou na mochila: Anel de Chamas+1 x8
+ficou na mochila: Baú de Cartão do Bugou Juíz x116
+ficou na mochila: Baú de Cartão do Bugou Boxeador x139
+ficou na mochila: Baú de Cartão do Bogu Espectador x151
+ficou na mochila: Baú de Cartão do Treinador Bugou x166
+ficou na mochila: Baú de Cartão do Bugou Esportista x143
+ficou na mochila: Príncipe Nobre x1
+ficou na mochila: Leitão Rosa x1
+ficou na mochila: Bugou Azul-Água x1
+ficou na mochila: Memórias da Infância x1
+ficou na mochila: Linda Plebéia x1
+ficou na mochila: Pérola de atributo - Dano nível 2 x3
+ficou na mochila: Nv2 Porção de Prática x17
+ficou na mochila: Pedra de fortalecimento nível 4 x4
+ficou na mochila: Pedra de fortalecimento nível 3 x56
+ficou na mochila: Pedra de fortalecimento nível 1 x1
+ficou na mochila: Pedra de Tigre Branco nível 3 x21
+ficou na mochila: Pedra de Dragão Verde nível 3 x23
+ficou na mochila: Pedra de Tartaruga Negra nível 3 x26
+ficou na mochila: Pedra de Tartaruga Negra nível 1 x2
+ficou na mochila: Pedra de Suzaku nível 3 x29
+aviso: sem confirmação: mandar Escudo de Bugou
+aviso: sem confirmação: mandar Escudo de Bugou
+aviso: sem confirmação: mandar Escudo de Bugou
+aviso: sem confirmação: mandar Dom de anjo
+aviso: sem confirmação: mandar Dom de anjo
+aviso: sem confirmação: mandar Dom de anjo
+aviso: sem confirmação: mandar Dom de anjo
+aviso: sem confirmação: mandar Dom de anjo
+aviso: sem confirmação: mandar Escudo de Bugou
+aviso: sem confirmação: mandar Escudo de Bugou
+aviso: sem confirmação: mandar Escudo de Bugou
+aviso: sem confirmação: mandar Dom de anjo
+aviso: sem confirmação: mandar Dom de anjo
+aviso: sem confirmação: mandar Dom de anjo
+aviso: sem confirmação: mandar Dom de anjo
+aviso: sem confirmação: mandar Dom de anjo
+
