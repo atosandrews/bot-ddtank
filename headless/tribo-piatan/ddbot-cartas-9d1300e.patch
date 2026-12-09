@@ -1,0 +1,1131 @@
+diff -ruN --strip-trailing-cr -x lua base-lf/api/mail/local.go codigo/api/mail/local.go
+--- base-lf/api/mail/local.go	1969-12-31 21:00:00.000000000 -0300
++++ codigo/api/mail/local.go	2026-12-08 23:04:27.294726100 -0300
+@@ -0,0 +1,294 @@
++package mail
++
++import (
++	"bufio"
++	"bytes"
++	"context"
++	"encoding/json"
++	"errors"
++	"io"
++	"net"
++	"os"
++	"path/filepath"
++	"runtime"
++	"strconv"
++	"sync"
++	"syscall"
++	"time"
++)
++
++const (
++	maxResultBytes = 4 << 20
++	localTimeout   = 10 * time.Second
++)
++
++func localDirectory() string { return filepath.Join(os.TempDir(), "ddbot-mail") }
++
++func socketPath(directory string, id int32) string {
++	return filepath.Join(directory, strconv.FormatInt(int64(id), 10)+".sock")
++}
++
++// LocalClient neither owns an HTTP transport nor receives credentials.
++type LocalClient struct{}
++
++func (LocalClient) List(ctx context.Context, id int32) Result {
++	return listLocal(ctx, localDirectory(), id)
++}
++
++func listLocal(ctx context.Context, directory string, id int32) Result {
++	if id <= 0 {
++		return Empty("invalid_character")
++	}
++	ctx, cancel := context.WithTimeout(ctx, localTimeout)
++	defer cancel()
++	connection, err := (&net.Dialer{}).DialContext(ctx, "unix", socketPath(directory, id))
++	if err != nil {
++		return localFailure(ctx, "mail_unavailable")
++	}
++	defer connection.Close()
++	stop := context.AfterFunc(ctx, func() { _ = connection.Close() })
++	defer stop()
++	deadline, _ := ctx.Deadline()
++	if connection.SetDeadline(deadline) != nil {
++		return Empty("mail_unavailable")
++	}
++	if _, err := io.WriteString(connection, "{}\n"); err != nil {
++		return localFailure(ctx, "mail_unavailable")
++	}
++	data, err := io.ReadAll(io.LimitReader(connection, maxResultBytes+1))
++	if err != nil {
++		return localFailure(ctx, "mail_unavailable")
++	}
++	if len(data) > maxResultBytes {
++		return Empty("mail_result_too_large")
++	}
++	var result Result
++	decoder := json.NewDecoder(bytes.NewReader(data))
++	decoder.DisallowUnknownFields()
++	if decoder.Decode(&result) != nil || decoder.Decode(new(any)) != io.EOF || result.Letters == nil {
++		return Empty("mail_invalid_response")
++	}
++	return normalized(result)
++}
++
++func localFailure(ctx context.Context, otherwise string) Result {
++	if errors.Is(ctx.Err(), context.DeadlineExceeded) {
++		return Empty("mail_timeout")
++	}
++	if ctx.Err() != nil {
++		return Empty("mail_canceled")
++	}
++	return Empty(otherwise)
++}
++
++type localListener struct {
++	listener *net.UnixListener
++	path     string
++	identity os.FileInfo
++	id       int32
++}
++
++// LocalServer exposes only configured characters through private Unix sockets.
++// Each socket fixes its character: the request has no ID or URL field.
++type LocalServer struct {
++	handler   Lister
++	ids       []int32
++	directory string
++	mu        sync.Mutex
++	started   bool
++	closed    bool
++	cancel    context.CancelFunc
++	listeners []localListener
++	wait      sync.WaitGroup
++	slots     chan struct{}
++}
++
++func NewLocalServer(handler Lister, ids []int32) (*LocalServer, error) {
++	return newLocalServer(handler, ids, localDirectory())
++}
++
++func newLocalServer(handler Lister, ids []int32, directory string) (*LocalServer, error) {
++	if handler == nil || len(ids) == 0 || len(ids) > 16 {
++		return nil, errors.New("invalid local mailbox configuration")
++	}
++	seen := make(map[int32]bool, len(ids))
++	for _, id := range ids {
++		if id <= 0 || seen[id] {
++			return nil, errors.New("invalid local mailbox configuration")
++		}
++		seen[id] = true
++	}
++	return &LocalServer{handler: handler, ids: append([]int32(nil), ids...), directory: directory, slots: make(chan struct{}, 16)}, nil
++}
++
++func (s *LocalServer) Start(ctx context.Context) error {
++	s.mu.Lock()
++	defer s.mu.Unlock()
++	if s.started || s.closed || ctx.Err() != nil {
++		return errors.New("local mailbox is unavailable")
++	}
++	if runtime.GOOS == "windows" {
++		return errors.New("private local mailbox requires Unix")
++	}
++	if err := ensurePrivateDirectory(s.directory); err != nil {
++		return err
++	}
++	for _, id := range s.ids {
++		entry, err := openLocalListener(s.directory, id)
++		if err != nil {
++			closeListeners(s.listeners)
++			s.listeners = nil
++			return err
++		}
++		s.listeners = append(s.listeners, entry)
++	}
++	ctx, s.cancel = context.WithCancel(ctx)
++	s.started = true
++	for _, entry := range s.listeners {
++		s.wait.Add(1)
++		go s.serve(ctx, entry)
++	}
++	context.AfterFunc(ctx, s.closeResources)
++	return nil
++}
++
++func ensurePrivateDirectory(directory string) error {
++	if err := os.Mkdir(directory, 0700); err != nil && !errors.Is(err, os.ErrExist) {
++		return errors.New("cannot create private local mailbox directory")
++	}
++	info, err := os.Lstat(directory)
++	if err != nil || !info.IsDir() || info.Mode()&os.ModeSymlink != 0 || info.Mode().Perm()&0077 != 0 {
++		return errors.New("local mailbox directory must be private")
++	}
++	return nil
++}
++
++func openLocalListener(directory string, id int32) (localListener, error) {
++	path := socketPath(directory, id)
++	if info, err := os.Lstat(path); err == nil {
++		if info.Mode()&os.ModeSocket == 0 {
++			return localListener{}, errors.New("local mailbox path is occupied")
++		}
++		connection, dialErr := net.DialTimeout("unix", path, 150*time.Millisecond)
++		if dialErr == nil {
++			_ = connection.Close()
++			return localListener{}, errors.New("local mailbox is already active")
++		}
++		// A timeout or permission error does not prove a socket is stale.
++		if !errors.Is(dialErr, syscall.ECONNREFUSED) {
++			return localListener{}, errors.New("local mailbox path is unavailable")
++		}
++		current, statErr := os.Lstat(path)
++		if statErr != nil || !os.SameFile(info, current) || os.Remove(path) != nil {
++			return localListener{}, errors.New("cannot clear stale local mailbox")
++		}
++	} else if !errors.Is(err, os.ErrNotExist) {
++		return localListener{}, errors.New("local mailbox path is unavailable")
++	}
++	listener, err := net.ListenUnix("unix", &net.UnixAddr{Name: path, Net: "unix"})
++	if err != nil {
++		return localListener{}, errors.New("cannot listen on local mailbox")
++	}
++	listener.SetUnlinkOnClose(false)
++	if err := os.Chmod(path, 0600); err != nil {
++		_ = listener.Close()
++		return localListener{}, errors.New("cannot protect local mailbox")
++	}
++	info, err := os.Lstat(path)
++	if err != nil {
++		_ = listener.Close()
++		return localListener{}, errors.New("cannot inspect local mailbox")
++	}
++	return localListener{listener: listener, path: path, identity: info, id: id}, nil
++}
++
++func (s *LocalServer) serve(ctx context.Context, entry localListener) {
++	defer s.wait.Done()
++	for {
++		connection, err := entry.listener.AcceptUnix()
++		if err != nil {
++			return
++		}
++		select {
++		case s.slots <- struct{}{}:
++			s.wait.Add(1)
++			go func() {
++				defer s.wait.Done()
++				defer func() { <-s.slots }()
++				s.handle(ctx, connection, entry.id)
++			}()
++		default:
++			_ = connection.Close()
++		}
++	}
++}
++
++func (s *LocalServer) handle(ctx context.Context, connection net.Conn, id int32) {
++	defer connection.Close()
++	ctx, cancel := context.WithTimeout(ctx, localTimeout)
++	defer cancel()
++	stop := context.AfterFunc(ctx, func() { _ = connection.Close() })
++	defer stop()
++	deadline, _ := ctx.Deadline()
++	if connection.SetDeadline(deadline) != nil {
++		return
++	}
++	data, err := bufio.NewReader(io.LimitReader(connection, 257)).ReadBytes('\n')
++	if err != nil || len(data) > 256 {
++		return
++	}
++	var request struct{}
++	decoder := json.NewDecoder(bytes.NewReader(data))
++	decoder.DisallowUnknownFields()
++	if decoder.Decode(&request) != nil || decoder.Decode(new(any)) != io.EOF || bytes.Equal(bytes.TrimSpace(data), []byte("null")) {
++		return
++	}
++	result := normalized(invokeList(ctx, s.handler, id))
++	encoded, err := json.Marshal(result)
++	if err != nil || len(encoded) > maxResultBytes {
++		encoded, _ = json.Marshal(Empty("mail_result_too_large"))
++	}
++	_, _ = connection.Write(encoded)
++}
++
++// A faulty optional reader must not terminate the process that owns login and
++// the farm. Never include a recovered panic value: it could contain credentials.
++func invokeList(ctx context.Context, handler Lister, id int32) (result Result) {
++	result = Empty("mail_reader_failed")
++	defer func() {
++		if recover() != nil {
++			result = Empty("mail_reader_failed")
++		}
++	}()
++	return handler.List(ctx, id)
++}
++
++func closeListeners(listeners []localListener) {
++	for _, entry := range listeners {
++		_ = entry.listener.Close()
++		if info, err := os.Lstat(entry.path); err == nil && os.SameFile(entry.identity, info) {
++			_ = os.Remove(entry.path)
++		}
++	}
++}
++
++func (s *LocalServer) closeResources() {
++	s.mu.Lock()
++	defer s.mu.Unlock()
++	if !s.closed {
++		s.closed = true
++		closeListeners(s.listeners)
++	}
++}
++
++func (s *LocalServer) Close() error {
++	s.mu.Lock()
++	cancel := s.cancel
++	s.mu.Unlock()
++	if cancel != nil {
++		cancel()
++	}
++	s.closeResources()
++	s.wait.Wait()
++	return nil
++}
+diff -ruN --strip-trailing-cr -x lua base-lf/api/mail/local_test.go codigo/api/mail/local_test.go
+--- base-lf/api/mail/local_test.go	1969-12-31 21:00:00.000000000 -0300
++++ codigo/api/mail/local_test.go	2026-12-08 23:04:27.327819300 -0300
+@@ -0,0 +1,309 @@
++package mail
++
++import (
++	"context"
++	"encoding/json"
++	"io"
++	"net"
++	"os"
++	"path/filepath"
++	"reflect"
++	"runtime"
++	"strings"
++	"sync/atomic"
++	"testing"
++	"time"
++)
++
++type listFunc func(context.Context, int32) Result
++
++func (f listFunc) List(ctx context.Context, id int32) Result { return f(ctx, id) }
++
++func unixDirectory(t *testing.T) string {
++	t.Helper()
++	if runtime.GOOS == "windows" {
++		t.Skip("private Unix IPC is used on the Linux headless runtime")
++	}
++	directory, err := os.MkdirTemp("", "ml-")
++	if err != nil {
++		t.Fatal(err)
++	}
++	t.Cleanup(func() { _ = os.RemoveAll(directory) })
++	return directory
++}
++
++func testServer(t *testing.T, directory string, ids []int32, handler Lister) *LocalServer {
++	t.Helper()
++	server, err := newLocalServer(handler, ids, directory)
++	if err != nil {
++		t.Fatal(err)
++	}
++	if err := server.Start(context.Background()); err != nil {
++		t.Fatal(err)
++	}
++	t.Cleanup(func() { _ = server.Close() })
++	return server
++}
++
++func TestLocalCharactersHaveSeparatePrivateSockets(t *testing.T) {
++	directory := unixDirectory(t)
++	server := testServer(t, directory, []int32{123, 456}, listFunc(func(_ context.Context, id int32) Result {
++		return Result{Letters: []Mail{{ID: id, Title: "Mochila cheia", Sender: "Sistema", Type: 1,
++			Date: "2026-11-20 01:02:03", Attachments: []Attachment{{TemplateID: 1101, Count: 9, Limited: true}}}}}
++	}))
++	for _, id := range []int32{123, 456} {
++		info, err := os.Stat(socketPath(directory, id))
++		if err != nil || info.Mode().Perm() != 0600 {
++			t.Fatalf("socket permissions: %v %v", info, err)
++		}
++		result := listLocal(context.Background(), directory, id)
++		if result.Reason != "" || len(result.Letters) != 1 || result.Letters[0].ID != id {
++			t.Fatalf("foreign or missing character result: %+v", result)
++		}
++		if result.Letters[0].Attachments[0] != (Attachment{TemplateID: 1101, Count: 9, Limited: true}) {
++			t.Fatalf("attachment was altered: %+v", result)
++		}
++	}
++	unknown := listLocal(context.Background(), directory, 789)
++	if unknown.Reason != "mail_unavailable" || unknown.Letters == nil || len(unknown.Letters) != 0 {
++		t.Fatalf("unknown character: %+v", unknown)
++	}
++	if err := server.Close(); err != nil {
++		t.Fatal(err)
++	}
++	if _, err := os.Lstat(socketPath(directory, 123)); !os.IsNotExist(err) {
++		t.Fatalf("socket not cleaned: %v", err)
++	}
++}
++
++func TestLocalResultIsEmptyOnProviderError(t *testing.T) {
++	directory := unixDirectory(t)
++	testServer(t, directory, []int32{123}, listFunc(func(context.Context, int32) Result {
++		return Result{Letters: []Mail{{ID: 99}}, Reason: "mail_rate_limited"}
++	}))
++	result := listLocal(context.Background(), directory, 123)
++	if result.Reason != "mail_rate_limited" || result.Letters == nil || len(result.Letters) != 0 {
++		t.Fatalf("provider error leaked stale data: %+v", result)
++	}
++}
++
++func TestLocalMalformedRequestsCannotChooseAnotherCharacter(t *testing.T) {
++	directory := unixDirectory(t)
++	var calls atomic.Int32
++	testServer(t, directory, []int32{123}, listFunc(func(context.Context, int32) Result {
++		calls.Add(1)
++		return Empty("")
++	}))
++	for _, request := range []string{"{\"id\":456}\n", "{\"url\":\"https://example.invalid\"}\n", "null\n", "{} {}\n", "[{}]\n", strings.Repeat(" ", 257) + "{}\n"} {
++		connection, err := net.Dial("unix", socketPath(directory, 123))
++		if err != nil {
++			t.Fatal(err)
++		}
++		_ = connection.SetDeadline(time.Now().Add(time.Second))
++		_, _ = io.WriteString(connection, request)
++		_, _ = io.ReadAll(connection)
++		_ = connection.Close()
++	}
++	if calls.Load() != 0 {
++		t.Fatalf("malformed request reached provider %d times", calls.Load())
++	}
++	result := listLocal(context.Background(), directory, 123)
++	if result.Reason != "" || calls.Load() != 1 {
++		t.Fatalf("valid request failed: %+v, %d", result, calls.Load())
++	}
++}
++
++func TestLocalCancellationReleasesHandlerAndSocket(t *testing.T) {
++	directory := unixDirectory(t)
++	entered := make(chan struct{})
++	exited := make(chan struct{})
++	server := testServer(t, directory, []int32{123}, listFunc(func(ctx context.Context, _ int32) Result {
++		close(entered)
++		<-ctx.Done()
++		close(exited)
++		return Empty("mail_canceled")
++	}))
++	result := make(chan Result, 1)
++	go func() { result <- listLocal(context.Background(), directory, 123) }()
++	select {
++	case <-entered:
++	case <-time.After(time.Second):
++		t.Fatal("handler did not start")
++	}
++	if err := server.Close(); err != nil {
++		t.Fatal(err)
++	}
++	select {
++	case <-exited:
++	case <-time.After(time.Second):
++		t.Fatal("handler was not canceled")
++	}
++	select {
++	case got := <-result:
++		if got.Letters == nil || len(got.Letters) != 0 {
++			t.Fatalf("canceled response: %+v", got)
++		}
++	case <-time.After(time.Second):
++		t.Fatal("client did not finish")
++	}
++}
++
++func TestLocalClientCanceledBeforeDial(t *testing.T) {
++	ctx, cancel := context.WithCancel(context.Background())
++	cancel()
++	result := listLocal(ctx, t.TempDir(), 123)
++	if result.Reason != "mail_canceled" || result.Letters == nil || len(result.Letters) != 0 {
++		t.Fatalf("canceled result: %+v", result)
++	}
++}
++
++func TestLocalClientRejectsMalformedAndOversizeResponses(t *testing.T) {
++	for name, response := range map[string]string{
++		"null": "null", "missing_letters": "{}", "unknown_field": `{"letters":[],"credential":"private"}`,
++		"trailing": `{"letters":[],"reason":""} {}`, "oversize": strings.Repeat(" ", maxResultBytes+1),
++	} {
++		t.Run(name, func(t *testing.T) {
++			directory := unixDirectory(t)
++			listener, err := net.ListenUnix("unix", &net.UnixAddr{Name: socketPath(directory, 123), Net: "unix"})
++			if err != nil {
++				t.Fatal(err)
++			}
++			defer listener.Close()
++			done := make(chan struct{})
++			go func() {
++				defer close(done)
++				connection, err := listener.Accept()
++				if err != nil {
++					return
++				}
++				defer connection.Close()
++				request := make([]byte, 3)
++				_, _ = io.ReadFull(connection, request)
++				_, _ = io.WriteString(connection, response)
++			}()
++			result := listLocal(context.Background(), directory, 123)
++			if result.Reason == "" || result.Letters == nil || len(result.Letters) != 0 {
++				t.Fatalf("invalid response was accepted: %+v", result)
++			}
++			<-done
++		})
++	}
++}
++
++func TestLocalServerNeverReplacesActiveSocketOrRegularFile(t *testing.T) {
++	directory := unixDirectory(t)
++	server := testServer(t, directory, []int32{123}, listFunc(func(context.Context, int32) Result { return Empty("") }))
++	other, _ := newLocalServer(server.handler, []int32{123}, directory)
++	if err := other.Start(context.Background()); err == nil {
++		t.Fatal("replaced another active server")
++	}
++	if result := listLocal(context.Background(), directory, 123); result.Reason != "" {
++		t.Fatalf("original active socket changed: %+v", result)
++	}
++	path := socketPath(directory, 456)
++	if err := os.WriteFile(path, []byte("preserve"), 0600); err != nil {
++		t.Fatal(err)
++	}
++	other, _ = newLocalServer(server.handler, []int32{456}, directory)
++	if err := other.Start(context.Background()); err == nil {
++		t.Fatal("replaced a regular file")
++	}
++	data, _ := os.ReadFile(path)
++	if string(data) != "preserve" {
++		t.Fatal("occupied file was changed")
++	}
++}
++
++func TestLocalServerReplacesOnlyRefusedStaleSocket(t *testing.T) {
++	directory := unixDirectory(t)
++	path := socketPath(directory, 123)
++	listener, err := net.ListenUnix("unix", &net.UnixAddr{Name: path, Net: "unix"})
++	if err != nil {
++		t.Fatal(err)
++	}
++	listener.SetUnlinkOnClose(false)
++	_ = listener.Close()
++	testServer(t, directory, []int32{123}, listFunc(func(context.Context, int32) Result { return Empty("") }))
++	if result := listLocal(context.Background(), directory, 123); result.Reason != "" {
++		t.Fatalf("stale socket could not recover: %+v", result)
++	}
++}
++
++func TestLocalServerRejectsUnsafeDirectoryAndSymlink(t *testing.T) {
++	directory := unixDirectory(t)
++	unsafe := filepath.Join(directory, "unsafe")
++	if err := os.Mkdir(unsafe, 0755); err != nil {
++		t.Fatal(err)
++	}
++	_ = os.Chmod(unsafe, 0755)
++	handler := listFunc(func(context.Context, int32) Result { return Empty("") })
++	server, _ := newLocalServer(handler, []int32{123}, unsafe)
++	if err := server.Start(context.Background()); err == nil {
++		t.Fatal("accepted a shared directory")
++	}
++	alias := filepath.Join(directory, "alias")
++	if err := os.Symlink(directory, alias); err != nil {
++		t.Fatal(err)
++	}
++	server, _ = newLocalServer(handler, []int32{123}, alias)
++	if err := server.Start(context.Background()); err == nil {
++		t.Fatal("accepted a symlink directory")
++	}
++}
++
++func TestLocalConfigurationValidation(t *testing.T) {
++	handler := listFunc(func(context.Context, int32) Result { return Empty("") })
++	for _, ids := range [][]int32{nil, {0}, {-1}, {123, 123}, make([]int32, 17)} {
++		if _, err := NewLocalServer(handler, ids); err == nil {
++			t.Fatalf("accepted invalid ids: %v", ids)
++		}
++	}
++	if _, err := NewLocalServer(nil, []int32{123}); err == nil {
++		t.Fatal("accepted nil handler")
++	}
++	if result := (LocalClient{}).List(context.Background(), 0); result.Reason != "invalid_character" {
++		t.Fatalf("invalid client character: %+v", result)
++	}
++}
++
++func TestEmptyUsesJSONArrayAndStableFields(t *testing.T) {
++	encoded, err := json.Marshal(Empty("mail_unavailable"))
++	if err != nil || string(encoded) != `{"letters":[],"reason":"mail_unavailable"}` {
++		t.Fatalf("empty result: %s %v", encoded, err)
++	}
++	result := normalized(Result{Letters: []Mail{{ID: 123}}})
++	if !reflect.DeepEqual(result.Letters[0].Attachments, []Attachment{}) {
++		t.Fatal("empty attachments must be arrays")
++	}
++}
++
++func TestProviderPanicBecomesEmptyPublicReason(t *testing.T) {
++	result := invokeList(context.Background(), listFunc(func(context.Context, int32) Result {
++		panic("private-session-key")
++	}), 123)
++	if result.Reason != "mail_reader_failed" || result.Letters == nil || len(result.Letters) != 0 {
++		t.Fatalf("unexpected panic result: %+v", result)
++	}
++	encoded, _ := json.Marshal(result)
++	if strings.Contains(string(encoded), "private-session-key") {
++		t.Fatal("panic payload crossed the reader boundary")
++	}
++}
++
++func TestProviderPanicDoesNotStopOtherMailboxRequests(t *testing.T) {
++	directory := unixDirectory(t)
++	testServer(t, directory, []int32{123, 456}, listFunc(func(_ context.Context, id int32) Result {
++		if id == 123 {
++			panic("private-session-key")
++		}
++		return Result{Letters: []Mail{{ID: 999}}}
++	}))
++	failed := listLocal(context.Background(), directory, 123)
++	if failed.Reason != "mail_reader_failed" || failed.Letters == nil || len(failed.Letters) != 0 {
++		t.Fatalf("failed mailbox result: %+v", failed)
++	}
++	other := listLocal(context.Background(), directory, 456)
++	if other.Reason != "" || len(other.Letters) != 1 || other.Letters[0].ID != 999 {
++		t.Fatalf("other mailbox stopped after provider panic: %+v", other)
++	}
++}
+diff -ruN --strip-trailing-cr -x lua base-lf/api/mail/mail.go codigo/api/mail/mail.go
+--- base-lf/api/mail/mail.go	1969-12-31 21:00:00.000000000 -0300
++++ codigo/api/mail/mail.go	2026-12-08 23:04:27.261221900 -0300
+@@ -0,0 +1,51 @@
++// Package mail shares read-only mailbox data between the bot and the process
++// that already owns the authenticated HTTP client.
++package mail
++
++import "context"
++
++type Attachment struct {
++	TemplateID int32 `json:"template_id"`
++	Count      int32 `json:"count"`
++	Limited    bool  `json:"limited"`
++}
++
++type Mail struct {
++	ID          int32        `json:"id"`
++	Title       string       `json:"title"`
++	Sender      string       `json:"sender"`
++	Type        int32        `json:"type"`
++	MailType    int32        `json:"mail_type"`
++	Date        string       `json:"date"`
++	Attachments []Attachment `json:"attachments"`
++}
++
++type Result struct {
++	Letters []Mail `json:"letters"`
++	Reason  string `json:"reason"`
++}
++
++// Lister must honor cancellation and return only mailbox data and a public,
++// credential-free reason. Authentication credentials never cross this boundary.
++type Lister interface {
++	List(context.Context, int32) Result
++}
++
++func Empty(reason string) Result { return Result{Letters: []Mail{}, Reason: reason} }
++
++func normalized(result Result) Result {
++	if result.Reason != "" {
++		return Empty(result.Reason)
++	}
++	if result.Letters == nil {
++		result.Letters = []Mail{}
++	} else {
++		result.Letters = append([]Mail{}, result.Letters...)
++	}
++	for i := range result.Letters {
++		if result.Letters[i].Attachments == nil {
++			result.Letters[i].Attachments = []Attachment{}
++		}
++	}
++	return result
++}
+diff -ruN --strip-trailing-cr base-lf/bot/internal/app/providers.go codigo/bot/internal/app/providers.go
+--- base-lf/bot/internal/app/providers.go	2026-12-08 23:24:53.625066400 -0300
++++ codigo/bot/internal/app/providers.go	2026-12-08 23:14:00.784296300 -0300
+@@ -12,6 +12,7 @@
+ 
+ 	"ddbot/api/contract"
+ 	pb "ddbot/api/gen/go/ddbot/v1"
++	mailbox "ddbot/api/mail"
+ 	"ddbot/bot/internal/grpcserver"
+ 	"ddbot/bot/internal/script"
+ 	"ddbot/bot/internal/session"
+@@ -29,6 +30,9 @@
+ 		}
+ 		options.CaptchaSolver = solver
+ 	}
++	if options.MailLister == nil {
++		options.MailLister = mailbox.LocalClient{}
++	}
+ 
+ 	registry, err := session.NewRegistry(options, session.Limits{
+ 		Sessions:  config.MaxSessions,
+diff -ruN --strip-trailing-cr base-lf/bot/internal/script/bind.go codigo/bot/internal/script/bind.go
+--- base-lf/bot/internal/script/bind.go	2026-12-08 23:24:53.917199200 -0300
++++ codigo/bot/internal/script/bind.go	2026-12-08 23:04:27.529758300 -0300
+@@ -64,6 +64,7 @@
+ 	r.module("room", r.roomBindings())
+ 	r.module("scene", r.sceneBindings())
+ 	r.module("captcha", r.captchaBindings())
++	r.module("mail", map[string]lua.LGFunction{"list": r.listMail})
+ 	r.module("actions", map[string]lua.LGFunction{"get": func(l *lua.LState) int {
+ 		id, ok := l.Get(1).(lua.LNumber)
+ 		if !ok || id <= 0 || id > maxExactInteger || math.Trunc(float64(id)) != float64(id) {
+diff -ruN --strip-trailing-cr base-lf/bot/internal/script/mail.go codigo/bot/internal/script/mail.go
+--- base-lf/bot/internal/script/mail.go	1969-12-31 21:00:00.000000000 -0300
++++ codigo/bot/internal/script/mail.go	2026-12-08 23:04:27.366074500 -0300
+@@ -0,0 +1,108 @@
++package script
++
++import (
++	"context"
++	"sync/atomic"
++	"time"
++
++	mailbox "ddbot/api/mail"
++	lua "github.com/yuin/gopher-lua"
++)
++
++const (
++	mailListTimeout = 10 * time.Second
++	mailListCache   = 30 * time.Second
++)
++
++type mailJob struct {
++	character int32
++	started   time.Time
++	ctx       context.Context
++	cancel    context.CancelFunc
++	outcome   atomic.Pointer[mailbox.Result]
++}
++
++func (r *Runtime) cancelMail() {
++	if r.mailJob != nil {
++		r.mailJob.cancel()
++		r.mailJob = nil
++	}
++}
++
++// listMail never waits for HTTP or touches Lua from a worker. The authenticated
++// provider owns the per-character request limit, including across Lua reloads.
++func (r *Runtime) listMail(l *lua.LState) int {
++	if l.GetTop() != 0 {
++		return pushMail(l, mailbox.Result{Reason: "invalid_arguments"})
++	}
++
++	id := r.session.Snapshot().Player.ID
++	if id == nil || *id <= 0 || !r.session.CanSend() {
++		r.cancelMail()
++		return pushMail(l, mailbox.Result{Reason: "unavailable"})
++	}
++	if r.mailLister == nil {
++		return pushMail(l, mailbox.Result{Reason: "unavailable"})
++	}
++	if r.mailJob != nil && (r.mailJob.character != *id || time.Since(r.mailJob.started) >= mailListCache) {
++		r.cancelMail()
++	}
++	if r.mailJob == nil {
++		ctx, cancel := context.WithTimeout(context.Background(), mailListTimeout)
++		job := &mailJob{character: *id, started: time.Now(), ctx: ctx, cancel: cancel}
++		r.mailJob = job
++		lister := r.mailLister
++		go func() {
++			defer cancel()
++			result := mailbox.Result{Reason: "unavailable"}
++			defer func() {
++				if recover() != nil {
++					result = mailbox.Result{Reason: "unavailable"}
++				}
++				job.outcome.Store(&result)
++			}()
++			result = lister.List(ctx, job.character)
++			if ctx.Err() != nil {
++				result = mailbox.Result{Reason: "timeout"}
++			}
++		}()
++		// Even an immediate provider result becomes visible on the next Lua call.
++		return pushMail(l, mailbox.Result{Reason: "pending"})
++	}
++	if result := r.mailJob.outcome.Load(); result != nil {
++		return pushMail(l, *result)
++	}
++	if r.mailJob.ctx.Err() != nil {
++		return pushMail(l, mailbox.Result{Reason: "timeout"})
++	}
++	return pushMail(l, mailbox.Result{Reason: "pending"})
++}
++
++func pushMail(l *lua.LState, result mailbox.Result) int {
++	letters := l.NewTable()
++	if result.Reason == "" {
++		for _, letter := range result.Letters {
++			row := l.NewTable()
++			row.RawSetString("id", lua.LNumber(letter.ID))
++			row.RawSetString("title", lua.LString(letter.Title))
++			row.RawSetString("sender", lua.LString(letter.Sender))
++			row.RawSetString("type", lua.LNumber(letter.Type))
++			row.RawSetString("mail_type", lua.LNumber(letter.MailType))
++			row.RawSetString("date", lua.LString(letter.Date))
++			attachments := l.NewTable()
++			for _, attachment := range letter.Attachments {
++				item := l.NewTable()
++				item.RawSetString("template_id", lua.LNumber(attachment.TemplateID))
++				item.RawSetString("count", lua.LNumber(attachment.Count))
++				item.RawSetString("limited", lua.LBool(attachment.Limited))
++				item.RawSetString("Limitado", lua.LBool(attachment.Limited))
++				attachments.Append(item)
++			}
++			row.RawSetString("attachments", attachments)
++			letters.Append(row)
++		}
++	}
++	l.Push(letters)
++	l.Push(lua.LString(result.Reason))
++	return 2
++}
+diff -ruN --strip-trailing-cr base-lf/bot/internal/script/mail_test.go codigo/bot/internal/script/mail_test.go
+--- base-lf/bot/internal/script/mail_test.go	1969-12-31 21:00:00.000000000 -0300
++++ codigo/bot/internal/script/mail_test.go	2026-12-08 23:04:27.409781100 -0300
+@@ -0,0 +1,262 @@
++package script
++
++import (
++	"context"
++	"io"
++	"sync/atomic"
++	"testing"
++	"time"
++
++	mailbox "ddbot/api/mail"
++	"ddbot/bot/internal/game"
++)
++
++type mailListerFunc func(context.Context, int32) mailbox.Result
++
++func (f mailListerFunc) List(ctx context.Context, id int32) mailbox.Result { return f(ctx, id) }
++
++func newMailRuntime(t *testing.T, id int32, writable bool, lister mailbox.Lister) *Runtime {
++	t.Helper()
++	session := game.NewSession(1, writable)
++	if id != 0 {
++		state := session.Snapshot()
++		state.Player.ID = &id
++		if err := session.Commit(state); err != nil {
++			t.Fatal(err)
++		}
++	}
++	r, err := NewRuntimeWithOptions(session, []byte(`
++local ticks = 0
++return {api_version=1,on_tick=function() ticks=ticks+1; mail.list() end,
++ on_event=function() assert(ticks >= 0) end}`), io.Discard, time.Second, Options{MailLister: lister})
++	if err != nil {
++		t.Fatal(err)
++	}
++	t.Cleanup(r.Close)
++	return r
++}
++
++func evaluateMail(t *testing.T, r *Runtime, source string) any {
++	t.Helper()
++	value, err := r.Evaluate(context.Background(), source)
++	if err != nil {
++		t.Fatal(err)
++	}
++	return value
++}
++
++func waitMailOutcome(t *testing.T, r *Runtime) {
++	t.Helper()
++	deadline := time.Now().Add(2 * time.Second)
++	for r.mailJob != nil && r.mailJob.outcome.Load() == nil {
++		if time.Now().After(deadline) {
++			t.Fatal("mail provider did not finish")
++		}
++		time.Sleep(time.Millisecond)
++	}
++}
++
++func TestMailListIsNonblockingAndProjectsDetachedRows(t *testing.T) {
++	release := make(chan struct{})
++	started := make(chan int32, 1)
++	var calls atomic.Int32
++	lister := mailListerFunc(func(ctx context.Context, id int32) mailbox.Result {
++		calls.Add(1)
++		started <- id
++		select {
++		case <-release:
++		case <-ctx.Done():
++			return mailbox.Result{Reason: "timeout"}
++		}
++		return mailbox.Result{Letters: []mailbox.Mail{{ID: 91, Title: "Mochila cheia", Sender: "Sistema", Type: 3, MailType: 2, Date: "2026-11-20 01:02:03", Attachments: []mailbox.Attachment{{TemplateID: 111, Count: 12, Limited: true}}}}}
++	})
++	r := newMailRuntime(t, 123, true, lister)
++	value := evaluateMail(t, r, `local a,e=mail.list(); assert(#a==0); return e`)
++	if value != "pending" {
++		t.Fatalf("initial result = %#v", value)
++	}
++	if id := <-started; id != 123 {
++		t.Fatalf("requested character %d", id)
++	}
++	for range 4 {
++		if err := r.Tick(context.Background()); err != nil {
++			t.Fatalf("pending mail interrupted farm: %v", err)
++		}
++		if err := r.Event(context.Background(), "farm", nil); err != nil {
++			t.Fatal(err)
++		}
++	}
++	close(release)
++	waitMailOutcome(t, r)
++	evaluateMail(t, r, `
++local a,e=mail.list(); assert(e=='' and #a==1)
++assert(a[1].id==91 and a[1].title=='Mochila cheia' and a[1].sender=='Sistema')
++assert(a[1].type==3 and a[1].mail_type==2 and a[1].date=='2026-11-20 01:02:03')
++local x=a[1].attachments[1]
++assert(x.template_id==111 and x.count==12 and x.limited==true and x.Limitado==true)
++x.count=0; a[1].title='mutated'
++local b=mail.list(); assert(b[1].title=='Mochila cheia' and b[1].attachments[1].count==12)
++return true`)
++	if calls.Load() != 1 {
++		t.Fatalf("cached/pending calls reached provider %d times", calls.Load())
++	}
++}
++
++func TestMailListErrorAndProviderPanicDoNotStopFarm(t *testing.T) {
++	for _, test := range []struct {
++		name   string
++		lister mailListerFunc
++		reason string
++	}{
++		{"error", func(context.Context, int32) mailbox.Result {
++			return mailbox.Result{Reason: "network", Letters: []mailbox.Mail{{ID: 91}}}
++		}, "network"},
++		{"panic", func(context.Context, int32) mailbox.Result { panic("private provider details") }, "unavailable"},
++	} {
++		t.Run(test.name, func(t *testing.T) {
++			r := newMailRuntime(t, 123, true, test.lister)
++			evaluateMail(t, r, `mail.list(); return true`)
++			waitMailOutcome(t, r)
++			value := evaluateMail(t, r, `local a,e=mail.list(); assert(#a==0); return e`)
++			if value != test.reason {
++				t.Fatalf("error reason = %#v", value)
++			}
++			if err := r.Tick(context.Background()); err != nil {
++				t.Fatal(err)
++			}
++			if !r.session.CanSend() {
++				t.Fatal("mail failure invalidated farm session")
++			}
++		})
++	}
++}
++
++func TestMailListRequiresCurrentWritableCharacterAndNoArguments(t *testing.T) {
++	var calls atomic.Int32
++	lister := mailListerFunc(func(context.Context, int32) mailbox.Result {
++		calls.Add(1)
++		return mailbox.Result{}
++	})
++	for _, test := range []struct {
++		id       int32
++		writable bool
++		source   string
++		reason   string
++	}{
++		{0, true, `local a,e=mail.list(); assert(#a==0); return e`, "unavailable"},
++		{123, false, `local a,e=mail.list(); assert(#a==0); return e`, "unavailable"},
++		{123, true, `local a,e=mail.list(999); assert(#a==0); return e`, "invalid_arguments"},
++	} {
++		r := newMailRuntime(t, test.id, test.writable, lister)
++		if value := evaluateMail(t, r, test.source); value != test.reason {
++			t.Fatalf("reason = %#v, want %q", value, test.reason)
++		}
++	}
++	r := newMailRuntime(t, 123, true, nil)
++	if value := evaluateMail(t, r, `local a,e=mail.list(); assert(#a==0); return e`); value != "unavailable" {
++		t.Fatalf("disabled provider reason = %#v", value)
++	}
++	if calls.Load() != 0 {
++		t.Fatalf("unavailable or arbitrary character reached provider %d times", calls.Load())
++	}
++}
++
++func TestMailListCachesUntilThirtySecondsAndIsolatesCharacters(t *testing.T) {
++	requested := make(chan int32, 4)
++	lister := mailListerFunc(func(_ context.Context, id int32) mailbox.Result {
++		requested <- id
++		return mailbox.Result{Letters: []mailbox.Mail{{ID: id}}}
++	})
++	r := newMailRuntime(t, 123, true, lister)
++	evaluateMail(t, r, `mail.list(); return true`)
++	waitMailOutcome(t, r)
++	evaluateMail(t, r, `local a,e=mail.list(); assert(e=='' and a[1].id==123); return true`)
++	for range 5 {
++		evaluateMail(t, r, `local a,e=mail.list(); assert(e=='' and a[1].id==123); return true`)
++	}
++	r.mailJob.started = time.Now().Add(-mailListCache)
++	if value := evaluateMail(t, r, `local a,e=mail.list(); assert(#a==0); return e`); value != "pending" {
++		t.Fatalf("expired result = %#v", value)
++	}
++	waitMailOutcome(t, r)
++	state := r.session.Snapshot()
++	nextID := int32(456)
++	state.Player.ID = &nextID
++	if err := r.session.Commit(state); err != nil {
++		t.Fatal(err)
++	}
++	evaluateMail(t, r, `local a,e=mail.list(); assert(#a==0 and e=='pending'); return true`)
++	waitMailOutcome(t, r)
++	evaluateMail(t, r, `local a,e=mail.list(); assert(e=='' and a[1].id==456); return true`)
++	for _, want := range []int32{123, 123, 456} {
++		if got := <-requested; got != want {
++			t.Fatalf("requested %d, want %d", got, want)
++		}
++	}
++	select {
++	case extra := <-requested:
++		t.Fatalf("unexpected request for %d", extra)
++	default:
++	}
++}
++
++func TestMailListCancelsOnCloseAndNeverTouchesClosedLua(t *testing.T) {
++	started := make(chan struct{})
++	canceled := make(chan struct{})
++	lister := mailListerFunc(func(ctx context.Context, _ int32) mailbox.Result {
++		close(started)
++		<-ctx.Done()
++		close(canceled)
++		return mailbox.Result{Reason: "timeout"}
++	})
++	session := game.NewSession(1, true)
++	state := session.Snapshot()
++	id := int32(123)
++	state.Player.ID = &id
++	if err := session.Commit(state); err != nil {
++		t.Fatal(err)
++	}
++	r, err := NewRuntimeWithOptions(session, []byte(`return {api_version=1}`), io.Discard, time.Second, Options{MailLister: lister})
++	if err != nil {
++		t.Fatal(err)
++	}
++	evaluateMail(t, r, `mail.list(); return true`)
++	<-started
++	r.Close()
++	select {
++	case <-canceled:
++	case <-time.After(time.Second):
++		t.Fatal("mail job was not canceled")
++	}
++}
++
++func TestMailListCanceledProviderReturnsEmptyWithoutRetry(t *testing.T) {
++	started := make(chan struct{})
++	blocked := make(chan struct{})
++	defer func() {
++		select {
++		case <-blocked:
++		default:
++			close(blocked)
++		}
++	}()
++	r := newMailRuntime(t, 123, true, mailListerFunc(func(context.Context, int32) mailbox.Result {
++		close(started)
++		<-blocked // Deliberately ignores cancellation: Lua must still return.
++		return mailbox.Result{}
++	}))
++	evaluateMail(t, r, `mail.list(); return true`)
++	<-started
++	r.mailJob.cancel()
++	if got := evaluateMail(t, r, `local a,e=mail.list(); assert(#a==0); return e`); got != "timeout" {
++		t.Fatalf("canceled request = %#v", got)
++	}
++	if err := r.Tick(context.Background()); err != nil {
++		t.Fatal(err)
++	}
++	close(blocked)
++	waitMailOutcome(t, r)
++	if got := evaluateMail(t, r, `local a,e=mail.list(); assert(#a==0); return e`); got != "timeout" {
++		t.Fatalf("late success after cancellation = %#v", got)
++	}
++}
+diff -ruN --strip-trailing-cr base-lf/bot/internal/script/options.go codigo/bot/internal/script/options.go
+--- base-lf/bot/internal/script/options.go	2026-12-08 23:24:53.975696900 -0300
++++ codigo/bot/internal/script/options.go	2026-12-08 23:04:27.505717200 -0300
+@@ -1,9 +1,13 @@
+ package script
+ 
+-import "ddbot/bot/internal/captcha"
++import (
++	mailbox "ddbot/api/mail"
++	"ddbot/bot/internal/captcha"
++)
+ 
+ type Options struct {
+ 	CaptchaSolver captcha.Solver
++	MailLister    mailbox.Lister
+ 	Modules       []Module
+ 	Library       []Module
+ }
+diff -ruN --strip-trailing-cr base-lf/bot/internal/script/runtime.go codigo/bot/internal/script/runtime.go
+--- base-lf/bot/internal/script/runtime.go	2026-12-08 23:24:53.981208900 -0300
++++ codigo/bot/internal/script/runtime.go	2026-12-08 23:04:27.528757800 -0300
+@@ -7,6 +7,8 @@
+ 
+ 	lua "github.com/yuin/gopher-lua"
+ 
++	mailbox "ddbot/api/mail"
++
+ 	"ddbot/bot/internal/captcha"
+ 	"ddbot/bot/internal/game"
+ )
+@@ -14,6 +16,8 @@
+ type Runtime struct {
+ 	captchaSolver captcha.Solver
+ 	captchaJob    *captchaJob
++	mailLister    mailbox.Lister
++	mailJob       *mailJob
+ 	loading       bool
+ 	state         *lua.LState
+ 	session       *game.Session
+@@ -83,6 +87,7 @@
+ 	state := lua.NewState(lua.Options{SkipOpenLibs: true})
+ 	r := &Runtime{
+ 		captchaSolver: options.CaptchaSolver,
++		mailLister:    options.MailLister,
+ 		loading:       true,
+ 		state:         state,
+ 		session:       session,
+@@ -139,6 +144,7 @@
+ 
+ func (r *Runtime) Close() {
+ 	r.cancelCaptcha()
++	r.cancelMail()
+ 	r.state.Close()
+ }
+ 
