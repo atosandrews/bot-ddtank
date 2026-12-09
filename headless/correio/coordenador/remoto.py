@@ -16,6 +16,7 @@ Uso: python3 -I - <operação> [argumentos]
 import datetime
 import json
 import os
+import socket
 import subprocess
 import sys
 from pathlib import Path
@@ -106,8 +107,88 @@ def lua_texto(valor):
     return '"' + "".join("\\%d" % b for b in valor.encode("utf-8")) + '"'
 
 
+# 08/12: o ddbot aprovado da Tribo não tem mail.list (a trava do Codex fixa o binário), mas o
+# ddrelay-login dela já serve as cartas em /tmp/ddbot-mail/<id>.sock. Aqui o remoto.py faz o papel do
+# mail.list: o Lua ganha um mail.list "externo" que devolve "pending" e marca o pedido; na próxima
+# chamada do coordenador lemos o socket e entregamos a lista. Só na Tribo e só se não houver mail nativo.
+CARTAS_EXTERNAS = os.environ.get("CARTAS_EXTERNAS", "1" if os.environ.get("FLY_APP_NAME") == "ddbot-tribo-piatan" else "0") == "1"
+MAIL_DIR = Path(os.environ.get("MAIL_DIR", "/tmp/ddbot-mail"))
+TITULO_COLETA = "mochila cheia"
+MAX_CARTAS = 300
+SHIM_MAIL = """if mail == nil or (type(mail) == "table" and mail.externo) then
+  if mail == nil then
+    mail = {externo = true, list = function()
+      local l = correio_cartas_ext
+      if l and not l.usada then
+        l.usada = true
+        correio_cartas_pedido = false
+        return l.cartas, l.motivo
+      end
+      correio_cartas_pedido = true
+      return {}, "pending"
+    end}
+  end
+  return correio_cartas_pedido == true
+end
+return false"""
+
+
+def ler_cartas(pid):
+    """Lista do socket local do login (mesmo protocolo do LocalClient do Go): manda {} e lê o JSON."""
+    try:
+        s = socket.socket(getattr(socket, "AF_UNIX", 1), socket.SOCK_STREAM)
+        s.settimeout(12)
+        s.connect(str(MAIL_DIR / (str(int(pid)) + ".sock")))
+        s.sendall(b"{}\n")
+        partes = []
+        while True:
+            b = s.recv(65536)
+            if not b:
+                break
+            partes.append(b)
+        s.close()
+    except OSError:
+        return [], "mail_unavailable"
+    try:
+        r = json.loads(b"".join(partes) or b"{}")
+    except ValueError:
+        return [], "mail_invalid_response"
+    if not isinstance(r, dict) or not isinstance(r.get("letters"), list):
+        return [], "mail_invalid_response"
+    if r.get("reason"):
+        return [], str(r["reason"])[:60]
+    cartas = [c for c in r["letters"] if isinstance(c, dict) and TITULO_COLETA in str(c.get("title", "")).lower()
+              and c.get("attachments")]
+    return cartas[:MAX_CARTAS], ""
+
+
+def lua_cartas(cartas, motivo):
+    linhas = []
+    for c in cartas:
+        anexos = ",".join("{template_id=%d,count=%d,limited=%s,Limitado=%s}" % (
+            int(a.get("template_id", 0)), int(a.get("count", 0)), "true" if a.get("limited") else "false",
+            "true" if a.get("limited") else "false") for a in c.get("attachments") or [] if isinstance(a, dict))
+        linhas.append("{id=%d,title=%s,type=%d,mail_type=%d,attachments={%s}}" % (
+            int(c.get("id", 0)), lua_texto(str(c.get("title", ""))), int(c.get("type", 0) or 0),
+            int(c.get("mail_type", 0) or 0), anexos))
+    return "correio_cartas_ext = {usada = false, motivo = %s, cartas = {%s}}\nreturn #correio_cartas_ext.cartas" % (
+        lua_texto(motivo), ",\n".join(linhas))
+
+
+def abastecer_cartas(alvos):
+    """alvos: {pid: sessão}. Instala o mail.list externo e entrega a lista a quem pediu."""
+    if not CARTAS_EXTERNAS:
+        return
+    for pid, sessao in alvos.items():
+        if avaliar(sessao, SHIM_MAIL) is True:
+            cartas, motivo = ler_cartas(pid)
+            avaliar(sessao, lua_cartas(cartas, motivo))
+
+
 def todos(fonte):
-    return {pid: avaliar(sessao, fonte) for pid, sessao in sessoes().items()}
+    alvos = sessoes()
+    abastecer_cartas(alvos)
+    return {pid: avaliar(sessao, fonte) for pid, sessao in alvos.items()}
 
 
 def principal(argv):
@@ -124,6 +205,8 @@ def principal(argv):
         sessao = sessoes().get(pid)
         if sessao is None:
             return {pid: "offline"}
+        if op != "parar":
+            abastecer_cartas({pid: sessao})
         if op == "parar":
             return {pid: avaliar(sessao, "if correio_parar then return correio_parar() end return 'sem correio'")}
         if op == "mandar":
