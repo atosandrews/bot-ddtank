@@ -106,9 +106,12 @@ class TesteRodada(unittest.TestCase):
             t = mandar[n - 1][0]
             self.assertTrue(all(ch[0] == t for ch in inicios if ch[1] == app))
             self.assertEqual(min(ch[0] for ch in fly.chamadas if ch[1] == app and ch[2] == "pausar"), t)
-        # Uma conta só manda depois da anterior concluir.
+        # Uma conta só manda depois da anterior concluir (09/12: menos nos bots de c.JUNTAS, que mandam juntas).
         for a, b in zip(mandar, mandar[1:]):
-            self.assertGreaterEqual(b[0] - a[0], fly.duracao)
+            if a[1] == b[1] and a[1] in c.JUNTAS:
+                self.assertEqual(b[0], a[0])
+            else:
+                self.assertGreaterEqual(b[0] - a[0], fly.duracao)
         # Espera entre os bots.
         self.assertGreaterEqual(mandar[N0][0], mandar[N0 - 1][0] + fly.duracao + c.PAUSA_ENTRE_BOTS)
         self.assertGreaterEqual(mandar[N1][0], mandar[N1 - 1][0] + fly.duracao + c.PAUSA_ENTRE_BOTS)
@@ -138,6 +141,52 @@ class TesteRodada(unittest.TestCase):
         for app, _ in c.BOTS[1:]:
             parou = min(ch[0] for ch in fly.chamadas if ch[1] == app and ch[2] == "pausar")
             self.assertLessEqual((lib[app] - parou) / 60, 13)
+
+    def test_tribo_manda_as_4_juntas_e_os_outros_em_fila(self):
+        # 09/12: com cartas de ~17 min por conta, a Tribo em fila levava ~70 min.
+        r = Relogio()
+        fly = FlyFalso(r, preparo=90, duracao=17 * 60)
+        rodar(fly, r)
+        mandar = [(ch[0], ch[1]) for ch in fly.chamadas if ch[2] == "mandar"]
+        tribo = [t for t, app in mandar if app == "ddbot-tribo-piatan"]
+        self.assertEqual(len(tribo), len(TRIBO))
+        self.assertEqual(len(set(tribo)), 1, "as contas da Tribo devem começar juntas")
+        lib = {ch[1]: ch[0] for ch in fly.chamadas if ch[2] == "liberar"}
+        self.assertLessEqual((lib["ddbot-tribo-piatan"] - tribo[0]) / 60, 18)
+        form = [t for t, app in mandar if app == "ddbot-formigueiro"]
+        for a, b in zip(form, form[1:]):
+            self.assertGreaterEqual(b - a, fly.duracao)
+        self.assertEqual(len(fly.mandou), TOTAL)
+
+    def test_tribo_juntas_uma_conta_nao_manda_as_outras_seguem(self):
+        r = Relogio()
+        fly = FlyFalso(r)
+        original = fly.remoto
+        fly.remoto = lambda app, op, *a: ({str(a[0]): "não pronto"} if op == "mandar" and str(a[0]) == str(TRIBO[1])
+                                          else original(app, op, *a))
+        rodada = rodar(fly, r)
+        self.assertEqual(len(fly.mandou), TOTAL - 1)
+        self.assertEqual(sum(1 for l in rodada.relatorio if l.startswith("ddbot-tribo-piatan")), len(TRIBO))
+
+    def test_tribo_juntas_conta_travada_parada_no_limite(self):
+        r = Relogio()
+        fly = FlyFalso(r, duracao=c.LIMITE_CONTA + 600)
+        rodar(fly, r)
+        paradas = [ch for ch in fly.chamadas if ch[1] == "ddbot-tribo-piatan" and ch[2] == "parar"]
+        self.assertEqual(sorted(int(ch[3]) for ch in paradas), sorted(TRIBO))
+
+    def test_juntas_desligado_volta_para_fila(self):
+        antes = c.JUNTAS
+        c.JUNTAS = set()
+        try:
+            r = Relogio()
+            fly = FlyFalso(r)
+            rodar(fly, r)
+            tribo = [ch[0] for ch in fly.chamadas if ch[2] == "mandar" and ch[1] == "ddbot-tribo-piatan"]
+            for a, b in zip(tribo, tribo[1:]):
+                self.assertGreaterEqual(b - a, fly.duracao)
+        finally:
+            c.JUNTAS = antes
 
     def test_bot_sem_nenhuma_conta_nao_trava_os_seguintes(self):
         r = Relogio()

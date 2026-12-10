@@ -58,6 +58,10 @@ BOTS = [
     ("ddbot-pintinho", [14065, 116432, 116433, 30025]),
 ]
 FIM = {"concluido", "erro", "parado"}
+# 09/12 (pedido do usuário): na fila, as 4 contas da Tribo levaram ~17 min cada (~70 min só a Tribo). Nos bots
+# daqui as contas mandam AO MESMO TEMPO; nos outros seguem uma por vez (22/11: o jogo ignorou cartas com as
+# 12 contas juntas). Desligar: env JUNTAS="" (vazio) no ddbot-correio.
+JUNTAS = {a for a in os.environ.get("JUNTAS", "ddbot-tribo-piatan").split(",") if a}
 
 REMOTO = base64.b64encode((Path(__file__).with_name("remoto.py")).read_bytes()).decode()
 
@@ -203,6 +207,28 @@ class Rodada:
         self.fly.remoto(app, "parar", pid)
         log(f"{app} {pid}: passou de {LIMITE_CONTA // 60} min mandando, parado")
 
+    def mandar_juntas(self, app, contas, ao_mandar=None):
+        """Libera as cartas de todas as contas do bot de uma vez e espera todas terminarem (limite por conta)."""
+        mandando = []
+        for pid in contas:
+            r = str(self.fly.remoto(app, "mandar", pid).get(str(pid), "sem resposta"))
+            if r == "mandando":
+                mandando.append(pid)
+            else:
+                log(f"{app} {pid}: não mandou ({r})")
+        log(f"{app}: {len(mandando)} conta(s) mandando juntas")
+        if ao_mandar:
+            ao_mandar()
+        inicio = self.relogio()
+        while mandando and self.relogio() - inicio < LIMITE_CONTA:
+            self.dormir(CONSULTA_CARTAS)
+            self.pausar()
+            e = self.estados(app)
+            mandando = [p for p in mandando if e.get(str(p), {}).get("fase") not in FIM]
+        for pid in mandando:
+            self.fly.remoto(app, "parar", pid)
+            log(f"{app} {pid}: passou de {LIMITE_CONTA // 60} min mandando, parado")
+
     def anotar(self, app, pid):
         texto = str(self.fly.remoto(app, "status", pid).get(str(pid), ""))
         linhas = texto.splitlines()
@@ -234,8 +260,11 @@ class Rodada:
                 if not prontas:
                     preparar_proximo()
                 self.esperar_prontas(app, prontas)
+                if app in JUNTAS and len(prontas) > 1:
+                    self.mandar_juntas(app, prontas, preparar_proximo)
                 for pid in prontas:
-                    self.mandar(app, pid, preparar_proximo if pid == prontas[-1] else None)
+                    if not (app in JUNTAS and len(prontas) > 1):
+                        self.mandar(app, pid, preparar_proximo if pid == prontas[-1] else None)
                     self.anotar(app, pid)
                     # Erro, item da lista na mochila ou não terminou: entra nas novas tentativas.
                     estado = self.estados(app).get(str(pid), {})
