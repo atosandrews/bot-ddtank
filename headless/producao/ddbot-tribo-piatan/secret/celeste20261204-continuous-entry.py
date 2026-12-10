@@ -1,61 +1,387 @@
-"""Pinned diagnostic outer entry; import/default never authenticates or starts farming."""
-import argparse
-import hashlib
-import importlib.util
+#!/usr/bin/env python3
+"""Iniciador simples da Tribo Piatan (10/12/2026, pedido do usuário: tirar a trava do Codex).
+
+Faz o mesmo que a cadeia celeste20261204 (entry -> canal 2 -> painel/PACTO -> contínuo -> base), sem conferir
+hashes, manifestos, aprovações nem recibo de vitória:
+  1. trava de execução única em /data (o mesmo active.lock da cadeia antiga: as duas nunca rodam juntas);
+  2. confere que a saída para a internet é o IP fixo do gateway (até 10 min, como antes);
+  3. monta /tmp/cfg com as mesmas configurações (/secret/celeste20261204-*) e o Lua com a telemetria do estágio 2;
+  4. liga ddbot, ddrelay e os 4 logins, na mesma ordem e com os mesmos argumentos;
+  5. espera as 4 sessões e libera as contas na ordem 38268, 5882, 1733, 82688 (tribo_trial_liberar);
+  6. liga o PACTO e o painel; escreve "continuous_progress" no log (o vigia do PC lê essas linhas).
+Proteções mantidas: bloqueio de login (403/429, captcha, limite de IP, banimento, recusa) para TUDO e não
+insiste; qualquer programa principal que sair encerra a máquina (o vigia-tribo do ddbot-correio religa).
+Mudança de propósito: linha ERROR do ddbot/ddrelay não derruba mais a Tribo (era o "wrapper_error").
+Nunca imprime cookies, senhas nem as linhas brutas dos programas.
+"""
+import fcntl
+import ipaddress
 import json
 import os
+import secrets
+import signal
+import subprocess
+import sys
+import threading
+import time
+import urllib.request
+from datetime import datetime, timezone
 from pathlib import Path
 
-APP="ddbot-tribo-piatan"
-MID="683e2d0f301128"
-IMAGE_DIGEST="sha256:3dc4e6836af963045b1db9d0e2e72c96bea9433049cb038d9771721d059544a2"
-CHANNEL = '/secret/celeste20261204-channel2.py'
-PANEL = '/secret/celeste20261204-panel-pacto.py'
-DETAIL = '/secret/celeste20261204-continuous-detail.py'
-DESCRIPTOR = '/secret/celeste20261204-continuous-descriptor.json'
-DETAIL_SHA256 = '46efe910601940e30d4c2255670f02e90ff40db232cd4523ffed721b3cfa0a29'
-DESCRIPTOR_VALUE = {'schema': 1, 'app': 'ddbot-tribo-piatan', 'machine_id': '683e2d0f301128', 'fatal_policy': 'unchanged_stop_all', 'source_entry_sha256': 'b68fcb92ea82413343126345f851386efdf72efc362e4566a3be1a61dc53b591', 'bootstrap_sha256': '433af5e148c34f6c52f9c08181b95cb06c928133bd2ef70afc0d1c1cabab86d7', 'event_supervisor_sha256': '67beb5e6bed0fa4d3ff10d16a005d6d5ff5ff689501e79713dfc4c3de136f75e', 'continuous_sha256': '2d6465bb5e99dfb532a23fdc4cf96a7c63439751a3248579b24fe4bf31b5a980'}
-PRESERVED = {'/secret/tribo-trial-runtime-approval.json': '16cce6b1f95f46fb7b7300c9cbfea0adde027e1197b3a8a0d0824c0bc385bc91', '/secret/tribo-continuo.py': '170076f8a91d86bae281826e29857ba8ee6c261a8c207c7b2d0e2ebc9005f97e', '/secret/tribo_continuous_guard.py': '0c21a754469ac83eb2413a42d44c4bcb69a3ba7c21d9c5b3a54b2c5bf7840a1a', '/secret/tribo-continuo.lua': 'ee5131025796dfabf18aeebda828177ea6b732a1adcc9d8876f7e4e99f4acb3a', '/secret/tribo_trial7_diagnostics.py': 'c022f600c13a10d42b5e0c398bf962763afc8c1c8be7fe513ee255a6be1ce591', '/app/lua/tribo_s2_engine.lua': '44810f5ab656ef676e6d7cb6b2f101de85f5c3e786a137cf949efe1b8564e943', '/secret/tribo-continuous-manifest.json': 'c2dd973293da46d7087e0465f89002d37c55db6e246c5ba6bd02b50b1ebe52a3', '/secret/tribo-first-victory.json': '094a803eb907fedcf346ed186155b8f420bbdd3c38302dcab4689f6aab7af113', '/secret/tribo-continuous-approval.json': '0be86a8969a808650743523e5c1395b22af20c2a9cd2fac4d760f5f75d6e39ef', '/secret/tribo-painel-pacto.py': '984c33a87f07b129418c8322d517e45fe39d62e50493e8bac2d7f635982e5f12', '/secret/tribo-painel-pacto.lua': '7739b57956ed51daad0974231871513675075dc762da1c89a49e71e5075705e5', '/secret/tribo_auxiliares.py': '704a19be33ea50aa0743dc180a73188d44e8d167c8080a46ed2c3d3bd553dbb7', '/app/tribo_pacto_relay_adapter.py': '05bdc5c22cfd63e1d1bf4daa9194228beff7f28d775f065335eb900e887a5d4a', '/secret/tribo-painel-pacto-manifest.json': 'ec1904ff12c76a03cca8119452e1b2ac6cd1090547015958b6845a85d8cc2149', '/secret/tribo-painel-pacto-approval.json': '5f800120e8a564e8bf579094603767235d4aefa95e8711d7fbf259a624031188', '/secret/tribo_canal2_entry.py': '471b7ab56374279bd1946514792a7d451e168b49f57a8da8f10c9fd844ea4ae7', '/secret/tribo-canal2-approval.json': '4ed626fc24607ed140257b10401372cff621c694311f0847c8d32f75c28e5a4d', '/secret/tribo-canal2-pins.json': 'fb5dea16732e8cc07f0b0442230dcbe9a3628fca3c8290a45a03e68eca25461c', '/secret/tribo-stage2-telemetry.lua': '1953a2bf2bad5a53541c0ee20da33671d5cd83f48c5a7cf3c12a6e339f0ddf32', '/secret/tribo_diagnostic_entry.py': '34c9b5d06bb155833ecffdf00fb5826d92a88452c9f6f2460e7091bcd48388a4', '/secret/tribo_diagnostic_detail.py': '60b470977f14d33d37e80a3590f260d6d1d93da26eda83e0d3eb29768719de50', '/secret/tribo-diagnostic-descriptor.json': '300b9dfa92196e110fa854c5e60deb7a8d9a7a1c30dacf33775a731e7e3cbe70', '/app/celeste20261204_bootstrap.py': '433af5e148c34f6c52f9c08181b95cb06c928133bd2ef70afc0d1c1cabab86d7', '/app/celeste20261204_guard.py': 'bb82f1a3c98f6d71e448b56bd20ec5683b1e7683e614fdbef1a88d8eecc56f34', '/app/celeste20261204_supervisor.py': '67beb5e6bed0fa4d3ff10d16a005d6d5ff5ff689501e79713dfc4c3de136f75e', '/app/celeste20261204_trial_entry.py': '773536b00409a79ca37ed94b3dc1a54aa668b2a2ee63caed9ed7cd683560a162', '/app/lua/celeste20261204_group.lua': 'e6d47febe995d4a8f1655118d0eaa8a575b69518297ef2dddb5ddfac4aa8b1e4', '/secret/celeste20261204-bot.yaml': '9c30d970d2d09ea7f2930f8949ba50e968fdd7b776a1656142da504666df0020', '/secret/celeste20261204-celeste.yaml': '1478709012d96d0a0c4abab8dfffe11985b3de8c6efe79e9fa43bba48e186d30', '/secret/celeste20261204-cltcasado.yaml': 'ac6640a231e3ec413014c96684d2aaaf70ae6ed42d8857464677848544851d48', '/secret/celeste20261204-destruidoroo.yaml': '5d52361b38e36388d88bab39c13f2c60a083c7a1570030efc543df4712c6b4e9', '/secret/celeste20261204-guguboy.yaml': 'e98c9ab7064ac4de4934ea97f554811417a690ea0b3b34e3a22239636c6e980f', '/secret/celeste20261204-relay.yaml': 'ebfb584c989e78e072862b59c47bbc712dde92c19edfea5905f77a64711479ba', '/secret/celeste20261204-trial-manifest.json': '71fe6ed4b3b6b09ec12f58f0a32b42da78d829befe65cd049d3fcdd0601baa23', '/secret/celeste20261204-trial.lua': '0dfba0452a458e7f2e143465e17c74b7c7db75e015b5476f6563a764409351a9', '/secret/celeste20261204-channel2.py': '92ca0ad20ba7f0e94750c902f52713a54e102eb936f6a7d8544ba05c686fb6cb', '/secret/celeste20261204-panel-pacto.py': 'b68fcb92ea82413343126345f851386efdf72efc362e4566a3be1a61dc53b591', '/secret/celeste20261204-continuous.py': '2d6465bb5e99dfb532a23fdc4cf96a7c63439751a3248579b24fe4bf31b5a980', '/secret/celeste20261204-continuous-telemetry.lua': '903b0add3e1aed97743f718a23101a2fa5e4ca74714a07d8694168c87568be44', '/secret/celeste20261204-continuous.lua': '00c40eae0993ba0792a0de90ca0d6bd1faa8940c748924a0e4411c43aec77409', '/secret/celeste20261204-victory-gate.py': '8cf827e9efbb615a0d6be2b5e06b9e5129ff07c8b66d8a5d2b5747e23f2ef77c'}
+APP = "ddbot-tribo-piatan"
+BIN = Path("/app")
+SECRET = Path("/secret")
+CFG = Path("/tmp/cfg")
+CTL = Path("/tmp/ddctl")
+DATA = Path("/data/tribo-celeste-20261204/continuous")
+IP_FIXO = "209.71.127.115"
+REFLETOR = "https://api.ipify.org?format=json"
+LUA_TELEMETRIA = "celeste20261204-continuous-telemetry.lua"
+LUA_GRUPO = "celeste20261204-continuous.lua"
+# (id no jogo, arquivo da conta, sessão, variável do cookie)
+CONTAS = (
+    (82688, "celeste20261204-guguboy.yaml", "sessao_lider", "COOKIE_TRIBO_PRINCIPAL"),
+    (38268, "celeste20261204-celeste.yaml", "sessao_celeste", "COOKIE_TRIBO_CELESTE"),
+    (5882, "celeste20261204-cltcasado.yaml", "sessao_conv1", "COOKIE_TRIBO_CLTCASADO"),
+    (1733, "celeste20261204-destruidoroo.yaml", "sessao_conv2", "COOKIE_TRIBO_DESTRUIDOROO"),
+)
+IDS = tuple(c[0] for c in CONTAS)
+ORDEM_LIBERAR = (38268, 5882, 1733, 82688)
+# Login: o que conta como bloqueio do site (igual ao supervisor antigo).
+LOGIN_FATAL = frozenset(("headless authentication waiting", "headless authentication failed",
+                         "headless re-authentication failed", "headless HTTP authentication check failed"))
+HTTP_BLOQUEIO = {"forbidden", "blocked", "challenge", "verification", "captcha", "rate_limit", "rate_limited",
+                 "rejected", "ip_limit"}
+CONSULTA = 10          # s entre leituras do estado (o antigo lia a cada 1 s)
+ESPERA_SESSOES = 180   # s para as 4 sessões ficarem prontas
+ESPERA_LOGIN = 120     # s por login
+REINICIO_AUX = 60      # s mínimos entre religar PACTO/painel
 
-def require(ok):
-    if not ok:raise ValueError("diagnostic_entry_public_validation_failed")
 
-def file_sha(path):
-    target=Path(path);require(target.is_file()and not target.is_symlink())
-    return hashlib.sha256(target.read_bytes()).hexdigest()
+def log(status, **dados):
+    print(json.dumps({"app": APP, "mode": "continuous", "iniciador": "simples", "status": status,
+                      "checked_at_utc": datetime.now(timezone.utc).isoformat(), **dados},
+                     ensure_ascii=False, separators=(",", ":")), flush=True)
 
-def descriptor_bytes():
-    return (json.dumps(DESCRIPTOR_VALUE,sort_keys=True,separators=(",",":"))+"\n").encode()
 
-def validate(environment=None,hasher=None,reader=None):
-    environment=os.environ if environment is None else environment
-    hasher=file_sha if hasher is None else hasher
-    if reader is None:reader=lambda p:Path(p).read_bytes()
-    require(environment.get("FLY_APP_NAME")==APP and environment.get("FLY_MACHINE_ID")==MID)
-    ref=environment.get("FLY_IMAGE_REF","")
-    require(type(ref)is str and ref.endswith("@"+IMAGE_DIGEST))
-    require(len(DETAIL_SHA256)==64 and all(c in"0123456789abcdef"for c in DETAIL_SHA256))
-    require(hasher(DETAIL)==DETAIL_SHA256 and reader(DESCRIPTOR)==descriptor_bytes())
-    require(all(hasher(path)==wanted for path,wanted in PRESERVED.items()))
-    return dict(DESCRIPTOR_VALUE)
+class Parar(Exception):
+    pass
 
-def load(name,path):
-    spec=importlib.util.spec_from_file_location(name,path)
-    module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module);return module
 
-def main(argv=None):
-    parser=argparse.ArgumentParser();parser.add_argument("--execute",action="store_true")
-    args=parser.parse_args(argv)
+def trava():
+    DATA.mkdir(parents=True, mode=0o700, exist_ok=True)
+    fd = os.open(DATA / "active.lock", os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW, 0o600)
     try:
-        descriptor=validate()
-        channel=load("tribo_preserved_current_channel",CHANNEL);channel.validate()
-        require(channel.SOURCE_ENTRY==PANEL)
-        panel=load("tribo_preserved_current_panel",PANEL)
-        channel.install(panel)
-        detail=load("tribo_pinned_stop_diagnostics",DETAIL);detail.install(panel,descriptor)
-        return panel.main(["--execute"]if args.execute else[])
-    except BaseException:
-        print(json.dumps({"app":APP,"status":"diagnostic_entry_blocked_or_stopped","retry":False,"private_details_suppressed":True}),flush=True)
-        return 1
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        os.close(fd)
+        raise Parar("ja_existe_outra_execucao")
+    return fd
 
-if __name__=="__main__":raise SystemExit(main())
+
+def ip_de_saida(tempo):
+    abre = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    pedido = urllib.request.Request(REFLETOR, headers={"Accept": "application/json", "Cache-Control": "no-cache"})
+    with abre.open(pedido, timeout=tempo) as resposta:
+        valor = json.loads(resposta.read(257))
+    ip = ipaddress.IPv4Address(valor["ip"])
+    return str(ip)
+
+
+def conferir_ip(buscar=ip_de_saida, dormir=time.sleep, tentativas=20):
+    for n in range(1, tentativas + 1):
+        try:
+            if buscar(5) == IP_FIXO:
+                log("continuous_egress_ready", observed_ipv4=IP_FIXO)
+                return
+        except Exception:  # noqa: BLE001 - nunca mostra corpo/erro bruto
+            pass
+        log("continuous_egress_waiting", check=n)
+        dormir(30)
+    raise Parar("ip_de_saida_errado")
+
+
+def perfil_de_login():
+    """Variáveis do login (cabeçalhos/user-agent do launcher), sem proxy, como na base antiga."""
+    texto = os.environ.get("TRIBO_AUTH_PROFILE")
+    if not texto:
+        return {}
+    sys.path.insert(0, "/app")
+    import tribo_auth_profile as perfil  # noqa: E402 - módulo da própria imagem (/app)
+    direto = dict(perfil.validate_profile(texto))
+    direto["proxy_url"], direto["proxy_credentials"] = None, None
+    return perfil.materialize_profile(direto, str(CFG))
+
+
+def preparar():
+    CFG.mkdir(mode=0o700, exist_ok=False)
+    CTL.mkdir(mode=0o700, exist_ok=False)
+    for origem, destino in (("celeste20261204-bot.yaml", "bot.yaml"), ("celeste20261204-relay.yaml", "relay.yaml")):
+        (CFG / destino).write_bytes((SECRET / origem).read_bytes())
+    for _, arquivo, _, _ in CONTAS:
+        (CFG / arquivo).write_bytes((SECRET / arquivo).read_bytes())
+    for _, _, sessao, variavel in CONTAS:
+        valor = os.environ.get(variavel, "")
+        if not 16 <= len(valor) <= 8192 or any(c in valor for c in "\r\n\x00"):
+            raise Parar("cookie_ausente_ou_invalido:" + variavel)
+        fd = os.open(CFG / (sessao + ".json"), os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+        with os.fdopen(fd, "w", encoding="utf-8") as saida:
+            json.dump({"cookie": valor}, saida)
+    # Lua do grupo com a telemetria do estágio 2 na frente (o que a camada do canal 2 fazia).
+    (CFG / "tribo-trial.lua").write_bytes((SECRET / LUA_TELEMETRIA).read_bytes() + b"\n"
+                                          + (SECRET / LUA_GRUPO).read_bytes())
+    ambiente = {"PATH": os.environ.get("PATH", "/usr/local/bin:/usr/bin:/bin"), "LANG": "C.UTF-8",
+                "TZ": "<-03>3", "DDBOT_API_KEY": secrets.token_hex(24)}
+    for chave in ("GOGC", "DDBOT_ONNXRUNTIME_LIBRARY", "CAPTCHA_BANCO"):
+        if chave in os.environ:
+            ambiente[chave] = os.environ[chave]
+    return ambiente
+
+
+class Filho:
+    def __init__(self, nome, argv, env, saida=None):
+        self.nome, self.argv = nome, argv
+        self.pronto = threading.Event()
+        self.bloqueio = None
+        self.proc = subprocess.Popen(argv, cwd=str(CFG), env=env, stdin=subprocess.DEVNULL,
+                                     stdout=saida if saida is not None else subprocess.PIPE,
+                                     stderr=subprocess.STDOUT, start_new_session=True)
+        if saida is None:
+            threading.Thread(target=self._ler, daemon=True).start()
+
+    def _ler(self):
+        for bruta in iter(self.proc.stdout.readline, b""):
+            try:
+                linha = json.loads(bruta.decode("utf-8", "replace"))
+            except ValueError:
+                continue
+            if isinstance(linha, dict):
+                self.observar(linha)
+        self.proc.stdout.close()
+
+    def observar(self, r):
+        msg = r.get("msg")
+        if (self.nome == "farm" and msg == "bot listening") or (self.nome == "run" and msg == "relay listening"):
+            self.pronto.set()
+        if not self.nome.startswith("login-"):
+            return
+        conta = int(self.nome.split("-", 1)[1])
+        if msg == "headless game login confirmed" and r.get("character_id") == conta:
+            log("login_confirmado", character_id=conta)
+            self.pronto.set()
+        elif msg == "headless HTTP request":
+            status, tipo = r.get("status"), r.get("kind")
+            if (type(status) is int and (status >= 400 or status < 100)) or (tipo not in (None, "", "ok")):
+                self.bloqueio = f"http_{status}_{tipo if tipo in HTTP_BLOQUEIO else 'outro'}"
+        elif msg in LOGIN_FATAL:
+            self.bloqueio = "auth_refused"
+        elif msg in ("headless connection ended", "headless connection failed"):
+            self.bloqueio = self.bloqueio or "session_drop"
+
+    def vivo(self):
+        return self.proc.poll() is None
+
+    def parar(self, matar=False):
+        if not self.vivo():
+            return
+        try:
+            os.killpg(self.proc.pid, signal.SIGKILL if matar else signal.SIGTERM)
+        except OSError:
+            pass
+
+
+class Tribo:
+    def __init__(self, ambiente, login_env, dormir=time.sleep, relogio=time.monotonic):
+        self.ambiente, self.login_env = ambiente, login_env
+        self.dormir, self.relogio = dormir, relogio
+        self.filhos = {}
+        self.aux = {}
+        self.aux_em = {}
+        self.progresso = {}
+        self.parando = False
+
+    def ligar(self, nome, argv, extra=None, saida=None, base=None):
+        env = dict(self.ambiente if base is None else base)
+        env.update(extra or {})
+        f = Filho(nome, argv, env, saida)
+        if nome in ("pacto", "painel"):
+            self.aux[nome] = f
+            self.aux_em[nome] = self.relogio()
+        else:
+            self.filhos[nome] = f
+        log("programa_ligado", programa=nome)
+        return f
+
+    def conferir(self):
+        for nome, f in self.filhos.items():
+            if f.bloqueio and f.bloqueio != "session_drop":
+                raise Parar("login_bloqueado:" + nome + ":" + f.bloqueio)
+            if not f.vivo():
+                raise Parar("programa_saiu:" + nome)
+            if f.bloqueio == "session_drop":
+                raise Parar("sessao_caiu:" + nome)
+
+    def esperar(self, teste, segundos, motivo):
+        fim = self.relogio() + segundos
+        while self.relogio() < fim:
+            self.conferir()
+            if teste():
+                return
+            self.dormir(0.2)
+        raise Parar(motivo)
+
+    def controle(self, *args):
+        p = subprocess.run([str(BIN / "ddrelay"), "control", "-socket", str(CTL / "ddrelay.sock"), *args],
+                           env=self.ambiente, stdin=subprocess.DEVNULL, capture_output=True, timeout=20)
+        if p.returncode != 0:
+            raise RuntimeError("controle_falhou")
+        valor = json.loads(p.stdout)
+        if not isinstance(valor, dict) or not valor.get("ok"):
+            raise RuntimeError("controle_invalido")
+        return valor.get("value")
+
+    def sessoes(self):
+        """{id da conta: sessão} das 4 sessões prontas, ou None."""
+        linhas = self.controle("-sessions") or []
+        if len(linhas) != 4 or any(not l.get("game_ready") or not l.get("bot_attached") for l in linhas):
+            return None
+        resultado = {}
+        for l in linhas:
+            sessao = str(l["session"])
+            estado = self.controle("-session", sessao, "-eval", "return tribo_trial_estado()")
+            if not isinstance(estado, dict) or estado.get("id") not in IDS or estado["id"] in resultado:
+                return None
+            resultado[estado["id"]] = (sessao, estado)
+        return resultado if set(resultado) == set(IDS) else None
+
+    def anotar(self, estados):
+        chaves = ("phase", "map_id", "generation", "completed_runs", "total_completed_runs", "victories", "defeats")
+        for conta, (_, estado) in estados.items():
+            atual = tuple(estado.get(k) for k in chaves)
+            if self.progresso.get(conta) != atual:
+                self.progresso[conta] = atual
+                log("continuous_progress", character_id=conta, **dict(zip(chaves, atual)))
+
+    def auxiliares(self):
+        base = {"PATH": "/usr/local/bin:/usr/bin:/bin", "TZ": "<-03>3", "LANG": "C.UTF-8",
+                "PYTHONUTF8": "1", "PYTHONUNBUFFERED": "1"}
+        for nome in ("pacto", "painel"):
+            f = self.aux.get(nome)
+            if f is not None and f.vivo():
+                continue
+            if f is not None and self.relogio() - self.aux_em[nome] < REINICIO_AUX:
+                continue
+            if f is not None:
+                log("auxiliar_saiu", programa=nome, codigo=f.proc.returncode)
+            env = dict(base)
+            if nome == "pacto":
+                adaptador = BIN / "celeste20261204_pacto_adapter.py"
+                try:
+                    os.chmod(adaptador, 0o755)  # a cadeia antiga fazia o mesmo antes de ligar o PACTO
+                except OSError:
+                    pass
+                env["DDRELAY"] = str(adaptador)
+                env["COM_SENHA"] = ",".join(str(i) for i in IDS)
+                for i in IDS:
+                    if os.environ.get(f"SENHA_MOCHILA_{i}"):
+                        env[f"SENHA_MOCHILA_{i}"] = os.environ[f"SENHA_MOCHILA_{i}"]
+                argv = ["python3", "-I", str(BIN / "pacto.py"), "servico", env["COM_SENHA"]]
+            else:
+                env["PAINEL_MAQUINA"] = "/data/painel"
+                argv = ["nice", "-n", "10", "python3", "-I", str(BIN / "painel" / "celeste20261204_painel.py"),
+                        "--ao-vivo"]
+            fd = os.open(f"/tmp/{'pacto' if nome == 'pacto' else 'painel'}.log",
+                         os.O_WRONLY | os.O_CREAT | os.O_TRUNC | os.O_NOFOLLOW, 0o600)
+            with os.fdopen(fd, "wb") as saida:
+                # Os auxiliares não herdam o ambiente do ddbot (chave da API etc.), como antes.
+                self.ligar(nome, argv, saida=saida, base=env)
+
+    def rodar(self):
+        bot = str(BIN / "ddbot")
+        self.ligar("farm", [bot, "serve", "-config", str(CFG / "bot.yaml")],
+                   {"GOMEMLIMIT": "128MiB", "DD_BOT_MEMORY_DIAGNOSTICS": "10s"})
+        self.esperar(self.filhos["farm"].pronto.is_set, 20, "ddbot_nao_ficou_pronto")
+        self.ligar("run", [str(BIN / "ddrelay"), "run", "-config", str(CFG / "relay.yaml")])
+        self.esperar(lambda: self.filhos["run"].pronto.is_set() and (CTL / "ddrelay.sock").exists(), 20,
+                     "ddrelay_nao_ficou_pronto")
+        for conta, arquivo, _, _ in CONTAS:
+            nome = f"login-{conta}"
+            self.ligar(nome, [str(BIN / "ddrelay-login"), "login", "-config", str(CFG / arquivo),
+                              "-transport", "launcher_chromium87", "-status-file", str(CTL / f"{nome}.json"),
+                              "-coordination-dir", "/tmp/tribo-auth-gate"], self.login_env)
+            self.esperar(self.filhos[nome].pronto.is_set, ESPERA_LOGIN, "login_demorou:" + str(conta))
+        prontas = {}
+
+        def todas():
+            try:
+                prontas["v"] = self.sessoes()
+            except (RuntimeError, ValueError, subprocess.SubprocessError):
+                prontas["v"] = None
+            return prontas["v"] is not None
+
+        self.esperar(todas, ESPERA_SESSOES, "sessoes_nao_ficaram_prontas")
+        aceitas = {conta: sessao for conta, (sessao, _) in prontas["v"].items()}
+        for conta in ORDEM_LIBERAR:
+            if self.controle("-session", aceitas[conta], "-eval", "return tribo_trial_liberar()") != "ok":
+                raise Parar("liberar_falhou:" + str(conta))
+        log("continuous_four_accounts_released")
+        self.auxiliares()
+        proxima = 0.0
+        while not self.parando:
+            self.conferir()
+            self.auxiliares()
+            if self.relogio() >= proxima:
+                proxima = self.relogio() + CONSULTA
+                try:
+                    estados = self.sessoes()
+                except (RuntimeError, ValueError, subprocess.SubprocessError):
+                    estados = None  # leitura falhou: não derruba (antes derrubava tudo)
+                if estados:
+                    self.anotar(estados)
+            self.dormir(1)
+
+    def parar(self):
+        self.parando = True
+        todos = list(self.aux.values()) + list(self.filhos.values())
+        for f in todos:
+            f.parar()
+        fim = time.monotonic() + 5
+        while time.monotonic() < fim and any(f.vivo() for f in todos):
+            time.sleep(0.1)
+        for f in todos:
+            f.parar(matar=True)
+
+
+def main():
+    tribo = None
+    fd = None
+
+    def sinal(signum, frame):
+        raise Parar("parada_pedida")
+
+    signal.signal(signal.SIGTERM, sinal)
+    signal.signal(signal.SIGINT, sinal)
+    try:
+        fd = trava()
+        conferir_ip()
+        ambiente = preparar()
+        tribo = Tribo(ambiente, perfil_de_login())
+        log("iniciando")
+        tribo.rodar()
+        return 0
+    except Parar as e:
+        motivo = str(e)
+        log("continuous_stopped", reason=motivo)
+        return 0 if motivo == "parada_pedida" else 1
+    except Exception as e:  # noqa: BLE001 - registra só o tipo, nunca o conteúdo
+        log("continuous_stopped", reason="erro_interno:" + type(e).__name__)
+        return 1
+    finally:
+        if tribo is not None:
+            tribo.parar()
+        if fd is not None:
+            os.close(fd)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
