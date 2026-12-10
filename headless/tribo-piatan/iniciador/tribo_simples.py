@@ -33,6 +33,7 @@ BIN = Path("/app")
 SECRET = Path("/secret")
 CFG = Path("/tmp/cfg")
 CTL = Path("/tmp/ddctl")
+TMP = Path("/tmp")
 DATA = Path("/data/tribo-celeste-20261204/continuous")
 IP_FIXO = "209.71.127.115"
 REFLETOR = "https://api.ipify.org?format=json"
@@ -56,6 +57,15 @@ CONSULTA = 10          # s entre leituras do estado (o antigo lia a cada 1 s)
 ESPERA_SESSOES = 180   # s para as 4 sessões ficarem prontas
 ESPERA_LOGIN = 120     # s por login
 REINICIO_AUX = 60      # s mínimos entre religar PACTO/painel
+# O painel da máquina lê os nomes destes 3 arquivos e as horas de login de /tmp/login-painel-<id>.log
+# (a cadeia antiga criava os dois; sem eles o painel falha com "list index out of range").
+NOMES_PAINEL = {
+    "headless-bot.yaml": "characters:\n  - name: guguboy\n    website_id: 84324\n    id: 82688\n    upstream: 127.0.0.1:11401\n"
+                         "  - name: Celeste☻\n    website_id: 38911\n    id: 38268\n    upstream: 127.0.0.1:11401\n",
+    "convidadas.yaml": "characters:\n  - name: CLTCasado\n    website_id: 6531\n    id: 5882\n    upstream: 127.0.0.1:11401\n",
+    "convidadas2.yaml": "characters:\n  - name: destruidorOO\n    website_id: 2382\n    id: 1733\n    upstream: 127.0.0.1:11401\n",
+}
+LOGINS = {}  # id -> {msg: linha pública do login, só msg/id/hora}
 
 
 def log(status, **dados):
@@ -166,6 +176,8 @@ class Filho:
         if not self.nome.startswith("login-"):
             return
         conta = int(self.nome.split("-", 1)[1])
+        if msg in ("headless HTTP login confirmed", "headless game login confirmed") and r.get("character_id") == conta:
+            LOGINS.setdefault(conta, {})[msg] = {"character_id": conta, "msg": msg, "time": r.get("time")}
         if msg == "headless game login confirmed" and r.get("character_id") == conta:
             log("login_confirmado", character_id=conta)
             self.pronto.set()
@@ -262,6 +274,14 @@ class Tribo:
                 self.progresso[conta] = atual
                 log("continuous_progress", character_id=conta, **dict(zip(chaves, atual)))
 
+    def arquivos_do_painel(self):
+        for nome, texto in NOMES_PAINEL.items():
+            (CFG / nome).write_text(texto, encoding="utf-8")
+        for conta in IDS:
+            linhas = "".join(json.dumps(v, ensure_ascii=False, separators=(",", ":")) + "\n"
+                             for v in LOGINS.get(conta, {}).values())
+            (TMP / f"login-painel-{conta}.log").write_text(linhas, encoding="utf-8")
+
     def auxiliares(self):
         base = {"PATH": "/usr/local/bin:/usr/bin:/bin", "TZ": "<-03>3", "LANG": "C.UTF-8",
                 "PYTHONUTF8": "1", "PYTHONUNBUFFERED": "1"}
@@ -325,6 +345,7 @@ class Tribo:
             if self.controle("-session", aceitas[conta], "-eval", "return tribo_trial_liberar()") != "ok":
                 raise Parar("liberar_falhou:" + str(conta))
         log("continuous_four_accounts_released")
+        self.arquivos_do_painel()
         self.auxiliares()
         proxima = 0.0
         while not self.parando:

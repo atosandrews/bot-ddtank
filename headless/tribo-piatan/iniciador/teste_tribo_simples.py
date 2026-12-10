@@ -108,6 +108,8 @@ class Base(unittest.TestCase):
         self.cenario("normal")
         ts.BIN, ts.SECRET = self.bin, SEGREDO
         ts.CFG, ts.CTL, ts.DATA = self.tmp / "cfg", self.tmp / "ddctl", self.tmp / "data"
+        ts.TMP = self.tmp
+        ts.LOGINS.clear()
         ts.ESPERA_LOGIN, ts.ESPERA_SESSOES, ts.CONSULTA = 10, 10, 0.5
         self.ip = []
         ts.conferir_ip = lambda: self.ip.append("conferido")
@@ -179,6 +181,13 @@ class TesteNormal(Base):
         self.assertEqual((self.tmp / "pacto-ligado").read_text(), "servico 82688,38268,5882,1733")
         self.assertTrue((self.tmp / "painel-ligado").exists())
         self.assertEqual(os.stat(self.bin / "celeste20261204_pacto_adapter.py").st_mode & 0o777, 0o755)
+        # arquivos que o painel da máquina lê (nomes e horas de login)
+        nomes = "".join((ts.CFG / n).read_text(encoding="utf-8") for n in ("headless-bot.yaml", "convidadas.yaml", "convidadas2.yaml"))
+        for nome in ("guguboy", "Celeste☻", "CLTCasado", "destruidorOO"):
+            self.assertIn("name: " + nome, nomes)
+        for conta in ts.IDS:
+            linha = json.loads((self.tmp / f"login-painel-{conta}.log").read_text(encoding="utf-8").splitlines()[0])
+            self.assertEqual((linha["character_id"], linha["msg"]), (conta, "headless game login confirmed"))
         prog = {s["character_id"]: s for s in self.status("continuous_progress")}
         self.assertEqual(set(prog), {82688, 38268, 5882, 1733})
         self.assertEqual(prog[82688]["total_completed_runs"], 3)
