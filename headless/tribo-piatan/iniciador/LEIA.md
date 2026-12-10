@@ -38,7 +38,9 @@ fly machine update 683e2d0f301128 -a ddbot-tribo-piatan --yes \
 
 ## Voltar
 
+Trocado em produção em 10/12 00:28. O entry antigo (cópia nesta pasta) recusa partir entre 21:30 e 01:30.
+
 ```
 fly machine update 683e2d0f301128 -a ddbot-tribo-piatan --yes \
-  --file-local /secret/celeste20261204-continuous-entry.py=headless/producao/ddbot-tribo-piatan/secret/celeste20261204-continuous-entry.py
+  --file-local /secret/celeste20261204-continuous-entry.py=headless/tribo-piatan/iniciador/entry-antigo-celeste20261204-continuous-entry.py
 ```
