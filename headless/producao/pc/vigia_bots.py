@@ -138,13 +138,39 @@ def correio_manual():
         return False
 
 
+def correio_tribo_terminou(linhas):
+    """10/12 (pedido do usuário): a Tribo ficou 32 min presa depois do correio dela e o vigia, na janela,
+    não agia. Nos logs do coordenador (ddbot-correio), depois do último "rodada ... começou", a última
+    linha que fala da Tribo é "voltou a farmar": o correio dela acabou. Qualquer outra (mandando, nova
+    tentativa marcada, farm continua PARADO) ou log sem a rodada: ainda é correio."""
+    linhas = [re.sub(r"\x1b\[[0-9;]*m", "", l) for l in linhas if "vigia-tribo" not in l]
+    inicios = [i for i, l in enumerate(linhas) if re.search(r"rodada (RÁPIDA )?do correio começou", l)]
+    if not inicios:
+        return False
+    da_tribo = [l for l in linhas[inicios[-1]:] if "tribo-piatan" in l and "tribo-piatan: terminou em" not in l]
+    return bool(da_tribo) and "ddbot-tribo-piatan: voltou a farmar" in da_tribo[-1]
+
+
+def correio_tribo_terminou_no_fly():
+    try:
+        saida = subprocess.run([FLY, "logs", "-a", "ddbot-correio", "--no-tail"], capture_output=True, text=True,
+                               encoding="utf-8", errors="replace", timeout=90, stdin=subprocess.DEVNULL,
+                               creationflags=SEM_JANELA)
+    except (OSError, subprocess.SubprocessError):
+        return False
+    return saida.returncode == 0 and correio_tribo_terminou(saida.stdout.splitlines())
+
+
 def correio_da_tribo():
-    """21:55-00:30: rodada das 22h e as novas tentativas (a cada 30 min, até 4) do coordenador."""
+    """21:55-00:30: rodada das 22h e as novas tentativas (a cada 30 min, até 4) do coordenador.
+    10/12: dentro da janela, se o coordenador já devolveu a Tribo ao farm, a Tribo volta a ser vigiada."""
     if correio_manual():
         return True
     agora = datetime.now()
     minuto = agora.hour * 60 + agora.minute
-    return minuto >= 21 * 60 + 55 or minuto < 30
+    if not (minuto >= 21 * 60 + 55 or minuto < 30):
+        return False
+    return not correio_tribo_terminou_no_fly()
 
 
 def religar(app, nome, m):
