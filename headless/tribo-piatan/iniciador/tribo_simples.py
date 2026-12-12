@@ -55,6 +55,7 @@ HTTP_BLOQUEIO = {"forbidden", "blocked", "challenge", "verification", "captcha",
                  "rejected", "ip_limit"}
 CONSULTA = 10          # s entre leituras do estado (o antigo lia a cada 1 s)
 ESPERA_SESSOES = 180   # s para as 4 sessões ficarem prontas
+INTERVALO_LOGINS = 20  # segundos entre os inícios de dois logins
 ESPERA_LOGIN = 120     # s por login
 REINICIO_AUX = 60      # s mínimos entre religar PACTO/painel
 # O painel da máquina lê os nomes destes 3 arquivos e as horas de login de /tmp/login-painel-<id>.log
@@ -242,6 +243,25 @@ class Tribo:
             self.dormir(0.2)
         raise Parar(motivo)
 
+    def iniciar_logins(self):
+        """Cada início exige a confirmação anterior e o intervalo mínimo entre contas."""
+        proximo_inicio = self.relogio()
+        for conta, arquivo, _, _ in CONTAS:
+            while True:
+                if self.parando:
+                    raise Parar("parada_pedida")
+                self.conferir()
+                restante = proximo_inicio - self.relogio()
+                if restante <= 0:
+                    break
+                self.dormir(min(0.2, restante))
+            nome = f"login-{conta}"
+            self.ligar(nome, [str(BIN / "ddrelay-login"), "login", "-config", str(CFG / arquivo),
+                              "-transport", "launcher_chromium87", "-status-file", str(CTL / f"{nome}.json"),
+                              "-coordination-dir", "/tmp/tribo-auth-gate"], self.login_env)
+            proximo_inicio = self.relogio() + INTERVALO_LOGINS
+            self.esperar(self.filhos[nome].pronto.is_set, ESPERA_LOGIN, "login_demorou:" + str(conta))
+
     def controle(self, *args):
         p = subprocess.run([str(BIN / "ddrelay"), "control", "-socket", str(CTL / "ddrelay.sock"), *args],
                            env=self.ambiente, stdin=subprocess.DEVNULL, capture_output=True, timeout=20)
@@ -324,12 +344,7 @@ class Tribo:
         self.ligar("run", [str(BIN / "ddrelay"), "run", "-config", str(CFG / "relay.yaml")])
         self.esperar(lambda: self.filhos["run"].pronto.is_set() and (CTL / "ddrelay.sock").exists(), 20,
                      "ddrelay_nao_ficou_pronto")
-        for conta, arquivo, _, _ in CONTAS:
-            nome = f"login-{conta}"
-            self.ligar(nome, [str(BIN / "ddrelay-login"), "login", "-config", str(CFG / arquivo),
-                              "-transport", "launcher_chromium87", "-status-file", str(CTL / f"{nome}.json"),
-                              "-coordination-dir", "/tmp/tribo-auth-gate"], self.login_env)
-            self.esperar(self.filhos[nome].pronto.is_set, ESPERA_LOGIN, "login_demorou:" + str(conta))
+        self.iniciar_logins()
         prontas = {}
 
         def todas():

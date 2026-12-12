@@ -1,0 +1,23 @@
+# Validação local da Tribo. Encerra antes do login. Sem credenciais.
+# O IPv4 de saída exclusivo solicitado não foi alocado.
+app = "ddbot-tribo-piatan"
+primary_region = "iad"
+swap_size_mb = 512
+
+[processes]
+  app = "python3 -I /app/newstarter.py --preflight"
+
+[[mounts]]
+  source = "dados_tribo_newgroup"
+  destination = "/data"
+  initial_size = "1gb"
+  processes = ["app"]
+
+[[vm]]
+  size = "shared-cpu-2x"
+  memory = "512mb"
+  processes = ["app"]
+
+[[restart]]
+  policy = "never"
+  processes = ["app"]

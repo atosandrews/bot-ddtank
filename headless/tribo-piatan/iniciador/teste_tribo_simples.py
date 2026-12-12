@@ -14,6 +14,8 @@ import threading
 import time
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
 
 AQUI = Path(__file__).resolve().parent
 spec = importlib.util.spec_from_file_location("tribo_simples", AQUI / "tribo_simples.py")
@@ -89,6 +91,58 @@ while True: time.sleep(0.2)
 '''
 
 
+class TesteIntervaloLogins(unittest.TestCase):
+    def setUp(self):
+        self.agora = 0.0
+        self.inicios = []
+        self.duracoes = iter((0, 0, 0, 0))
+        self.tribo = ts.Tribo({}, {}, dormir=self.avancar, relogio=lambda: self.agora)
+        self.tribo.ligar = self.ligar_falso
+
+    def avancar(self, segundos):
+        self.agora += segundos
+
+    def ligar_falso(self, nome, *args):
+        self.inicios.append((nome, self.agora))
+        pronto_em = self.agora + next(self.duracoes)
+        pronto = SimpleNamespace(is_set=lambda: self.agora >= pronto_em)
+        self.tribo.filhos[nome] = SimpleNamespace(pronto=pronto, vivo=lambda: True, bloqueio=None)
+
+    def test_quatro_inicios_sem_esperar_depois_do_ultimo(self):
+        self.tribo.iniciar_logins()
+        self.assertEqual(self.inicios, [(f"login-{c[0]}", 20*i) for i, c in enumerate(ts.CONTAS)])
+        self.assertEqual(self.agora, 60)
+
+    def test_login_lento_nao_sobrepoe_nem_acumula_atraso(self):
+        self.duracoes = iter((3, 26, 1, 0))
+        self.tribo.iniciar_logins()
+        a, b, c, d = (t for _, t in self.inicios)
+        self.assertEqual((a, b), (0, 20))
+        self.assertGreaterEqual(c, b + 26)
+        self.assertLess(c, b + 26.21)
+        self.assertAlmostEqual(d, c + 20)
+
+    def test_queda_durante_intervalo_impede_proximo_login(self):
+        def queda(segundos):
+            self.avancar(segundos)
+            if self.agora >= 2:
+                self.tribo.filhos[self.inicios[0][0]].bloqueio = "session_drop"
+        self.tribo.dormir = queda
+        with self.assertRaisesRegex(ts.Parar, "sessao_caiu"):
+            self.tribo.iniciar_logins()
+        self.assertEqual(len(self.inicios), 1)
+        self.assertLess(self.agora, 3)
+
+    def test_parada_durante_intervalo_cancela_a_fila(self):
+        def cancelar(segundos):
+            self.avancar(segundos)
+            self.tribo.parando = True
+        self.tribo.dormir = cancelar
+        with self.assertRaisesRegex(ts.Parar, "parada_pedida"):
+            self.tribo.iniciar_logins()
+        self.assertEqual(len(self.inicios), 1)
+
+
 class Base(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp(prefix="tribo-"))
@@ -111,6 +165,10 @@ class Base(unittest.TestCase):
         ts.TMP = self.tmp
         ts.LOGINS.clear()
         ts.ESPERA_LOGIN, ts.ESPERA_SESSOES, ts.CONSULTA = 10, 10, 0.5
+        # O intervalo real é coberto acima com relógio falso.
+        intervalo = patch.object(ts, "INTERVALO_LOGINS", 0.4)
+        intervalo.start()
+        self.addCleanup(intervalo.stop)
         self.ip = []
         ts.conferir_ip = lambda: self.ip.append("conferido")
         preparar = self.preparar_original = ts.preparar.__wrapped__ if hasattr(ts.preparar, "__wrapped__") else ts.preparar
