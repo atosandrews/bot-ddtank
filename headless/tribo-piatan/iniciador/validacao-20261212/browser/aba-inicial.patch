@@ -1,0 +1,8 @@
+diff --git a/headless/codigo/run/browser_proxy.py b/headless/codigo/run/browser_proxy.py
+--- a/headless/codigo/run/browser_proxy.py
++++ b/headless/codigo/run/browser_proxy.py
+@@ -413,3 +413,3 @@
+             for page in self.context.pages:
+-                if page.url == "about:blank":
++                if page.url == "about:blank" and os.environ.get("CHROME_HEADLESS", "true") == "true":
+                     page.close()
